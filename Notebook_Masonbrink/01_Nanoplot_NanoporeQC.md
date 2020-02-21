@@ -36,7 +36,7 @@ echo " ml miniconda2; source activate nanoplot; NanoPlot -t 36 --huge -o NanoPlo
 ```
 
 
-### Results
+# Results
 
 ![HistogramReadlength](./Assets/HistogramReadlength.jpg)
 ![LengthvsQualityScatterPlot_dot](./Assets/LengthvsQualityScatterPlot_dot.jpg)
