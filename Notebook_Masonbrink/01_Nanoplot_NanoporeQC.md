@@ -20,4 +20,4 @@ echo " ml miniconda2; source activate nanoplot; NanoPlot -t 36 --huge -o NanoPlo
 ### Results
 
 
-![Nanoplot Results]('./Assets/NanoPlot-report.html')
+![Nanoplot Results](./Assets/NanoPlot-report.html)
