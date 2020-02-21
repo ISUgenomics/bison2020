@@ -15,3 +15,9 @@ ln -s /work/gif/archiveNova/Olsen/bison/AllNanoporeReads.fastq
 echo " ml miniconda2; source activate nanoplot; NanoPlot -t 36 --huge -o NanoPlot_out --minlength 1000 -f jpg --N50 --title \"Bison Nanopore Sequencing\" --dpi 1000 --store --fastq AllNanoporeReads.fastq" >nanoplot.sh
 
 ```
+
+
+### Results
+
+
+![Nanoplot](./Assets/NanoPlot-report.html)
