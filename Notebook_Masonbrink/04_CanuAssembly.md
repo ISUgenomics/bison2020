@@ -28,3 +28,30 @@ utgOvlMerThreshold=200
 
 #used node with 370Gb, crashes due to memory shortage
 ```
+
+
+### Move data to condo and restart assembly
+
+```
+#/work/GIF/remkv6/Olsen/Bison/02_Canu
+
+ln -s ../01_Data/AllTrimmedNanopore.fastq
+
+ml miniconda3; source activate canu; canu -p Bison -d /work/GIF/remkv6/Olsen/Bison/02_Canu genomeSize=3.3g -nanopore-raw AllTrimmedNanopore.fastq -s SpecFile.txt
+
+SpecFile.txt
+###############################################################################
+ovlMerThreshold=500
+useGrid=true
+gridEngine=slurm
+gridEngineResourceOption="-N 1 --time=96:00:00  --cpus-per-task=THREADS --mem-per-cpu=MEMORY"
+stageDirectory=$TMPDIR
+executiveMemory=10
+executiveThreads=8
+minReadLength=5000
+minOverlapLength=1000
+corMhapSensitivity=normal
+ovlMerThreshold=500
+utgOvlMerThreshold=200
+###############################################################################
+```
