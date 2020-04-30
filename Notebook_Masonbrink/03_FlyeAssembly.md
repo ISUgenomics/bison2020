@@ -48,6 +48,7 @@ scontrol show job $SLURM_JOB_ID
 
 ```
 
+<<<<<<< HEAD
 
 ### Results
 
@@ -112,3 +113,30 @@ Average length of break (>25 Ns) between contigs in scaffold        100
 ```
 
 Mostly chromosome arms.
+=======
+### Assemblathon Stats
+```
+Number of scaffolds       4515
+                                    Total size of scaffolds 2800683696
+                                           Longest scaffold  101595902
+                                          Shortest scaffold        248
+                                Number of scaffolds > 1K nt       4119  91.2%
+                               Number of scaffolds > 10K nt       1887  41.8%
+                              Number of scaffolds > 100K nt        801  17.7%
+                                Number of scaffolds > 1M nt        177   3.9%
+                               Number of scaffolds > 10M nt         72   1.6%
+                                         Mean scaffold size     620306
+                                       Median scaffold size       6028
+                                        N50 scaffold length   31677948
+                                         L50 scaffold count         29
+                                                scaffold %A      28.72
+                                                scaffold %C      21.26
+                                                scaffold %G      21.29
+                                                scaffold %T      28.72
+                                                scaffold %N       0.00
+                                        scaffold %non-ACGTN       0.00
+                            Number of scaffold non-ACGTN nt          0
+```
+
+Very well assembled here.  N50 at 31Mb suggesting nearly chromosomal.
+>>>>>>> 2f204d235b196955fa18e89eaa4359d7fabf1345
