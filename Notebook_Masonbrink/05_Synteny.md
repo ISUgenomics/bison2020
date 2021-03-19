@@ -54,4 +54,33 @@ wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/003/205/GCA_000003205.6_Bt
 ln -s /work/gif/archiveNova/Olsen/PhaseGenomics2020/PGA_assembly.fasta
 
 echo "ml minimap2/2.2-py2-x2lyc3y; minimap2 -ax asm5 PGA_assembly.fasta GCA_000003205.6_Btau_5.0.1_genomic.fna >CattleYToBison.sam" >minimap.sh
+
+#Y chromosome mapping
+awk '$1=="CM001061.2"' CattleYToBison.sam >AllChrYCattle2Bison.sam
+awk '{print $1,$2,$3,$4,length($6)}'   AllChrYCattle2Bison.sam|sort -k2,2n |less
+###############################################################################
+CM001061.2 0 PGA_scaffold17__164_contigs__length_145951305 1138719 7735
+CM001061.2 256 contig_4710__unscaffolded 31455 744
+CM001061.2 256 contig_4710__unscaffolded 3460 250
+CM001061.2 256 PGA_scaffold17__164_contigs__length_145951305 1452990 439
+CM001061.2 256 PGA_scaffold17__164_contigs__length_145951305 1460512 169
+CM001061.2 256 PGA_scaffold17__164_contigs__length_145951305 1469589 134
+###############################################################################
+
+#X chromosome mapping
+awk '$1=="CM000206.6"' CattleYToBison.sam >AllChrXCattle2Bison.sam &
+awk '{print $1,$2,$3,$4,length($6),length($10)}'   AllChrXCattle2Bison.sam|sort -k2,2n |less
+##############################################################################
+CM000206.6 16 PGA_scaffold17__164_contigs__length_145951305 113768872 14069 150266161
+CM000206.6 256 PGA_scaffold17__164_contigs__length_145951305 51582782 618 1
+CM000206.6 256 PGA_scaffold17__164_contigs__length_145951305 88573659 101 1
+CM000206.6 256 PGA_scaffold17__164_contigs__length_145951305 89463756 141 1
+CM000206.6 272 PGA_scaffold17__164_contigs__length_145951305 139263060 208 1
+CM000206.6 272 PGA_scaffold17__164_contigs__length_145951305 51767314 548 1
+##############################################################################
+
+
+This places the border of the known X chromosome around 51 Mb on PGA_scaffold17, allocating ~31Mb to the Y chromosome.
+
+
 ```
