@@ -1,0 +1,36 @@
+# Investigate the assembly of bison using juicer to compare
+
+
+### Resources
+```
+
+
+
+```
+
+### Juicer
+```
+
+
+REFERENCES
+#/work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/10_TN8/references
+ln -s /work/gif/remkv6/Olsen/Bison/03_Flye/03_Flye_FromCondo/assembly.fasta
+ml bwa; bwa index assembly.fasta
+
+FASTQ
+#/work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/10_TN8/fastq
+ln -s /work/gif/archiveNova/Olsen/PhaseGenomics2020/bison-olsen_S3HiC_R1.fastq hic_R1.fastq
+ln -s /work/gif/archiveNova/Olsen/PhaseGenomics2020/bison-olsen_S3HiC_R2.fastq hic_R2.fastq
+
+
+#/work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/10_TN8
+bioawk -c fastx '{print $name"\t"length($seq)}' references/assembly.fasta >chrom.sizes
+
+SPLITS
+/work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/10_TN8/splits
+split -a 3 -l 90000000 -d --additional-suffix=_R2.fastq ../fastq/hic_R2.fastq
+split -a 3 -l 90000000 -d --additional-suffix=_R1.fastq ../fastq/hic_R1.fastq
+
+
+ml jdk; ml bwa; ml juicer/1.5.7; juicer.sh -d /work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer -p /work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/chrom_sizes -s none -z /work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/references/assembly.fasta  -q short -Q 2:00:00 -l medium -L 12:00:00 -t 36
+```
