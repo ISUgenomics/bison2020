@@ -15,6 +15,31 @@ ln -s /work/gif/remkv6/Olsen/Bison/03_Flye/03_Flye_FromCondo/assembly.fasta
 echo "ml miniconda3; source activate busco5_env ; busco -i assembly.fasta -o assemblyBusco -m geno --auto-lineage-euk -c 35 -f " >busco.sh
 python ../makeSLURMs.py 1 busco.sh
 sbatch busco_0.sub
+
+--------------------------------------------------
+|Results from generic domain eukaryota_odb10      |
+--------------------------------------------------
+|C:98.0%[S:92.5%,D:5.5%],F:2.0%,M:0.0%,n:255      |
+|250    Complete BUSCOs (C)                       |
+|236    Complete and single-copy BUSCOs (S)       |
+|14     Complete and duplicated BUSCOs (D)        |
+|5      Fragmented BUSCOs (F)                     |
+|0      Missing BUSCOs (M)                        |
+|255    Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset cetartiodactyla_odb10       |
+--------------------------------------------------
+|C:80.5%[S:79.4%,D:1.1%],F:4.9%,M:14.6%,n:13335   |
+|10741  Complete BUSCOs (C)                       |
+|10589  Complete and single-copy BUSCOs (S)       |
+|152    Complete and duplicated BUSCOs (D)        |
+|649    Fragmented BUSCOs (F)                     |
+|1945   Missing BUSCOs (M)                        |
+|13335  Total BUSCO groups searched               |
+--------------------------------------------------
+
 ```
 
 ### Phase Assembly 1
@@ -25,6 +50,31 @@ ln -s ../../04_Synteny/PGA_assembly.fasta
 echo "ml miniconda3; source activate busco5_env ; busco -i PGA_assembly.fasta -o PGA_assembly1Busco -m geno --auto-lineage-euk -c 35 -f " >busco.sh
 python ../makeSLURMs.py 1 busco.sh
 sbatch busco_0.sub
+
+--------------------------------------------------
+|Results from generic domain eukaryota_odb10      |
+--------------------------------------------------
+|C:98.0%[S:92.5%,D:5.5%],F:2.0%,M:0.0%,n:255      |
+|250    Complete BUSCOs (C)                       |
+|236    Complete and single-copy BUSCOs (S)       |
+|14     Complete and duplicated BUSCOs (D)        |
+|5      Fragmented BUSCOs (F)                     |
+|0      Missing BUSCOs (M)                        |
+|255    Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset cetartiodactyla_odb10       |
+--------------------------------------------------
+|C:80.6%[S:79.5%,D:1.1%],F:4.9%,M:14.5%,n:13335   |
+|10743  Complete BUSCOs (C)                       |
+|10595  Complete and single-copy BUSCOs (S)       |
+|148    Complete and duplicated BUSCOs (D)        |
+|652    Fragmented BUSCOs (F)                     |
+|1940   Missing BUSCOs (M)                        |
+|13335  Total BUSCO groups searched               |
+--------------------------------------------------
+
 ```
 
 ### Phase Assembly 2 with my Juicebox split of XY
@@ -35,4 +85,29 @@ ln -s /work/gif/archiveNova/Olsen/bison/PhaseGenomicRound2Genome/PGA_assembly.fa
 echo "ml miniconda3; source activate busco5_env ; busco -i PGA_assembly.fasta -o PGA_assembly2Busco -m geno --auto-lineage-euk -c 35 -f " >busco.sh
 python ../makeSLURMs.py 1 busco.sh
 sbatch busco_0.sub
+
+--------------------------------------------------
+|Results from generic domain eukaryota_odb10      |
+--------------------------------------------------
+|C:98.0%[S:92.5%,D:5.5%],F:2.0%,M:0.0%,n:255      |
+|250    Complete BUSCOs (C)                       |
+|236    Complete and single-copy BUSCOs (S)       |
+|14     Complete and duplicated BUSCOs (D)        |
+|5      Fragmented BUSCOs (F)                     |
+|0      Missing BUSCOs (M)                        |
+|255    Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset cetartiodactyla_odb10       |
+--------------------------------------------------
+|C:80.6%[S:79.5%,D:1.1%],F:4.9%,M:14.5%,n:13335   |
+|10744  Complete BUSCOs (C)                       |
+|10596  Complete and single-copy BUSCOs (S)       |
+|148    Complete and duplicated BUSCOs (D)        |
+|652    Fragmented BUSCOs (F)                     |
+|1939   Missing BUSCOs (M)                        |
+|13335  Total BUSCO groups searched               |
+--------------------------------------------------
+
 ```
