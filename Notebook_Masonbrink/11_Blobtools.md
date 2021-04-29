@@ -33,3 +33,35 @@ blastn \
 -out ${FASTA%.**}.vs.nt.cul5.1e25.megablast.out
 
 ```
+
+;)
+
+
+### Run blobtools
+```
+/work/gif/remkv6/Olsen/Bison/08_Blobtools/03_Blobenate
+ln -s ../01_NanoporeMapping/AllNanoporeReads_PGA_assembly_minimap2_sorted.bam
+ln -s ../01_NanoporeMapping/PGA_assembly.fasta
+cat ../02_megablast/*out >Allblasts.out
+
+ln -s ../../09_BUSCOComparisons/03_PhaseAndMeAssembly2/PGA_assembly2Busco/run_cetartiodactyla_odb10/full_table.tsv
+
+module load singularity;module load blobtools2;
+singularity shell /opt/rit/singularity/images/blobtools2/2.2.0/blobtools2.simg
+
+blobtools create --fasta PGA_assembly.fasta --cov AllNanoporeReads_PGA_assembly_minimap2_sorted.bam --hits Allblasts.out --busco full_table.tsv --taxdump taxdump  test
+
+
+#connect to novaDTN through my pc's terminal
+/work/gif/remkv6/Olsen/Bison/08_Blobtools/03_Blobenate
+module load singularity;module load blobtools2;
+singularity shell /opt/rit/singularity/images/blobtools2/2.2.0/blobtools2.simg
+
+blobtools view --interactive ElkBlob
+
+
+#Took default circle picture of PGA assembly 2, mapped nanopore reads, blastn to NCBI nt
+```
+![Blobtools BlobplotCircle](./Assets/ElkBlob.blob.circle.png)
+![Blobtools Cumulative](./Assets/ElkBlob.cumulative.png)
+![Blobtools SnailPlot](./Assets/ElkBlob.snail.png)
