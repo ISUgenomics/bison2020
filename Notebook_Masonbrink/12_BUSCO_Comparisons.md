@@ -111,3 +111,4 @@ sbatch busco_0.sub
 --------------------------------------------------
 
 ```
+Looked at the full table for both datasets above.  All BUSCO genes are on the pseudomolecules.
