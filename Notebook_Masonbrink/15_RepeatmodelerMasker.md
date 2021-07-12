@@ -1,7 +1,7 @@
 #  Need to find the repeats in the genome
 
 
-### Set up the job
+### Set up repeatmodeler
 ```
 #/work/gif/remkv6/Olsen/Bison/10_RepeatModelerMasker
 
@@ -15,5 +15,13 @@ BuildDatabase -name bison PGA_assembly.fasta
 echo "ml miniconda3; source activate repeatmodeler2; RepeatModeler -database bison -pa 36" >Modeler2.sh
 makeSLURMs.py 1 Modeler2.sh
 sbatch Modeler2_0.sub
+
+```
+
+
+### Run repeatmasker on genome with repeatmodeler consensii file
+```
+#doesnt mask small rna pseudogenes, softmasks,
+ ml repeatmasker/4.0.9-openmpi3-zhjnazt; RepeatMasker -pa 36 -norna  -dir RepeatmaskerOut -small -gff -lib consensi.fa PGA_assembly.fasta
 
 ```
