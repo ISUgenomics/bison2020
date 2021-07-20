@@ -22,6 +22,8 @@ sbatch Modeler2_0.sub
 ### Run repeatmasker on genome with repeatmodeler consensii file
 ```
 #doesnt mask small rna pseudogenes, softmasks,
- ml repeatmasker/4.0.9-openmpi3-zhjnazt; RepeatMasker -pa 36 -norna  -dir RepeatmaskerOut -small -gff -lib consensi.fa PGA_assembly.fasta
+sed 's/__/\t/g'  PGA_assembly.fasta  |awk '{print $1}' >RevisedNamesPGA_assembly.fasta
+
+ml repeatmasker/4.0.9-openmpi3-zhjnazt; RepeatMasker -pa 36 -norna  -dir RepeatmaskerOut -small -gff -lib consensi.fa PGA_assembly.fasta
 
 ```
