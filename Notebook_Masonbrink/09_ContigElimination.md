@@ -71,6 +71,30 @@ less Query4_BigContigs_minimap2.paf |awk '{print $1,$3,$4}' |tr " " "\t" |sort -
    less Query4_BigContigs_minimap2.paf |awk '{print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 4000 -i - >mergedRound4MinimapFinished.bed
 
 Finished little to big,  2,655 contigs eliminated, 255 littles and 31 pseudomolecules.
+
+ cat merged* |sort -k1,1V -k2,3n |bedtools merge -d 1000 -i - >AllmergedLittleContigs2Removebed
+
+
+less AllmergedLittleContigs2Removebed |awk '{print $1}' |grep  -v -f - LittleContigs.length >RemainingLittleContigs.length
+  awk '{print $1}' RemainingLittleContigs.length |cdbyank LittleContigs.fasta.cidx  >RemainingLittleContigs.fasta
+
+#summary of what was removed
+  [remkv6@nova024 07_ContigPurge]$ awk '{print $2}' RemainingLittleContigs.length |summary.sh
+  Total:  15,397,497
+  Count:  255
+  Mean:   60,382
+  Median: 3,808
+  Min:    472
+  Max:    755,206
+  [remkv6@nova024 07_ContigPurge]$ awk '{print $2}' LittleContigs.length |summary.sh
+  Total:  123,901,923
+  Count:  2,910
+  Mean:   42,577
+  Median: 4,967
+  Min:    248
+  Max:    909,724
+
+
 ```
 ### Contigs that are repeats
 ```
