@@ -43,6 +43,34 @@ cat Queries4Round2.part-11.fasta Queries4Round2.part-12.fasta Queries4Round2.par
  fasta-splitter.pl --n-parts 99 Queries4Round3.fasta
 
 for f in Queries4Round3.part-* ; do echo "ml blast-plus; blastn -db BigContigs -outfmt 6 -num_threads 36 -culling_limit 1 -query "$f" -out "${f%.*}".blastout" ;done >blast3.sh
+
+echo "cut -f 1,7,8  Queries4Round3.part*.blastout |uniq|awk '{if(\$2>\$3){print \$1, \$3, \$2} else if(\$3>\$2) {print \$1,\$2, \$3}}' |tr \" \" \"\t\" |sort -k 1,1V -k2,3n |bedtools merge -d 100 -i - >mergedRound3BlastsFinished.bed" >merger3.sh
+
+#Round 3 didnt complete, extract those that are missing
+ls -lrth *blast3_*.e* |awk '$5!=0' |awk '{print $9}' |sed 's/\..*/./g' |sed 's/$/sub/g' |while read line; do tail -n 2 $line; done |awk '{print $15}' |sed 's/  / /g'| tr "\n" " " |sed 's/^/cat /g' |sed 's/blastout/fasta/g' |sed 's/$/ >Q3Unfinished.fasta/g' |less
+
+cat Queries4Round3.part-44.fasta  Queries4Round3.part-49.fasta  Queries4Round3.part-18.fasta  Queries4Round3.part-13.fasta  Queries4Round3.part-19.fasta  Queries4Round3.part-28.fasta  Queries4Round3.part-30.fasta  Queries4Round3.part-03.fasta  Queries4Round3.part-36.fasta  Queries4Round3.part-41.fasta  Queries4Round3.part-42.fasta  Queries4Round3.part-51.fasta  Queries4Round3.part-52.fasta  Queries4Round3.part-55.fasta  Queries4Round3.part-56.fasta  Queries4Round3.part-58.fasta  Queries4Round3.part-61.fasta  Queries4Round3.part-62.fasta  Queries4Round3.part-68.fasta  Queries4Round3.part-67.fasta  Queries4Round3.part-70.fasta  Queries4Round3.part-07.fasta  Queries4Round3.part-71.fasta  Queries4Round3.part-73.fasta  Queries4Round3.part-74.fasta  Queries4Round3.part-77.fasta  Queries4Round3.part-80.fasta  Queries4Round3.part-84.fasta  Queries4Round3.part-88.fasta  Queries4Round3.part-90.fasta  Queries4Round3.part-92.fasta  Queries4Round3.part-98.fasta   >Q3Unfinished.fasta
+
+cdbfasta Q3Unfinished.fasta
+
+cat Queries4Round3.part-44.blastout  Queries4Round3.part-49.blastout  Queries4Round3.part-18.blastout  Queries4Round3.part-13.blastout  Queries4Round3.part-19.blastout  Queries4Round3.part-28.blastout  Queries4Round3.part-30.blastout  Queries4Round3.part-03.blastout  Queries4Round3.part-36.blastout  Queries4Round3.part-41.blastout  Queries4Round3.part-42.blastout  Queries4Round3.part-51.blastout  Queries4Round3.part-52.blastout  Queries4Round3.part-55.blastout  Queries4Round3.part-56.blastout  Queries4Round3.part-58.blastout  Queries4Round3.part-61.blastout  Queries4Round3.part-62.blastout  Queries4Round3.part-68.blastout  Queries4Round3.part-67.blastout  Queries4Round3.part-70.blastout  Queries4Round3.part-07.blastout  Queries4Round3.part-71.blastout  Queries4Round3.part-73.blastout  Queries4Round3.part-74.blastout  Queries4Round3.part-77.blastout  Queries4Round3.part-80.blastout  Queries4Round3.part-84.blastout  Queries4Round3.part-88.blastout  Queries4Round3.part-90.blastout  Queries4Round3.part-92.blastout  Queries4Round3.part-98.blastout   |awk '{print $1} ' |sort|uniq|grep -v -w -f - <(grep ">" Q3Unfinished.fasta |sed 's/>//g' ) |cdbyank Q3Unfinished.fasta.cidx >Query4.fasta
+
+#runMinimap.sh
+##############################################################################
+#!/bin/bash
+query=$1
+target=$2
+outname="${query%.*}_${target%.*}_minimap2.paf"
+module load minimap2
+minimap2 -x asm5 -t 36 $target $query > ${outname}
+##############################################################################
+
+4kb, because some of the large scaffolds had few interstitial 1-4 kb gaps once and awhile.
+less Query4_BigContigs_minimap2.paf |awk '{print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 4000 -i - |wc
+     43     129    1554
+   less Query4_BigContigs_minimap2.paf |awk '{print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 4000 -i - >mergedRound4MinimapFinished.bed
+
+Finished little to big,  2,655 contigs eliminated, 255 littles and 31 pseudomolecules.
 ```
 ### Contigs that are repeats
 ```
