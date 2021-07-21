@@ -98,33 +98,35 @@ less AllmergedLittleContigs2Removebed |awk '{print $1}' |grep  -v -f - LittleCon
 ```
 ### Contigs that are repeats
 ```
+ bioawk -c fastx '{print $name, length($seq)}' ../LittleContigs.fasta >LittleContigs.length
+
+#if I merge the gaps in the alignment of repeats that are 100bp or smaller
+less LittleContigs.fasta.out.gff |awk '{if($5>$4) {print $1,$4,$5} else {print $1,$5,$4}}' |sort -k1,1V -k2,3n |tr " " "\t" |bedtools merge -d 100 -i - >LittleContigRedundancy100.bed
+less LittleContigRedundancy100.bed |cut -f 1 |while read line; do grep $line LittleContigs.length >>LittleContigRedundancy100.lengths;done
+paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4)' |less
+
+#How many contigs are greater than 90% repeat? (1065 possible)  This is only feasible for small contigs
+paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4<3000' |wc
+    931    3724   35004
+
+
+
+less LittleContigs.fasta.out.gff |awk '{if($5>$4) {print $1,$4,$5} else {print $1,$5,$4}}' |sort -k1,1V -k2,3n |tr " " "\t" |bedtools merge -d 1000 -i - >LittleContigRedundancy1000.bed
+less LittleContigRedundancy1000.bed |cut -f 1 |while read line; do grep $line LittleContigs.length >>LittleContigRedundancy1000.lengths;done
+
+paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4)' |cut -f 1 |sort |uniq|less
+
+#How many contigs are greater than 90% repeat in 3kb above merging 1000bp gaps? (1845  total)
+paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4>3000' |wc
+   1736    6944   69039
+
+
+
+#Combine both above to see contigs that are greater than 90% repetitive sequences
+cat <(paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4<3000') <(paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4>3000') |awk '{print $1}' |sort|uniq|wc
+      2667    2667   69551
+
+cat <(paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4<3000') <(paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4>3000') |awk '{print $1}' |sort|uniq >Repetitive90Scaffold.list
 
 ```
 ### Contigs that are contaminants
-
-
-### 90% of contig length included in the scaffold already
-```
-#### this is an unfinished copy paste from elk on how to do this.
-The blast failed above, so waiting on completion
-
-#get little scaff lengths
-bioawk -c fastx '{print $name,length($seq)}' LittleContigs.fasta >LittleScaffLengths.txt
-wc LittleScaffLengths.txt
- 2910  5820 91667 LittleScaffLengths.txt
-
-
-*****Waiting on BLAST completion 6/18/21
-#get the covered regions of the short scaffolds that are in the large scaffolds
-cat *blastout|awk '$12>300'|awk '{print $1,$7,$8}' |awk '{if($2>$3){print $1,$3,$2}else {print $1,$2,$3}}' |sort -k1,1V -k2,2n|tr " " "\t" |bedtools merge -d 1000 >LittleScaffoldRepeatBlastRepMasker.bed
-
-
-less LittleScaffoldRepeatBlastRepMasker.bed |awk '{print $1}' |while read line; do grep -w $line LittleScaffLengths.txt;done |paste - LittleScaffoldRepeatBlastRepMasker.bed >ScaffLengthLittleScaffoldRepeatBlastRepMasker.bedlike
-
-awk -v lengths=0 '{if(name==$1) {count=($5-$4)+count;lengths=$2;name=$1} else if($1!=name) {print name,lengths,count;name=$1;lengths=$2;count=0;count=count+($5-$4)} }' ScaffLengthLittleScaffoldRepeatBlastRepMasker.bedlike >List2refine.bedlike
-
-
-#How many have at least 90% of their length contained in a pseudomolecule
-less List2refine.bedlike  |awk '$3>($2*.9)' |wc
-    151     451    5086
-```
