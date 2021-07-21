@@ -65,6 +65,30 @@ module load minimap2
 minimap2 -x asm5 -t 36 $target $query > ${outname}
 ##############################################################################
 
+### testing
+less Query4_BigContigs_minimap2.paf |awk '{print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 100 -i - >LittleContigRedundancy100.bed
+less LittleContigRedundancy100.bed |cut -f 1 |while read line; do grep $line LittleContigs.length >>LittleContigRedundancy100.lengths;done
+paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4)' |less
+
+#How many contigs are greater than 90% mapping? (7 possible)  This is only feasible for small contigs
+paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4<3000' |wc
+      2       8      78
+
+less Query4_BigContigs_minimap2.paf |awk '{print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 1000 -i - >LittleContigRedundancy1000.bed
+less LittleContigRedundancy1000.bed |cut -f 1 |while read line; do grep $line LittleContigs.length >>LittleContigRedundancy1000.lengths;done
+
+paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4)' |cut -f 1 |sort |uniq|less
+#How many contigs are greater than 90% repeat in 3kb above merging 1000bp gaps? (37  total)
+paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4>2999' |awk '{print $1}' |sort|uniq|wc
+          20      20     518
+
+ bioawk -c fastx '{print $name,length($seq)}'  Query4.fasta >Query4.lengths
+
+### testing
+
+
+
+
 4kb, because some of the large scaffolds had few interstitial 1-4 kb gaps once and awhile.
 less Query4_BigContigs_minimap2.paf |awk '{print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 4000 -i - |wc
      43     129    1554
@@ -74,18 +98,30 @@ Finished little to big,  2,655 contigs eliminated, 255 littles and 31 pseudomole
 
  cat merged* |sort -k1,1V -k2,3n |bedtools merge -d 1000 -i - >AllmergedLittleContigs2Removebed
 
+ less AllmergedLittleContigs2Removebed |awk '{print $1}' |while read line; do grep "$line" LittleContigs.length >>AllmergedLittleContigs2Removebed.lengths;do ne
 
-less AllmergedLittleContigs2Removebed |awk '{print $1}' |grep  -v -f - LittleContigs.length >RemainingLittleContigs.length
+#scan for manual removal splits gaps wider than 1kb in large contigs.  How many remain?
+ paste AllmergedLittleContigs2Removebed AllmergedLittleContigs2Removebed.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4)' |less
+
+ paste AllmergedLittleContigs2Removebed AllmergedLittleContigs2Removebed.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4) && $4>3000' >RemainingContigsNotRedundant.bed
+
+#add comparison to repeats, only two contigs removed in this way. 
+ cat RemainingContigsNotRedundant.bed ../10_RepeatModelerMasker/AllLittleContigs/ContigsNot90%Repeat.bed |sort -k1,1V -k2,3n |awk '{print $1,$2,$3}' |tr " " "\t" |bedtools merge -d 100 -i - >NonredundantContigsMergedWithRepeats.bed
+ contig_2321__unscaffolded
+ contig_2602__unscaffolded
+
+less RemainingContigsNotRedundant.bed |awk '{print $1}' |grep  -v -f - LittleContigs.length >RemainingLittleContigs.length
   awk '{print $1}' RemainingLittleContigs.length |cdbyank LittleContigs.fasta.cidx  >RemainingLittleContigs.fasta
 
-#summary of what was removed
-  [remkv6@nova024 07_ContigPurge]$ awk '{print $2}' RemainingLittleContigs.length |summary.sh
-  Total:  15,397,497
-  Count:  255
-  Mean:   60,382
-  Median: 3,808
-  Min:    472
-  Max:    755,206
+#summary of what remains that is not redundant with the genome
+awk '{print $2}' RemainingLittleContigs.length |summary.sh
+Total:  97,734
+Count:  7
+Mean:   13,962
+Median: 11,004
+Min:    6,269
+Max:    27,470
+
   [remkv6@nova024 07_ContigPurge]$ awk '{print $2}' LittleContigs.length |summary.sh
   Total:  123,901,923
   Count:  2,910
@@ -98,6 +134,8 @@ less AllmergedLittleContigs2Removebed |awk '{print $1}' |grep  -v -f - LittleCon
 ```
 ### Contigs that are repeats
 ```
+/work/gif/remkv6/Olsen/Bison/10_RepeatModelerMasker/AllLittleContigs
+
  bioawk -c fastx '{print $name, length($seq)}' ../LittleContigs.fasta >LittleContigs.length
 
 #if I merge the gaps in the alignment of repeats that are 100bp or smaller
@@ -126,7 +164,10 @@ paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{p
 cat <(paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4<3000') <(paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4>3000') |awk '{print $1}' |sort|uniq|wc
       2667    2667   69551
 
+#This is a list of contigs that can safely be removed with very little impact on the genome.
 cat <(paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4<3000') <(paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)>(.9*$4) && $4>3000') |awk '{print $1}' |sort|uniq >Repetitive90Scaffold.list
+
+cat <(paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4) && $4<3000') <(paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4) && $4>3000') >ContigsNot90%Repeat.bed
 
 ```
 ### Contigs that are contaminants
