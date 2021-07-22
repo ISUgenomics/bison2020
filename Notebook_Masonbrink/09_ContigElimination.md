@@ -105,7 +105,7 @@ Finished little to big,  2,655 contigs eliminated, 255 littles and 31 pseudomole
 
  paste AllmergedLittleContigs2Removebed AllmergedLittleContigs2Removebed.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4) && $4>3000' >RemainingContigsNotRedundant.bed
 
-#add comparison to repeats, only two contigs removed in this way. 
+#add comparison to repeats, only two contigs removed in this way.
  cat RemainingContigsNotRedundant.bed ../10_RepeatModelerMasker/AllLittleContigs/ContigsNot90%Repeat.bed |sort -k1,1V -k2,3n |awk '{print $1,$2,$3}' |tr " " "\t" |bedtools merge -d 100 -i - >NonredundantContigsMergedWithRepeats.bed
  contig_2321__unscaffolded
  contig_2602__unscaffolded
@@ -169,5 +169,6 @@ cat <(paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk
 
 cat <(paste LittleContigRedundancy100.bed LittleContigRedundancy100.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4) && $4<3000') <(paste LittleContigRedundancy1000.bed LittleContigRedundancy1000.lengths |awk '{print $1,$2,$3,$5}' |awk '($3-$2)<(.9*$4) && $4>3000') >ContigsNot90%Repeat.bed
 
+cat RemainingLittleContigs.fasta BigContigs.fasta  >Ready2PolishBisonBison.fasta
 ```
 ### Contigs that are contaminants
