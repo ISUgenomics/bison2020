@@ -44,3 +44,43 @@ module load pilon/1.22-s7zrot6
 
 
 ```
+
+### After the bam alignment I split the fasta and ran pilon separately for each chromosome
+
+```
+/work/gif/remkv6/Olsen/Bison/13_Polish
+perl ~/common_scripts/fasta-splitter.pl --n-parts 34 Ready2PolishBisonBison.fasta
+
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-01.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-02.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-03.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-04.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-05.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-06.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-07.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-08.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-09.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-10.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-11.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-12.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-13.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-14.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-15.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-16.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-17.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-18.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-19.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-20.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-21.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-22.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-23.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-24.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-25.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-26.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-27.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-28.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-29.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-30.fasta
+sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-31.fasta
+
+```
