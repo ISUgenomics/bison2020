@@ -84,3 +84,13 @@ sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Rea
 sh runPilon.sh AllNanoporeReads.fastq /work/gif/remkv6/Olsen/Bison/13_Polish Ready2PolishBisonBison.part-31.fasta
 
 ```
+### restart unfinished jobs
+```
+# jobs were timing out or running otu of memory, restarted with 30kb sectioning and 168hrs
+grep -f <(ls -1 *Pilon.fasta |sed 's/\./\t/2' |awk '{print $1}' ) *sub |awk '{print $1}' |sed 's/:sh//g' |grep -v -f - <(ls -1 *sub) |grep -v "Long" |while read line; do echo "sed -i 's/48:00:00/168:00:00/g' "$line;done |less
+
+
+java -Xmx120g -Djava.io.tmpdir=/work/gif/remkv6/Olsen/Bison/13_Polish/${GENOME} -jar /opt/rit/spack-app/linux-rhel7-x86_64/gcc-4.8.5/pilon-1.22-s7zrot6o5yqjh6oxpdxsxcdiswpjioyy/bin/pilon-1.22.jar  --genome ${GENOME} --unpaired Ready2PolishBisonBison.AllNanoporeReads_sorted.bam --output ${GENOME%.*}.Pilon --outdir ${DIR} --changes --fix local,gaps --threads 18 --mingap 0 --chunksize 30000
+
+grep -f <(ls -1 *Pilon.fasta |sed 's/\./\t/2' |awk '{print $1}' ) *sub |awk '{print $1}' |sed 's/:sh//g' |grep -v -f - <(ls -1 *sub) |grep -v "Long" |while read line; do sbatch $line;done
+```
