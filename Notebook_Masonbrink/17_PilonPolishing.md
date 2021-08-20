@@ -93,4 +93,75 @@ grep -f <(ls -1 *Pilon.fasta |sed 's/\./\t/2' |awk '{print $1}' ) *sub |awk '{pr
 java -Xmx120g -Djava.io.tmpdir=/work/gif/remkv6/Olsen/Bison/13_Polish/${GENOME} -jar /opt/rit/spack-app/linux-rhel7-x86_64/gcc-4.8.5/pilon-1.22-s7zrot6o5yqjh6oxpdxsxcdiswpjioyy/bin/pilon-1.22.jar  --genome ${GENOME} --unpaired Ready2PolishBisonBison.AllNanoporeReads_sorted.bam --output ${GENOME%.*}.Pilon --outdir ${DIR} --changes --fix local,gaps --threads 18 --mingap 0 --chunksize 30000
 
 grep -f <(ls -1 *Pilon.fasta |sed 's/\./\t/2' |awk '{print $1}' ) *sub |awk '{print $1}' |sed 's/:sh//g' |grep -v -f - <(ls -1 *sub) |grep -v "Long" |while read line; do sbatch $line;done
+
+# After much tweaking and running stuff on the head node, I am left with four jobs. Three fail on a memory usage issue, the last fails some error that may be due to an odd alignment.  Im pretty sure that the odd error is associated with the small scaffolds.  
+Exception in thread "main" java.lang.reflect.InvocationTargetException
+        at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+        at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+        at java.lang.reflect.Method.invoke(Method.java:498)
+        at com.simontuffs.onejar.Boot.run(Boot.java:340)
+        at com.simontuffs.onejar.Boot.main(Boot.java:166)
+Caused by: java.lang.ArrayIndexOutOfBoundsException: -3
+        at org.broadinstitute.pilon.PileUpRegion$$anonfun$addRead$1.apply(PileUpRegion.scala:161)
+        at org.broadinstitute.pilon.PileUpRegion$$anonfun$addRead$1.apply(PileUpRegion.scala:127)
+        at scala.collection.Iterator$class.foreach(Iterator.scala:893)
+        at scala.collection.AbstractIterator.foreach(Iterator.scala:1336)
+        at scala.collection.IterableLike$class.foreach(IterableLike.scala:72)
+        at scala.collection.AbstractIterable.foreach(Iterable.scala:54)
+        at org.broadinstitute.pilon.PileUpRegion.addRead(PileUpRegion.scala:127)
+        at org.broadinstitute.pilon.BamFile$$anonfun$process$1.apply(BamFile.scala:121)
+        at org.broadinstitute.pilon.BamFile$$anonfun$process$1.apply(BamFile.scala:114)
+        at scala.collection.Iterator$class.foreach(Iterator.scala:893)
+        at scala.collection.AbstractIterator.foreach(Iterator.scala:1336)
+        at org.broadinstitute.pilon.BamFile.process(BamFile.scala:114)
+        at org.broadinstitute.pilon.GenomeRegion.processBam(GenomeRegion.scala:279)
+        at org.broadinstitute.pilon.GenomeFile$$anonfun$processRegions$4$$anonfun$apply$3.apply(GenomeFile.scala:111)
+        at org.broadinstitute.pilon.GenomeFile$$anonfun$processRegions$4$$anonfun$apply$3.apply(GenomeFile.scala:111)
+        at scala.collection.immutable.List.foreach(List.scala:381)
+        at org.broadinstitute.pilon.GenomeFile$$anonfun$processRegions$4.apply(GenomeFile.scala:111)
+        at org.broadinstitute.pilon.GenomeFile$$anonfun$processRegions$4.apply(GenomeFile.scala:108)
+        at scala.collection.Iterator$class.foreach(Iterator.scala:893)
+        at scala.collection.AbstractIterator.foreach(Iterator.scala:1336)
+        at scala.collection.parallel.ParIterableLike$Foreach.leaf(ParIterableLike.scala:972)
+        at scala.collection.parallel.Task$$anonfun$tryLeaf$1.apply$mcV$sp(Tasks.scala:49)
+        at scala.collection.parallel.Task$$anonfun$tryLeaf$1.apply(Tasks.scala:48)
+        at scala.collection.parallel.Task$$anonfun$tryLeaf$1.apply(Tasks.scala:48)
+        at scala.collection.parallel.Task$class.tryLeaf(Tasks.scala:51)
+        at scala.collection.parallel.ParIterableLike$Foreach.tryLeaf(ParIterableLike.scala:969)
+        at scala.collection.parallel.AdaptiveWorkStealingTasks$WrappedTask$class.internal(Tasks.scala:169)
+        at scala.collection.parallel.AdaptiveWorkStealingForkJoinTasks$WrappedTask.internal(Tasks.scala:443)
+        at scala.collection.parallel.AdaptiveWorkStealingTasks$WrappedTask$class.compute(Tasks.scala:149)
+        at scala.collection.parallel.AdaptiveWorkStealingForkJoinTasks$WrappedTask.compute(Tasks.scala:443)
+        at scala.concurrent.forkjoin.RecursiveAction.exec(RecursiveAction.java:160)
+        at scala.concurrent.forkjoin.ForkJoinTask.doExec(ForkJoinTask.java:260)
+        at scala.concurrent.forkjoin.ForkJoinPool$WorkQueue.runTask(ForkJoinPool.java:1339)
+        at scala.concurrent.forkjoin.ForkJoinPool.runWorker(ForkJoinPool.java:1979)
+        at scala.concurrent.forkjoin.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:107)
+
+```
+
+
+###  Reduce bam coverage and rerun pilon on remaining contigs/scaffolds
+```
+# as time is priority I've decided to do a hard cut on the number of reads used for polishing on these chromosomes.  reducing to 30% of previous size. 
+
+#moving to new folder to clarify what is happening
+/work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES
+#get all the unfinished contigs
+cat ../Ready2PolishBisonBison.part-01.fasta ../Ready2PolishBisonBison.part-21.fasta ../Ready2PolishBisonBison.part-28.fasta ../Ready2PolishBisonBison.part-30.fasta >RemainingContigs.fasta
+#split into smallest parts
+~/common_scripts/fasta-splitter.pl --n-parts 100 RemainingContigs.fasta
+
+#filter the bam file to cut coverage to 30%, to only these remaining contigs, and only within the boundaries in set in the bed file (nothing mapping off of the end, hopefully fixes the odd error)
+ml bioawk; bioawk -c fastx '{print $name,"1",length($seq)}' RemainingContigs.fasta|tr " " "\t"  >FastaNames.bed
+
+#subsample the reads -- ~30Gb bam to ~7Gb bam
+ml samtools; samtools view -b -s 0.3 -L FastaNames.bed ../*bam >subsampledReads.bam
+samtools index subsampledReads.bam
+
+#hardcoded in the bam file to runPilon.  subsampl..  below is just a place holder for the script to run.
+for f in *part*fasta; do echo "sh runPilon.sh subsampledReads.bam /work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES " $f;done >PilonFinish.sh
+
+
 ```
