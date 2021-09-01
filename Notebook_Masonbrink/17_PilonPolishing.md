@@ -144,7 +144,7 @@ Caused by: java.lang.ArrayIndexOutOfBoundsException: -3
 
 ###  Reduce bam coverage and rerun pilon on remaining contigs/scaffolds
 ```
-# as time is priority I've decided to do a hard cut on the number of reads used for polishing on these chromosomes.  reducing to 30% of previous size. 
+# as time is priority I've decided to do a hard cut on the number of reads used for polishing on these chromosomes.  reducing to 30% of previous size.
 
 #moving to new folder to clarify what is happening
 /work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES
@@ -163,5 +163,30 @@ samtools index subsampledReads.bam
 #hardcoded in the bam file to runPilon.  subsampl..  below is just a place holder for the script to run.
 for f in *part*fasta; do echo "sh runPilon.sh subsampledReads.bam /work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES " $f;done >PilonFinish.sh
 
+#little contigs ran without error.
+
+```
+
+### Reducing bam coverage is not enough to finish 2/4 remaining sccaffolds.  capping coverage
+```
+#this should fix reads mapping off of reference
+picard CleanSam I=subsampledReads.bam O=subsampledReads.sam
+samtools view -b -o subsampledReads.sam subsampledReads.bam
+samtools index subsampledReads.bam
+#this failed because there were reads mapping off of the end of the reference.  
+echo "ml jdk; ml samtools;java -Djava.io.tmpdir=TEMP/ -Xmx120g -jar jvarkit/dist/sortsamrefname.jar --samoutputformat BAM ../Ready2PolishBisonBison.AllNanoporeReads_sorted.bam |java -jar jvarkit/dist/biostar154220.jar  --samoutputformat BAM -n 30 |samtools sort -o ../Ready2PolishBisonBison.AllNanoporeReadsreduced_sorted.bam - ">ReduceBams.sh
+
+```
+
+## still running into memory usage problems, so cutting bam file to just the chromosome being polished
+```
+
+bioawk -c fastx '{print $name,1,length($seq)}' RemainingContigs.part-003.fasta |tr " " "\t" >RemainingContigs.part-003.bed
+bioawk -c fastx '{print $name,1,length($seq)}' RemainingContigs.part-004.fasta |tr " " "\t" >RemainingContigs.part-004.bed
+bioawk -c fastx '{print $name,1,length($seq)}' RemainingContigs.part-005.fasta |tr " " "\t" >RemainingContigs.part-005.bed
+
+samtools view -b -L RemainingContigs.part-003.bed -o RemainingContigs.part-003.bam subsampledReads.bam
+samtools view -b -L RemainingContigs.part-004.bed -o RemainingContigs.part-004.bam subsampledReads.bam
+samtools view -b -L RemainingContigs.part-005.bed -o RemainingContigs.part-005.bam subsampledReads.bam
 
 ```
