@@ -180,7 +180,7 @@ echo "ml jdk; ml samtools;java -Djava.io.tmpdir=TEMP/ -Xmx120g -jar jvarkit/dist
 
 ## still running into memory usage problems, so cutting bam file to just the chromosome being polished
 ```
-
+/work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES
 bioawk -c fastx '{print $name,1,length($seq)}' RemainingContigs.part-003.fasta |tr " " "\t" >RemainingContigs.part-003.bed
 bioawk -c fastx '{print $name,1,length($seq)}' RemainingContigs.part-004.fasta |tr " " "\t" >RemainingContigs.part-004.bed
 bioawk -c fastx '{print $name,1,length($seq)}' RemainingContigs.part-005.fasta |tr " " "\t" >RemainingContigs.part-005.bed
@@ -189,4 +189,16 @@ samtools view -b -L RemainingContigs.part-003.bed -o RemainingContigs.part-003.b
 samtools view -b -L RemainingContigs.part-004.bed -o RemainingContigs.part-004.bam subsampledReads.bam
 samtools view -b -L RemainingContigs.part-005.bed -o RemainingContigs.part-005.bam subsampledReads.bam
 
+```
+
+###  making pilon choose targets.  If it doesnt get polished, it stays unpolished
+```
+/work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES/01_Splitter
+cat ../RemainingContigs.part-003.fasta ../RemainingContigs.part-004.fasta ../RemainingContigs.part-005.fasta>remainder.fasta
+bioawk -c fastx '{print $name, length($seq)}' remainder.fasta >chrom.sizes
+ln -s ../subsampledReads.bam
+ln -s ../subsampledReads.bam.bai
+bedtools makewindows -g chrom.sizes -w 1000000 |awk '{if($2==0) {print $1"\t1\t"$3} else {print $0}}' >Windows.bed
+less Windows.bed |sed 's/\t/_/g' |while read line; do mkdir $line"_TEMP"; done
+java -Xmx190g -Djava.io.tmpdir=PGA_scaffold20__53_contigs__length_159089406_1_1000000_TEMP -jar /opt/rit/spack-app/linux-rhel7-x86_64/gcc-4.8.5/pilon-1.22-s7zrot6o5yqjh6oxpdxsxcdiswpjioyy/bin/pilon-1.22.jar --genome remainder.fasta --unpaired subsampledReads.bam --output PGA_scaffold20__53_contigs__length_159089406_1_1000000.pilon.out --outdir /work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES/01_Splitter --changes --fix all --threads 36 --targets PGA_scaffold20__53_contigs__length_159089406:1-1000000 --chunksize 50000
 ```
