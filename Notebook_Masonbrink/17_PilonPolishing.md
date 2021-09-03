@@ -312,7 +312,7 @@ sed -i 's/contig_4527__unscaffolded_pilon/Contig_03/g' ReallySortedPolishedGenom
 sed -i 's/contig_8733__unscaffolded_pilon/Contig_04/g' ReallySortedPolishedGenome.fasta
 sed -i 's/contig_7110__unscaffolded_pilon/Contig_05/g' ReallySortedPolishedGenome.fasta
 sed -i 's/contig_3257__unscaffolded_pilon/Contig_06/g' ReallySortedPolishedGenome.fasta
-sed -i 's/contig_4328__unscaffolded_pilon/Contig_07/g' ReallySortedPolishedGenome.fasta 
+sed -i 's/contig_4328__unscaffolded_pilon/Contig_07/g' ReallySortedPolishedGenome.fasta
 
 #This is all of the sed commaonds above combined into one
 sed  -e 's/PGA_scaffold20__53_contigs__length_159089406_pilon/Chromosome_01/g' ReallySortedPolishedGenome.fasta -e  's/PGA_scaffold0__21_contigs__length_136981730_pilon/Chromosome_02/g' -e         's/PGA_scaffold27__177_contigs__length_126530276_pilon/Chromosome_03/g' -e       's/PGA_scaffold19__89_contigs__length_120514514_pilon/Chromosome_04/g' -e        's/PGA_scaffold18__125_contigs__length_120443455_pilon/Chromosome_X/g' -e       's/PGA_scaffold9__23_contigs__length_119907400_pilon/Chromosome_05/g' -e         's/PGA_scaffold12__45_contigs__length_118688902_pilon/Chromosome_06/g' -e        's/PGA_scaffold11__26_contigs__length_113705405_pilon/Chromosome_07/g' -e        's/PGA_scaffold10__33_contigs__length_111316166_pilon/Chromosome_08/g' -e        's/PGA_scaffold2__11_contigs__length_106646139_pilon/Chromosome_09/g' -e         's/PGA_scaffold24__58_contigs__length_106264627_pilon/Chromosome_10/g' -e        's/PGA_scaffold14__34_contigs__length_102899635_pilon/Chromosome_11/g' -e        's/PGA_scaffold8__32_contigs__length_89699444_pilon/Chromosome_12/g' -e          's/PGA_scaffold29__116_contigs__length_84754732_pilon/Chromosome_13/g' -e        's/PGA_scaffold26__54_contigs__length_84472810_pilon/Chromosome_14/g' -e         's/PGA_scaffold1__39_contigs__length_84299378_pilon/Chromosome_15/g' -e          's/PGA_scaffold21__13_contigs__length_80962586_pilon/Chromosome_16/g' -e         's/PGA_scaffold4__4_contigs__length_72986765_pilon/Chromosome_17/g' -e   's/PGA_scaffold7__2_contigs__length_71745242_pilon/Chromosome_18/g' -e   's/PGA_scaffold25__165_contigs__length_71616974_pilon/Chromosome_19/g' -e     's/PGA_scaffold6__13_contigs__length_68497682_pilon/Chromosome_20/g' -e       's/PGA_scaffold23__54_contigs__length_65758907_pilon/Chromosome_21/g' -e      's/PGA_scaffold13__2_contigs__length_62508242_pilon/Chromosome_22/g' -e       's/PGA_scaffold3__28_contigs__length_61544912_pilon/Chromosome_23/g' -e       's/PGA_scaffold28__153_contigs__length_60942076_pilon/Chromosome_24/g' -e     's/PGA_scaffold30__98_contigs__length_53334967_pilon/Chromosome_25/g' -e      's/PGA_scaffold5__16_contigs__length_52017738_pilon/Chromosome_26/g' -e       's/PGA_scaffold16__41_contigs__length_49197014_pilon/Chromosome_27/g' -e      's/PGA_scaffold15__2_contigs__length_45968509_pilon/Chromosome_28/g' -e       's/PGA_scaffold22__13_contigs__length_42586169_pilon/Chromosome_29/g' -e      's/PGA_scaffold17__79_contigs__length_31058771_pilon/Chromosome_Y/g' -e      's/contig_9118__unscaffolded_pilon/Contig_01/g' -e   's/contig_8137__unscaffolded_pilon/Contig_02/g' -e   's/contig_4527__unscaffolded_pilon/Contig_03/g' -e   's/contig_8733__unscaffolded_pilon/Contig_04/g' -e   's/contig_7110__unscaffolded_pilon/Contig_05/g' -e   's/contig_3257__unscaffolded_pilon/Contig_06/g' -e   's/contig_4328__unscaffolded_pilon/Contig_07/g'     >BisonbisonGenome.fasta
@@ -454,8 +454,11 @@ How many changes did pilon make?
 
 wc -l *changes ../*changes ../../*changes |awk '{print $1}' |~/common_scripts/summary.sh
 Total:  2,088,968
+```
 
-
+What was the distribution of changes?
+The chromosomes that I had to section up to polish had a significantly higher number of changes.  They used the same bam file, but I told pilon to male "all" changes on these.  I was under the impression tha pilon with long reads did not do anything but gap fill and polish.  Perhaps it can do more now.
+```
 cat *changes ../*changes ../../*changes |sed 's/:/\t/g' |cut -f 1 |sort|uniq -c |less
 
 1 contig_8137__unscaffolded
