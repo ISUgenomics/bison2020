@@ -192,6 +192,7 @@ samtools view -b -L RemainingContigs.part-005.bed -o RemainingContigs.part-005.b
 ```
 
 ###  making pilon choose targets.  If it doesnt get polished, it stays unpolished
+This was successful.  Only 6Mb did not get polished.  4/6 on the end of one chromosome.
 ```
 /work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES/01_Splitter
 cat ../RemainingContigs.part-003.fasta ../RemainingContigs.part-004.fasta ../RemainingContigs.part-005.fasta>remainder.fasta
@@ -201,4 +202,335 @@ ln -s ../subsampledReads.bam.bai
 bedtools makewindows -g chrom.sizes -w 1000000 |awk '{if($2==0) {print $1"\t1\t"$3} else {print $0}}' >Windows.bed
 less Windows.bed |sed 's/\t/_/g' |while read line; do mkdir $line"_TEMP"; done
 java -Xmx190g -Djava.io.tmpdir=PGA_scaffold20__53_contigs__length_159089406_1_1000000_TEMP -jar /opt/rit/spack-app/linux-rhel7-x86_64/gcc-4.8.5/pilon-1.22-s7zrot6o5yqjh6oxpdxsxcdiswpjioyy/bin/pilon-1.22.jar --genome remainder.fasta --unpaired subsampledReads.bam --output PGA_scaffold20__53_contigs__length_159089406_1_1000000.pilon.out --outdir /work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES/01_Splitter --changes --fix all --threads 36 --targets PGA_scaffold20__53_contigs__length_159089406:1-1000000 --chunksize 50000
+```
+
+### Concatenating polished chromosome parts with unpolished parts
+
+
+
+
+Find and grab the regions that were not polished
+```
+ls *changes |sed 's/\pilon.out.changes//g' |grep -v -f -  PilonTargeting.sh |awk '{print $11}' |sed 's/_/:/8' |sed 's/_/-/8' |sed 's/\.pilon\.out//g' |while read line; do samtools faidx remainder.fasta $line |sed 's/:/_/g' |sed 's/-/_/g' >$line.pilon.out.fasta;done
+
+# samtools wants the headers with : and - spacing for chr and location, but I need them to be in the same format as the others
+ls -1 *\:* |awk '{print $1,$1}' |sed 's/\:/_/2' |sed 's/-/_/2' |sed 's/^/mv /g' >fixname.sh
+```
+PGA_scaffold20
+```
+
+ls -1 *fold20*fasta |sed 's/__/_/g' |sort -t _ -k7,7V |sed 's/_/__/4' |sed 's/_/__/2' |tr "\n" " " |sed 's/^/cat /g' |sed 's/$/> PGA_SCAFFOLD20.fasta/g' >concatenate20.sh
+sh concatenate20.sh
+
+
+#do I have them all? yes
+grep -c "fold20" PilonTargeting.sh
+160
+ls -1 *fold20*fasta |sed 's/__/_/g' |sort -t _ -k2,2V -k7,7n |wc -l
+160
+
+# Get rid of the separate fasta headers created during targeting.
+grep -v ">" PGA_SCAFFOLD20.fasta |tr "\n" " " |sed 's/ //g'|cat <(echo ">PGA_scaffold20__53_contigs__length_159089406_pilon") -  |fold -w 60 >FinishedPGA_SCAFFOLD20.fasta
+```
+
+PGA_scaffold27
+```
+ls -1 *fold27*fasta |sed 's/__/_/g' |sort -t _ -k7,7V |sed 's/_/__/4' |sed 's/_/__/2' |tr "\n" " " |sed 's/^/cat /g' |sed 's/$/> PGA_SCAFFOLD27.fasta/g' >concatenate27.sh
+sh concatenate27.sh
+
+#do I have them all? yes
+grep -c "fold27" PilonTargeting.sh
+127
+ls -1 *fold27*fasta |sed 's/__/_/g' |sort -t _ -k2,2V -k7,7n |wc -l
+127
+
+# Get rid of the separate fasta headers created during targeting.
+grep -v ">" PGA_SCAFFOLD27.fasta |sed '/^$/d' |tr "\n" " " |sed 's/ //g'|cat <(echo ">PGA_scaffold27__177_contigs__length_126530276_pilon") - |fold -w 60 >FinishedPGA_SCAFFOLD27.fasta
+
+```
+
+PGA_scaffold29
+```
+PGA_scaffold29__116_contigs__length_84754732_69000000_70000000.pilon.out.fasta
+
+ls -1 *fold29*fasta |sed 's/__/_/g' |sort -t _ -k7,7V |sed 's/_/__/4' |sed 's/_/__/2' |tr "\n" " " |sed 's/^/cat /g' |sed 's/$/> PGA_SCAFFOLD29.fasta/g' >concatenate29.sh
+sh concatenate27.sh
+
+#do I have them all? yes
+grep -c "fold29" PilonTargeting.sh
+85
+ls -1 *fold29*fasta |sed 's/__/_/g' |sort -t _ -k2,2V -k7,7n |wc -l
+85
+
+# Get rid of the separate fasta headers created during targeting.
+grep -v ">" PGA_SCAFFOLD29.fasta |sed '/^$/d' |tr "\n" " " |sed 's/ //g'|cat <(echo ">PGA_scaffold29__116_contigs__length_84754732_pilon") - |fold -w 60 >FinishedPGA_SCAFFOLD29.fasta
+```
+
+# Concatenate fastas, sort, and rename
+```
+/work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES/01_Splitter
+cat <(awk '{print $0}' FinishedPGA_SCAFFOLD29.fasta) <(awk '{print $0}' FinishedPGA_SCAFFOLD27.fasta) <(awk '{print $0}' FinishedPGA_SCAFFOLD20.fasta) ../RemainingContigs.part-002.Pilon.fasta ../RemainingContigs.part-001.Pilon.fasta ../../*Pilon.fasta |tr " " "\n" >PolishedUnsortedGenome.fasta
+
+Sort fastas by size
+bioawk -c fastx '{print $name,length($seq)}' PolishedUnsortedGenome.fasta |sort -k2,2nr |awk '{print $1}' |while read line; do cdbyank PolishedUnsortedGenome.fasta.cidx $line >>SortedPolishedGenome.fasta;done
+
+#rename fasta sequences appropriately -- no mitochondria included.
+sed -i 's/PGA_scaffold20__53_contigs__length_159089406_pilon/Chromosome_01/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold0__21_contigs__length_136981730_pilon/Chromosome_02/g' ReallySortedPolishedGenome.fasta       
+sed -i 's/PGA_scaffold27__177_contigs__length_126530276_pilon/Chromosome_03/g' ReallySortedPolishedGenome.fasta     
+sed -i 's/PGA_scaffold19__89_contigs__length_120514514_pilon/Chromosome_04/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold18__125_contigs__length_120443455_pilon/Chromosome_X/g' ReallySortedPolishedGenome.fasta     
+sed -i 's/PGA_scaffold9__23_contigs__length_119907400_pilon/Chromosome_05/g' ReallySortedPolishedGenome.fasta       
+sed -i 's/PGA_scaffold12__45_contigs__length_118688902_pilon/Chromosome_06/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold11__26_contigs__length_113705405_pilon/Chromosome_07/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold10__33_contigs__length_111316166_pilon/Chromosome_08/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold2__11_contigs__length_106646139_pilon/Chromosome_09/g' ReallySortedPolishedGenome.fasta       
+sed -i 's/PGA_scaffold24__58_contigs__length_106264627_pilon/Chromosome_10/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold14__34_contigs__length_102899635_pilon/Chromosome_11/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold8__32_contigs__length_89699444_pilon/Chromosome_12/g' ReallySortedPolishedGenome.fasta        
+sed -i 's/PGA_scaffold29__116_contigs__length_84754732_pilon/Chromosome_13/g' ReallySortedPolishedGenome.fasta      
+sed -i 's/PGA_scaffold26__54_contigs__length_84472810_pilon/Chromosome_14/g' ReallySortedPolishedGenome.fasta       
+sed -i 's/PGA_scaffold1__39_contigs__length_84299378_pilon/Chromosome_15/g' ReallySortedPolishedGenome.fasta        
+sed -i 's/PGA_scaffold21__13_contigs__length_80962586_pilon/Chromosome_16/g' ReallySortedPolishedGenome.fasta       
+sed -i 's/PGA_scaffold4__4_contigs__length_72986765_pilon/Chromosome_17/g' ReallySortedPolishedGenome.fasta
+sed -i 's/PGA_scaffold7__2_contigs__length_71745242_pilon/Chromosome_18/g' ReallySortedPolishedGenome.fasta
+sed -i 's/PGA_scaffold25__165_contigs__length_71616974_pilon/Chromosome_19/g' ReallySortedPolishedGenome.fasta   
+sed -i 's/PGA_scaffold6__13_contigs__length_68497682_pilon/Chromosome_20/g' ReallySortedPolishedGenome.fasta     
+sed -i 's/PGA_scaffold23__54_contigs__length_65758907_pilon/Chromosome_21/g' ReallySortedPolishedGenome.fasta    
+sed -i 's/PGA_scaffold13__2_contigs__length_62508242_pilon/Chromosome_22/g' ReallySortedPolishedGenome.fasta     
+sed -i 's/PGA_scaffold3__28_contigs__length_61544912_pilon/Chromosome_23/g' ReallySortedPolishedGenome.fasta     
+sed -i 's/PGA_scaffold28__153_contigs__length_60942076_pilon/Chromosome_24/g' ReallySortedPolishedGenome.fasta   
+sed -i 's/PGA_scaffold30__98_contigs__length_53334967_pilon/Chromosome_25/g' ReallySortedPolishedGenome.fasta    
+sed -i 's/PGA_scaffold5__16_contigs__length_52017738_pilon/Chromosome_26/g' ReallySortedPolishedGenome.fasta     
+sed -i 's/PGA_scaffold16__41_contigs__length_49197014_pilon/Chromosome_27/g' ReallySortedPolishedGenome.fasta    
+sed -i 's/PGA_scaffold15__2_contigs__length_45968509_pilon/Chromosome_28/g' ReallySortedPolishedGenome.fasta     
+sed -i 's/PGA_scaffold22__13_contigs__length_42586169_pilon/Chromosome_29/g' ReallySortedPolishedGenome.fasta    
+sed -i 's/PGA_scaffold17__79_contigs__length_31058771_pilon/Chromosome_Y/g' ReallySortedPolishedGenome.fasta    
+sed -i 's/contig_9118__unscaffolded_pilon/Contig_01/g' ReallySortedPolishedGenome.fasta
+sed -i 's/contig_8137__unscaffolded_pilon/Contig_02/g' ReallySortedPolishedGenome.fasta
+sed -i 's/contig_4527__unscaffolded_pilon/Contig_03/g' ReallySortedPolishedGenome.fasta
+sed -i 's/contig_8733__unscaffolded_pilon/Contig_04/g' ReallySortedPolishedGenome.fasta
+sed -i 's/contig_7110__unscaffolded_pilon/Contig_05/g' ReallySortedPolishedGenome.fasta
+sed -i 's/contig_3257__unscaffolded_pilon/Contig_06/g' ReallySortedPolishedGenome.fasta
+sed -i 's/contig_4328__unscaffolded_pilon/Contig_07/g' ReallySortedPolishedGenome.fasta 
+
+#This is all of the sed commaonds above combined into one
+sed  -e 's/PGA_scaffold20__53_contigs__length_159089406_pilon/Chromosome_01/g' ReallySortedPolishedGenome.fasta -e  's/PGA_scaffold0__21_contigs__length_136981730_pilon/Chromosome_02/g' -e         's/PGA_scaffold27__177_contigs__length_126530276_pilon/Chromosome_03/g' -e       's/PGA_scaffold19__89_contigs__length_120514514_pilon/Chromosome_04/g' -e        's/PGA_scaffold18__125_contigs__length_120443455_pilon/Chromosome_X/g' -e       's/PGA_scaffold9__23_contigs__length_119907400_pilon/Chromosome_05/g' -e         's/PGA_scaffold12__45_contigs__length_118688902_pilon/Chromosome_06/g' -e        's/PGA_scaffold11__26_contigs__length_113705405_pilon/Chromosome_07/g' -e        's/PGA_scaffold10__33_contigs__length_111316166_pilon/Chromosome_08/g' -e        's/PGA_scaffold2__11_contigs__length_106646139_pilon/Chromosome_09/g' -e         's/PGA_scaffold24__58_contigs__length_106264627_pilon/Chromosome_10/g' -e        's/PGA_scaffold14__34_contigs__length_102899635_pilon/Chromosome_11/g' -e        's/PGA_scaffold8__32_contigs__length_89699444_pilon/Chromosome_12/g' -e          's/PGA_scaffold29__116_contigs__length_84754732_pilon/Chromosome_13/g' -e        's/PGA_scaffold26__54_contigs__length_84472810_pilon/Chromosome_14/g' -e         's/PGA_scaffold1__39_contigs__length_84299378_pilon/Chromosome_15/g' -e          's/PGA_scaffold21__13_contigs__length_80962586_pilon/Chromosome_16/g' -e         's/PGA_scaffold4__4_contigs__length_72986765_pilon/Chromosome_17/g' -e   's/PGA_scaffold7__2_contigs__length_71745242_pilon/Chromosome_18/g' -e   's/PGA_scaffold25__165_contigs__length_71616974_pilon/Chromosome_19/g' -e     's/PGA_scaffold6__13_contigs__length_68497682_pilon/Chromosome_20/g' -e       's/PGA_scaffold23__54_contigs__length_65758907_pilon/Chromosome_21/g' -e      's/PGA_scaffold13__2_contigs__length_62508242_pilon/Chromosome_22/g' -e       's/PGA_scaffold3__28_contigs__length_61544912_pilon/Chromosome_23/g' -e       's/PGA_scaffold28__153_contigs__length_60942076_pilon/Chromosome_24/g' -e     's/PGA_scaffold30__98_contigs__length_53334967_pilon/Chromosome_25/g' -e      's/PGA_scaffold5__16_contigs__length_52017738_pilon/Chromosome_26/g' -e       's/PGA_scaffold16__41_contigs__length_49197014_pilon/Chromosome_27/g' -e      's/PGA_scaffold15__2_contigs__length_45968509_pilon/Chromosome_28/g' -e       's/PGA_scaffold22__13_contigs__length_42586169_pilon/Chromosome_29/g' -e      's/PGA_scaffold17__79_contigs__length_31058771_pilon/Chromosome_Y/g' -e      's/contig_9118__unscaffolded_pilon/Contig_01/g' -e   's/contig_8137__unscaffolded_pilon/Contig_02/g' -e   's/contig_4527__unscaffolded_pilon/Contig_03/g' -e   's/contig_8733__unscaffolded_pilon/Contig_04/g' -e   's/contig_7110__unscaffolded_pilon/Contig_05/g' -e   's/contig_3257__unscaffolded_pilon/Contig_06/g' -e   's/contig_4328__unscaffolded_pilon/Contig_07/g'     >BisonbisonGenome.fasta
+```
+
+### Assembly Stats
+Before Polishing
+```
+---------------- Information for assembly '../../Ready2PolishBisonBison.fasta' ----------------
+
+
+                                         Number of scaffolds         38
+                                     Total size of scaffolds 2677038307
+                                            Longest scaffold  159089406
+                                           Shortest scaffold       6269
+                                 Number of scaffolds > 1K nt         38 100.0%
+                                Number of scaffolds > 10K nt         35  92.1%
+                               Number of scaffolds > 100K nt         31  81.6%
+                                 Number of scaffolds > 1M nt         31  81.6%
+                                Number of scaffolds > 10M nt         31  81.6%
+                                          Mean scaffold size   70448376
+                                        Median scaffold size   71745242
+                                         N50 scaffold length  106264627
+                                          L50 scaffold count         11
+                                         n90 scaffold length   53334967
+                                          L90 scaffold count         26
+                                                 scaffold %A      29.01
+                                                 scaffold %C      21.00
+                                                 scaffold %G      20.99
+                                                 scaffold %T      28.99
+                                                 scaffold %N       0.01
+                                         scaffold %non-ACGTN       0.00
+                             Number of scaffold non-ACGTN nt          0
+
+                Percentage of assembly in scaffolded contigs     100.0%
+              Percentage of assembly in unscaffolded contigs       0.0%
+                      Average number of contigs per scaffold       44.1
+Average length of break (>25 Ns) between contigs in scaffold        100
+
+                                           Number of contigs       1676
+                              Number of contigs in scaffolds       1669
+                          Number of contigs not in scaffolds          7
+                                       Total size of contigs 2676874507
+                                              Longest contig  101595902
+                                             Shortest contig        336
+                                   Number of contigs > 1K nt       1587  94.7%
+                                  Number of contigs > 10K nt        876  52.3%
+                                 Number of contigs > 100K nt        459  27.4%
+                                   Number of contigs > 1M nt        192  11.5%
+                                  Number of contigs > 10M nt         71   4.2%
+                                            Mean contig size    1597180
+                                          Median contig size      11933
+                                           N50 contig length   31677948
+                                            L50 contig count         29
+                                           n90 contig length    4483411
+                                            L90 contig count        121
+                                                   contig %A      29.02
+                                                   contig %C      21.00
+                                                   contig %G      21.00
+                                                   contig %T      28.99
+                                                   contig %N       0.00
+                                           contig %non-ACGTN       0.00
+                               Number of contig non-ACGTN nt          0
+
+```
+After Polishing
+```
+---------------- Information for assembly 'ReallySortedPolishedGenome.fasta' ----------------
+
+
+                                         Number of scaffolds         38
+                                     Total size of scaffolds 2676066811
+                                            Longest scaffold  158677798
+                                           Shortest scaffold       6269
+                                 Number of scaffolds > 1K nt         38 100.0%
+                                Number of scaffolds > 10K nt         35  92.1%
+                               Number of scaffolds > 100K nt         31  81.6%
+                                 Number of scaffolds > 1M nt         31  81.6%
+                                Number of scaffolds > 10M nt         31  81.6%
+                                          Mean scaffold size   70422811
+                                        Median scaffold size   71744720
+                                         N50 scaffold length  106260314
+                                          L50 scaffold count         11
+                                         n90 scaffold length   53333170
+                                          L90 scaffold count         26
+                                                 scaffold %A      29.01
+                                                 scaffold %C      21.00
+                                                 scaffold %G      20.99
+                                                 scaffold %T      28.99
+                                                 scaffold %N       0.01
+                                         scaffold %non-ACGTN       0.00
+                             Number of scaffold non-ACGTN nt          0
+
+                Percentage of assembly in scaffolded contigs     100.0%
+              Percentage of assembly in unscaffolded contigs       0.0%
+                      Average number of contigs per scaffold       42.1
+Average length of break (>25 Ns) between contigs in scaffold         97
+
+                                           Number of contigs       1601
+                              Number of contigs in scaffolds       1594
+                          Number of contigs not in scaffolds          7
+                                       Total size of contigs 2675914959
+                                              Longest contig  104210413
+                                             Shortest contig         31
+                                   Number of contigs > 1K nt       1516  94.7%
+                                  Number of contigs > 10K nt        857  53.5%
+                                 Number of contigs > 100K nt        453  28.3%
+                                   Number of contigs > 1M nt        189  11.8%
+                                  Number of contigs > 10M nt         72   4.5%
+                                            Mean contig size    1671402
+                                          Median contig size      13443
+                                           N50 contig length   31677741
+                                            L50 contig count         29
+                                           n90 contig length    4649286
+                                            L90 contig count        119
+                                                   contig %A      29.02
+                                                   contig %C      21.00
+                                                   contig %G      20.99
+                                                   contig %T      28.99
+                                                   contig %N       0.00
+                                           contig %non-ACGTN       0.00
+                               Number of contig non-ACGTN nt          0
+
+```
+
+N content
+Weird.  Perhaps now we have a better estimate of the gap length than before.
+Phase must use really short gaps. Juicer uses 500bp between contigs
+```
+sed 's/N/\nN/g'  ../../Ready2PolishBisonBison.fasta |grep -c "N"
+5000
+sed 's/N/\nN/g'  ReallySortedPolishedGenome.fasta |grep -c "N"
+10692
+
+```
+
+How many changes did pilon make?
+```
+
+wc -l *changes ../*changes ../../*changes |awk '{print $1}' |~/common_scripts/summary.sh
+Total:  2,088,968
+
+
+cat *changes ../*changes ../../*changes |sed 's/:/\t/g' |cut -f 1 |sort|uniq -c |less
+
+1 contig_8137__unscaffolded
+9 PGA_scaffold0__21_contigs__length_136981730
+189 PGA_scaffold10__33_contigs__length_111316166
+256 PGA_scaffold11__26_contigs__length_113705405
+315 PGA_scaffold12__45_contigs__length_118688902
+79 PGA_scaffold13__2_contigs__length_62508242
+173 PGA_scaffold1__39_contigs__length_84299378
+184 PGA_scaffold14__34_contigs__length_102899635
+78 PGA_scaffold15__2_contigs__length_45968509
+129 PGA_scaffold16__41_contigs__length_49197014
+73 PGA_scaffold17__79_contigs__length_31058771
+156 PGA_scaffold18__125_contigs__length_120443455
+270 PGA_scaffold19__89_contigs__length_120514514
+449535 PGA_scaffold20__53_contigs__length_159089406
+133 PGA_scaffold21__13_contigs__length_80962586
+189 PGA_scaffold2__11_contigs__length_106646139
+52 PGA_scaffold22__13_contigs__length_42586169
+128 PGA_scaffold23__54_contigs__length_65758907
+235 PGA_scaffold24__58_contigs__length_106264627
+164 PGA_scaffold25__165_contigs__length_71616974
+159 PGA_scaffold26__54_contigs__length_84472810
+346592 PGA_scaffold27__177_contigs__length_126530276
+140 PGA_scaffold28__153_contigs__length_60942076
+244106 PGA_scaffold29__116_contigs__length_84754732
+151 PGA_scaffold30__98_contigs__length_53334967
+99 PGA_scaffold3__28_contigs__length_61544912
+128 PGA_scaffold4__4_contigs__length_72986765
+90 PGA_scaffold5__16_contigs__length_52017738
+120 PGA_scaffold6__13_contigs__length_68497682
+134 PGA_scaffold7__2_contigs__length_71745242
+181 PGA_scaffold8__32_contigs__length_89699444
+236 PGA_scaffold9__23_contigs__length_119907400
+
+```
+Final Scaffold lengths
+```
+bioawk -c fastx '{print $name,length($seq)}' BisonbisonGenome.fasta
+Chromosome_01   158677798
+Chromosome_02   136981415
+Chromosome_03   126235408
+Chromosome_04   120514051
+Chromosome_X    120440677
+Chromosome_05   119906478
+Chromosome_06   118687993
+Chromosome_07   113704451
+Chromosome_08   111315593
+Chromosome_09   106643488
+Chromosome_10   106260314
+Chromosome_11   102898069
+Chromosome_12   89698773
+Chromosome_13   84519474
+Chromosome_14   84472242
+Chromosome_15   84298642
+Chromosome_16   80962018
+Chromosome_17   72983808
+Chromosome_18   71744720
+Chromosome_19   71616551
+Chromosome_20   68497122
+Chromosome_21   65758387
+Chromosome_22   62507939
+Chromosome_23   61544365
+Chromosome_24   60942040
+Chromosome_25   53333170
+Chromosome_26   52017487
+Chromosome_27   49195502
+Chromosome_28   45968161
+Chromosome_29   42585968
+Chromosome_Y    31056978
+Contig_01       27470
+Contig_02       21951
+Contig_03       16373
+Contig_04       11004
+Contig_05       7482
+Contig_06   7180
+Contig_07   6269
 ```

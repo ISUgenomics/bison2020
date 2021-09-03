@@ -9,6 +9,7 @@ wget ftp.sra.ebi.ac.uk/vol1/fastq/SRR165/009/SRR1659049/SRR1659049_1.fastq.gz
 wget ftp.sra.ebi.ac.uk/vol1/fastq/SRR165/009/SRR1659049/SRR1659049_2.fastq.gz
 wget ftp.sra.ebi.ac.uk/vol1/fastq/SRR165/000/SRR1659050/SRR1659050_1.fastq.gz
 wget ftp.sra.ebi.ac.uk/vol1/fastq/SRR165/000/SRR1659050/SRR1659050_2.fastq.gz
+
 wget ftp.sra.ebi.ac.uk/vol1/fastq/SRR165/001/SRR1659051/SRR1659051_1.fastq.gz
 wget ftp.sra.ebi.ac.uk/vol1/fastq/SRR165/001/SRR1659051/SRR1659051_2.fastq.gz
 wget ftp.sra.ebi.ac.uk/vol1/fastq/SRR165/002/SRR1659052/SRR1659052_1.fastq.gz
