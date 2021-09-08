@@ -112,3 +112,35 @@ sbatch busco_0.sub
 
 ```
 Looked at the full table for both datasets above.  All BUSCO genes are on the pseudomolecules.
+
+### After polishing with pilon
+```
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/04_PilonPolishing
+ln -s ../../13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta
+ml miniconda3; source activate busco5_env ; busco -i BisonbisonGenome.fasta -o BisonbisonGenome -m geno --auto-lineage-euk -c 35 -f
+
+--------------------------------------------------
+ |Results from generic domain eukaryota_odb10      |
+ --------------------------------------------------
+ |C:97.7%[S:92.2%,D:5.5%],F:2.4%,M:0.1%,n:255      |
+ |249    Complete BUSCOs (C)                       |
+ |235    Complete and single-copy BUSCOs (S)       |
+ |14     Complete and duplicated BUSCOs (D)        |
+ |6      Fragmented BUSCOs (F)                     |
+ |0      Missing BUSCOs (M)                        |
+ |255    Total BUSCO groups searched               |
+ --------------------------------------------------
+
+ --------------------------------------------------
+ |Results from dataset cetartiodactyla_odb10       |
+ --------------------------------------------------
+ |C:81.1%[S:80.0%,D:1.1%],F:4.9%,M:14.0%,n:13335   |
+ |10819  Complete BUSCOs (C)                       |
+ |10668  Complete and single-copy BUSCOs (S)       |
+ |151    Complete and duplicated BUSCOs (D)        |
+ |648    Fragmented BUSCOs (F)                     |
+ |1868   Missing BUSCOs (M)                        |
+ |13335  Total BUSCO groups searched               |
+ --------------------------------------------------
+
+```
