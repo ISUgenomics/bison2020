@@ -1,17 +1,31 @@
 # Need to create a genome-guided transcriptome with psiclass
 
 ### Install
+Failed conda install -- constant segmentation faults
 ```
-ml miniconda3
-conda create -n psiclass
-source activate psiclass
-conda install -c bioconda psiclass
+#ml miniconda3
+#conda create -n psiclass
+#source activate psiclass
+#conda install -c bioconda psiclass
+##had todownload the filter splice sites scripts and add to psiclass conda bin
+#also had to install the derelict version of samtools
+#conda install -c bioconda/label/cf201901 samtools
+#The install could not find samtools, so softlinked
+#cd /work/gif/remkv6/Software/.conda/envs/psiclass/bin/
+#ln -s /work/gif/remkv6/Olsen/Bison/17_psiClass/PsiCLASS/samtools-0.1.19/
+```
+Current installation
+```
+/work/gif/remkv6/Olsen/Bison/17_psiClass
+git clone https://github.com/splicebox/PsiCLASS.git
+cd PsiCLASS.git
+make
 
-#had todownload the filter splice sites scripts and add to psiclass conda bin
+Added a line to .bashrc
+export PATH="/work/gif/remkv6/Olsen/Bison/17_psiClass/psiclass/:$PATH"
+source ~/.bashrc
 
-also had to install the derelict version of samtools
- conda install -c bioconda/label/cf201901 samtools
-
+```
 #documentation
 https://github.com/splicebox/PsiCLASS
 ```
