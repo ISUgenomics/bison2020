@@ -29,12 +29,13 @@ rm SRR16590*bam
 ```
 #!/bin/bash
 #SBATCH -N 1
-#SBATCH -p fat
-#SBATCH --ntasks-per-node=32 # For Trinity always reserve the whole node
-#SBATCH -t 168:00:00
-#SBATCH -J trinity
-#SBATCH -o trinitybird.o%j
-#SBATCH -e trinitybird.e%j
+#SBATCH -p huge
+#SBATCH --mem 3Tb
+#SBATCH --ntasks-per-node=96 # For Trinity always reserve the whole node
+#SBATCH -t 24:00:00
+#SBATCH -J trinitybison
+#SBATCH -o trinitybison.o%j
+#SBATCH -e trinitybison.e%j
 #SBATCH --mail-user=severin@iastate.edu
 #SBATCH --mail-type=begin
 #SBATCH --mail-type=end
@@ -74,4 +75,9 @@ sleep 10
 done
 date
 scontrol show job $SLURM_JOB_ID
+```
+
+
+```
+rsync -rvts --exclude=log /mnt/bgfs/severin/3322103/trinity_out_dir /work/gif/severin/Olsen/Bison2020/03_Trinity
 ```
