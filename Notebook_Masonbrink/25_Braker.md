@@ -55,3 +55,31 @@ samtools merge -f rev.bam rev1.bam rev2.bam
 samtools index rev.bam
 
 ```
+
+Softmask the genome
+```
+/work/gif/remkv6/Olsen/Bison/10_RepeatModelerMasker
+
+bedtools maskfasta -soft -fi ../BisonbisonGenome.fasta -fo SoftmaskedBisonbisonGenome.fasta -bed
+BisonbisonGenome.fasta.out.gff
+
+```
+
+Get the augustus config folder
+```
+cp -rf /opt/rit/spack-app/linux-rhel7-x86_64/gcc-4.8.5/augustus-3.3.2-gee2bjtloujr3p46ywrvxlxip2mnjeye/config/ .
+```
+
+Get the genemark key
+```
+~/
+wget http://topaz.gatech.edu/GeneMark/tmp/GMtool_IF4X6/gm_key_64.gz
+gunzip gm_key_64.gz
+mv gm_key_64 .gm_key
+```
+
+Test braker on one bam
+```
+ml braker; braker.pl --species=Bison --genome=BisonbisonGenome.fasta \
+   --softmasking --bam=SRR1659047Aligned.sortedByCoord.outfwd.bam,SRR1659048Aligned.sortedByCoord.outfwd.bam,SRR1659049Aligned.sortedByCoord.outfwd.bam,SRR1659050Aligned.sortedByCoord.outfwd.bam,SRR1659051Aligned.sortedByCoord.outfwd.bam,SRR1659052Aligned.sortedByCoord.outfwd.bam,SRR1659053Aligned.sortedByCoord.outfwd.bam,SRR1659054Aligned.sortedByCoord.outfwd.bam,SRR1659055Aligned.sortedByCoord.outfwd.bam,SRR1659056Aligned.sortedByCoord.outfwd.bam,SRR1659057Aligned.sortedByCoord.outfwd.bam,SRR1659058Aligned.sortedByCoord.outfwd.bam,SRR1659059Aligned.sortedByCoord.outfwd.bam,SRR1659060Aligned.sortedByCoord.outfwd.bam,SRR1659061Aligned.sortedByCoord.outfwd.bam,SRR1659062Aligned.sortedByCoord.outfwd.bam,SRR1659063Aligned.sortedByCoord.outfwd.bam,SRR1659064Aligned.sortedByCoord.outfwd.bam,SRR1659065Aligned.sortedByCoord.outfwd.bam,SRR1659066Aligned.sortedByCoord.outfwd.bam,SRR1659067Aligned.sortedByCoord.outfwd.bam,SRR1659068Aligned.sortedByCoord.outfwd.bam,SRR1659069Aligned.sortedByCoord.outfwd.bam,SRR1659070Aligned.sortedByCoord.outfwd.bam,SRR1659047Aligned.sortedByCoord.outrev.bam,SRR1659048Aligned.sortedByCoord.outrev.bam,SRR1659049Aligned.sortedByCoord.outrev.bam,SRR1659050Aligned.sortedByCoord.outrev.bam,SRR1659051Aligned.sortedByCoord.outrev.bam,SRR1659052Aligned.sortedByCoord.outrev.bam,SRR1659053Aligned.sortedByCoord.outrev.bam,SRR1659054Aligned.sortedByCoord.outrev.bam,SRR1659055Aligned.sortedByCoord.outrev.bam,SRR1659056Aligned.sortedByCoord.outrev.bam,SRR1659057Aligned.sortedByCoord.outrev.bam,SRR1659058Aligned.sortedByCoord.outrev.bam,SRR1659059Aligned.sortedByCoord.outrev.bam,SRR1659060Aligned.sortedByCoord.outrev.bam,SRR1659061Aligned.sortedByCoord.outrev.bam,SRR1659062Aligned.sortedByCoord.outrev.bam,SRR1659063Aligned.sortedByCoord.outrev.bam,SRR1659064Aligned.sortedByCoord.outrev.bam,SRR1659065Aligned.sortedByCoord.outrev.bam,SRR1659066Aligned.sortedByCoord.outrev.bam,SRR1659067Aligned.sortedByCoord.outrev.bam,SRR1659068Aligned.sortedByCoord.outrev.bam,SRR1659069Aligned.sortedByCoord.outrev.bam,SRR1659070Aligned.sortedByCoord.outrev.bam  --stranded=+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,- --UTR=on –AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/config
+```

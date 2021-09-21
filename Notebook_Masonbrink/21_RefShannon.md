@@ -5,7 +5,16 @@
 /work/gif/remkv6/Olsen/Bison/18_RefShannon/RefShannon
 git clone https://github.com/shunfumao/RefShannon.git
 cd RefShannon
-python setup.py install --user
+pip install numpy --user
+pip3 install numpy --user
+pip install pathlib
+python3 setup.py install --user
+cd RefShannon
+sed -i 's/\t/    /g' *.py
+
+# an elif statement had a syntax error, so fix.
+vi "/home/remkv6/.local/lib/python2.7/site-packages/RefShannon-0.0.1-py2.7.egg/RefShannon/path_decompose_sparse.py"
+
 # documentation
 https://github.com/shunfumao/RefShannon/tree/master/RefShannonManual
 ```
@@ -127,15 +136,55 @@ ml samtools;samtools merge --threads 15 -f -O SAM Chromosome_02_1_136981415SRR16
 ...
 ```
 
-Once this is done, I need to sort the sam files
-```
-```
+
 
 
 ### Execute
 ```
 # this executes, but may need to put directory in my path
-/work/gif/remkv6/Olsen/Bison/18_RefShannon/RefShannon
- python RefShannon/refShannon.py
+/work/gif/remkv6/Olsen/Bison/18_RefShannon/01_JeezRunTheProgramAlready
+for f in ../*Merged.sam; do ln -s $f;done
+ln -s ../BisonbisonGenome.fasta
 
+
+
+
+/work/gif/remkv6/Olsen/Bison/18_RefShannon/01_JeezRunTheProgramAlready/RefShannon/RefShannon
+for f in ../../../*Merged.sam; do echo "python3 ./refShannon.py --batch -i "$f" -g ../../BisonbisonGenome.fasta -O "${f%*}"Out -paired -N 36 --outputFasta -target "${f%.*}; done |sed 's|../../../||3' |sed 's/Merged//3' >Refshannon.sh
+
+
+```
+
+
+
+### Combine
+```
+/work/gif/remkv6/Olsen/Bison/18_RefShannon
+
+cat Chromosome_*Merged.samOut/algo*/*fasta >Refshannon.fasta
+
+how many transcripts?
+grep ">" Refshannon.fasta |wc
+4506828 9737008 305152306
+
+
+bioawk -c fastx '{print $name,length($seq)}' Refshannon.fasta|awk '$2>3000' |wc
+  70023  140046 3385927
+
+
+bioawk -c fastx '{print $name,length($seq)}' Refshannon.fasta|awk '$2>3000' |cdbyank Refshannon.fasta.cidx >FilteredRefshannonTranscripts.fasta
+```
+
+### Remap these transcripts, grab primary path.  refshannon gtf is hard to fix
+
+```
+
+gmap_build -d BisonbisonGenome  -D /work/gif/remkv6/Olsen/Bison/18_RefShannon BisonbisonGenome.fasta
+
+echo "sh runGmap.sh BisonbisonGenome /work/gif/remkv6/Olsen/Bison/18_RefShannon BisonbisonGenome.fasta FilteredRefshannonTranscripts.fasta" >MapRefshannonGmap.sh
+
+
+#primary alignments only
+/work/gif/remkv6/Olsen/Bison/22_mikado
+grep -e "mrna1" -e "path1" ../18_RefShannon/BisonbisonGenome.FilteredRefshannonTranscripts.gff3 >PrimaryPathRefshannon.gff3
 ```
