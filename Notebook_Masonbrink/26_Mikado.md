@@ -52,8 +52,8 @@ mikado configure \
 mikado prepare \
    --json-conf configuration.yaml
 #blast db
-source deactivate \
-ml blast-plus \
+source deactivate
+ml blast-plus
 makeblastdb \
    -in MammalianUniprot.fasta \
    -dbtype prot \
@@ -68,7 +68,7 @@ blastx \
    -evalue 0.000001 2> blast.log | sed '/^$/d' > mikado.blast.xml
    blastxml=mikado.blast.xml
    #transdecoder
-   ml transdecoder \
+   ml transdecoder
    TransDecoder.LongOrfs \
       -t mikado_prepared.fasta
    TransDecoder.Predict \
@@ -77,7 +77,7 @@ blastx \
    orfs=$(find $(pwd) -name "mikado_prepared.fasta.transdecoder.bed")
    #serialise
 
-   source activate mikado \
+   source activate mikado
    mikado serialise \
       --start-method spawn \
       --procs 35 \
@@ -90,7 +90,14 @@ blastx \
       --start-method spawn \
       --procs 35 \
       --json-conf configuration.yaml \
-      --subloci_out mikado.subloci.gff3
+      --subloci-out mikado.subloci.gff3
 
 
 ###################################################################################
+```
+
+Cluster the mikado predictions
+```
+ml cufflinks
+gffread -K -HE -M -Q -d dupinfo -g BisonbisonGenome.fasta mikado.loci.gff3 -o Collapsedmikadoprepared.gff3 -x Collapsedmikadoprepared.transcripts.fasta -y Collapsedmikadoprepared.proteins.fasta
+```
