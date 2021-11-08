@@ -117,8 +117,11 @@ Looked at the full table for both datasets above.  All BUSCO genes are on the ps
 ```
 /work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/04_PilonPolishing
 ln -s ../../13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta
-ml miniconda3; source activate busco5_env ; busco -i BisonbisonGenome.fasta -o BisonbisonGenome -m geno --auto-lineage-euk -c 35 -f
+ml miniconda3; source activate busco5_env ; busco -i BisonbisonGenome.fasta -o BisonbisonGenome -m geno --auto-lineage-euk -c 35 -f --augustus
 
+
+
+## Results without augustus
 --------------------------------------------------
  |Results from generic domain eukaryota_odb10      |
  --------------------------------------------------
@@ -142,5 +145,19 @@ ml miniconda3; source activate busco5_env ; busco -i BisonbisonGenome.fasta -o B
  |1868   Missing BUSCOs (M)                        |
  |13335  Total BUSCO groups searched               |
  --------------------------------------------------
+
+```
+
+
+### After second polish with Pilon long reads
+```
+
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/06_PilonPolishLong2
+cp  ../04_PilonPolishing/busco_0.sub .
+ln -s ../04_PilonPolishing/busco_downloads/
+ln -s ../../28_NanopolishPolishing/LongRead2PolishedBisonGenome.fasta
+
+
+ml miniconda3; source activate busco5_env ; busco -i LongRead2PolishedBisonGenome.fasta -o BisonbisonGenomeLong2 -m geno --auto-lineage-euk -c 35 -f --long --augustus
 
 ```

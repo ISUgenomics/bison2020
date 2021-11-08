@@ -93,12 +93,49 @@ ls -1 ancestralB* |awk '{print $1,$1}' |sed 's/-/\t/1' |awk '{print "sed -i s/=/
 sh ModNames.sh
 
 #concatenate gt output
-cat ancestralB* |awk 'substr($1,1,1)!="#"' >CatBUSCO.gff
+cat  ancestralBusco* >ancestralBusco.gff
 
-#extract gt proteins
-ml cufflinks; gffread   -g HICPolishBisonbisonGenome.fasta CatBUSCO.gff -o CatBuscosOut -y CatBuscosprotein.fasta
+#extract the proteins
+gffread -g HICPolishBisonbisonGenome.fasta ancestralBusco.gff -o delete.gff -y ancestralBusco.proteins.fasta
 
 #run busco protein mode
 ln -s ../09_BUSCOComparisons/05_MikadoPrediction/busco_downloads/
 ml miniconda3; source activate busco5_env ;busco -i CatBuscosprotein.fasta -o buscotest -m prot -l cetartiodactyla_odb10 -c 35 -f
+```
+
+
+### Results of polishing
+Before
+```
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/05_MikadoPrediction
+ml miniconda3; source activate busco5_env ; busco -i ModCollapsedmikadoprepared.proteins.fasta -oCetModCollapsedBusco -m prot -l cetartiodactyla_odb10 -c 36 -f
+
+        --------------------------------------------------
+        |Results from dataset cetartiodactyla_odb10       |
+        --------------------------------------------------
+        |C:22.1%[S:10.5%,D:11.6%],F:16.6%,M:61.3%,n:13335 |
+        |2944   Complete BUSCOs (C)                       |
+        |1397   Complete and single-copy BUSCOs (S)       |
+        |1547   Complete and duplicated BUSCOs (D)        |
+        |2213   Fragmented BUSCOs (F)                     |
+        |8178   Missing BUSCOs (M)                        |
+        |13335  Total BUSCO groups searched               |
+
+```
+
+After
+```
+ml miniconda3; source activate busco5_env;busco -i ancestralBusco.proteins.fasta -o buscotest -m prot -l cetartiodactyla_odb10 -c 36 -f
+
+       |Results from dataset cetartiodactyla_odb10       |
+       --------------------------------------------------
+       |C:23.3%[S:22.5%,D:0.8%],F:15.6%,M:61.1%,n:13335  |
+       |3108   Complete BUSCOs (C)                       |
+       |3000   Complete and single-copy BUSCOs (S)       |
+       |108    Complete and duplicated BUSCOs (D)        |
+       |2075   Fragmented BUSCOs (F)                     |
+       |8152   Missing BUSCOs (M)                        |
+       |13335  Total BUSCO groups searched               |
+       --------------------------------------------------
+
 ```

@@ -24,7 +24,7 @@ sbatch Modeler2_0.sub
 #doesnt mask small rna pseudogenes, softmasks,
 sed 's/__/\t/g'  PGA_assembly.fasta  |awk '{print $1}' >RevisedNamesPGA_assembly.fasta
 
-ml repeatmasker/4.0.9-openmpi3-zhjnazt; RepeatMasker -pa 36 -norna  -dir RepeatmaskerOut -small -gff -lib consensi.fa PGA_assembly.fasta
+ml miniconda3; source activate repeatmasker; RepeatMasker -pa 36 -norna  -dir RepeatmaskerOut -small -gff -lib consensi.fa PGA_assembly.fasta
 
 ```
 
