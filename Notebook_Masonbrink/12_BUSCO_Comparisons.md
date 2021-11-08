@@ -161,3 +161,26 @@ ln -s ../../28_NanopolishPolishing/LongRead2PolishedBisonGenome.fasta
 ml miniconda3; source activate busco5_env ; busco -i LongRead2PolishedBisonGenome.fasta -o BisonbisonGenomeLong2 -m geno --auto-lineage-euk -c 35 -f --long --augustus
 
 ```
+
+
+### After 1 round long read and 1 round RNA polishing
+```
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/07_RNAPolish
+ln -s ../../30_PolishAllRNA/FixedRNAPolishedBisonGenome.fasta
+cp ../06_PilonPolishLong2/busco_0.sub .
+ln -s ../04_PilonPolishing/busco_downloads/
+
+ml miniconda3; source activate busco5_env ; busco -i FixedRNAPolishedBisonGenome.fasta -o BisonbisonGenomeLong1RNA1 -m geno --auto-lineage-euk -c 35 -f --long --augustus
+
+```
+
+
+## After 1 round long read and 1 round Hic single end polishing
+```
+ln -s ../../27_PolishAgain/HICPolishBisonbisonGenome.fasta
+cp ../07_RNAPolish/busco_0.sub .
+ln -s ../04_PilonPolishing/busco_downloads/
+
+ml miniconda3; source activate busco5_env ; busco -i HICPolishBisonbisonGenome.fasta -o BisonbisonGenomeLong1HIC1 -m geno --auto-lineage-euk -c 35 -f --long --augustus
+
+```
