@@ -100,4 +100,8 @@ Cluster the mikado predictions
 ```
 ml cufflinks
 gffread -K -HE -M -Q -d dupinfo -g BisonbisonGenome.fasta mikado.loci.gff3 -o Collapsedmikadoprepared.gff3 -x Collapsedmikadoprepared.transcripts.fasta -y Collapsedmikadoprepared.proteins.fasta
+
+This produces peptides with stop codons sometimes, so extracting only the first peptide for each predicted protein.  This was the only protein format orthofinder would accept
+less Collapsedmikadoprepared.proteins.fasta |awk '{print $1}' |tr "\n" "#" |sed 's/>/\n>/g'  |sed 's/\./\t/3' |sed 's/#/\n/1' |sed 's/\t//g' |sed 's/#//g' |awk 'NR>1' >PrimaryPeptideCollapsedmikadoprepared.proteins.fasta
+
 ```

@@ -117,16 +117,3 @@ grep -v ">" Contig_07PILON.fasta |sed '/^$/d' |tr "\n" " " |sed 's/ //g' |cat <(
 
 cat FinishedC*PILON.fasta|sed 's/>/\n>/g'|awk 'NR>1' >LongRead2PolishedBisonGenome.fasta
 ```
-
-
-### Run busco to test
-```
-/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/06_PilonPolishLong2
-cp  ../04_PilonPolishing/busco_0.sub .
-ln -s ../04_PilonPolishing/busco_downloads/
-ln -s ../../28_NanopolishPolishing/LongRead2PolishedBisonGenome.fasta
-
-
-ml miniconda3; source activate busco5_env ; busco -i LongRead2PolishedBisonGenome.fasta -o BisonbisonGenomeLong2 -m geno --auto-lineage-euk -c 35 -f --long
-
-```
