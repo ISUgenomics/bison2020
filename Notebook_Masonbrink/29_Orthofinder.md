@@ -32,7 +32,81 @@ diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_
 
 ### Run orthofinder
 ```
- ml gcc/10.2.0-zuvaafu;ml orthofinder/2.5.2-py3-z2m2odr
+ ml gcc/10.2.0-zuvaafu;ml orthofinder/2.5.2-py3-z2m2odr; ml diamond
 orthofinder -a 36 -t 36 -f FastaSeqs/ -op -S diamond
 orthofinder -a 36 -t 36 -b FastaSeqs/Results_Nov18/WorkingDirectory/ -S diamond
+```
+
+
+
+### Statistical results
+```
+BosTaurus       ElkProteinsFixed        NodotsPrimaryPeptideCollapsedmikadoprepared.proteins
+Number of genes 63872   33433   22230
+Number of genes in orthogroups  51695   27860   17293
+Number of unassigned genes      12177   5573    4937
+Percentage of genes in orthogroups      80.9    83.3    77.8
+Percentage of unassigned genes  19.1    16.7    22.2
+Number of orthogroups containing species        17366   15682   14955
+Percentage of orthogroups containing species    98.1    88.6    84.5
+Number of species-specific orthogroups  6       1       5
+Number of genes in species-specific orthogroups 27      4       17
+Percentage of genes in species-specific orthogroups     0.0     0.0     0.1
+
+
+Number of genes per-species in orthogroup       Number of orthogroups   Number of orthogroups   Number of orthogroups
+'0      340     2024    2751
+'1      7335    8967    13423
+'2      3529    3813    1196
+'3      2025    1611    203
+'4      1329    672     71
+'5      883     324     28
+'6      576     136     8
+'7      408     78      5
+'8      312     33      3
+'9      224     21      4
+'10     161     9       1
+11-15   373     18      5
+16-20   128     0       1
+21-50   82      0       7
+51-100  1       0       0
+101-150 0       0       0
+151-200 0       0       0
+201-500 0       0       0
+501-1000        0       0       0
+'1001+  0       0       0
+
+
+```
+
+
+# Rerun orthofinder with the published NCBI Bison Annotation and the fuller set of proteins (mikado.subloci.gff3 focused)
+```
+/work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs
+ln -s ../../26_ncbibisonBusco/GCF_000754665.1_Bison_UMD1.0_protein.faa NCBIbisonAnnot.fasta
+ln -s ../../22_mikado/Collapsedmikadosubloci.proteins.fasta
+
+/work/gif/remkv6/Olsen/Bison/25_Orthofinder
+
+ml gcc/10.2.0-zuvaafu;ml orthofinder/2.5.2-py3-z2m2odr; ml diamond
+orthofinder -a 36 -t 36 -f FastaSeqs/ -op -S diamond
+```
+Creates the scripts below
+```
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies0 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species0.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast0_0.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies0 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species1.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast1_0.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies1 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species0.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast0_1.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies1 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species1.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast1_1.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies0 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species3.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast3_0.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies3 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species0.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast0_3.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies1 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species3.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast3_1.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies3 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species1.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast1_3.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies0 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species2.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast2_0.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies2 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species0.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast0_2.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies1 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species2.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast2_1.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies2 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species1.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast1_2.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies3 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species3.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast3_3.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies2 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species3.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast3_2.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies3 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species2.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast2_3.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
+ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies2 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species2.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast2_2.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
 ```
