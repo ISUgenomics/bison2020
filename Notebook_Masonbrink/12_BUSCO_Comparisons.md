@@ -160,6 +160,31 @@ ln -s ../../28_NanopolishPolishing/LongRead2PolishedBisonGenome.fasta
 
 ml miniconda3; source activate busco5_env ; busco -i LongRead2PolishedBisonGenome.fasta -o BisonbisonGenomeLong2 -m geno --auto-lineage-euk -c 35 -f --long --augustus
 
+--------------------------------------------------
+|Results from generic domain eukaryota_odb10      |
+--------------------------------------------------
+|C:97.7%[S:96.5%,D:1.2%],F:0.8%,M:1.5%,n:255      |
+|249    Complete BUSCOs (C)                       |
+|246    Complete and single-copy BUSCOs (S)       |
+|3      Complete and duplicated BUSCOs (D)        |
+|2      Fragmented BUSCOs (F)                     |
+|4      Missing BUSCOs (M)                        |
+|255    Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset cetartiodactyla_odb10       |
+--------------------------------------------------
+|C:72.3%[S:71.6%,D:0.7%],F:3.1%,M:24.6%,n:13335   |
+|9636   Complete BUSCOs (C)                       |
+|9542   Complete and single-copy BUSCOs (S)       |
+|94     Complete and duplicated BUSCOs (D)        |
+|413    Fragmented BUSCOs (F)                     |
+|3286   Missing BUSCOs (M)                        |
+|13335  Total BUSCO groups searched               |
+--------------------------------------------------
+
+cetartiodactyla scores decline significantly.  
 ```
 
 
