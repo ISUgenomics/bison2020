@@ -110,3 +110,47 @@ ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSe
 ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies3 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species2.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast2_3.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
 ml diamond;diamond blastp -d /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/diamondDBSpecies2 -q /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Species2.fa -o /work/gif/remkv6/Olsen/Bison/25_Orthofinder/FastaSeqs/Results_Nov19/WorkingDirectory/Blast2_2.txt --more-sensitive -p 36 --quiet -e 0.001 --compress 1
 ```
+
+
+### Explore orthofinder to see which genes are missing and which are novel.
+
+How many orthogroups are missing from my Bison annotation that are in the Bison NCBI annotation?
+```
+less Orthogroups.GeneCount.csv |awk '$3==0 && $5>0'|wc
+   3840   23040   80994
+```
+
+How many orthogroups are in my annotation that are missing from ncbi bison annotation?
+```
+less Orthogroups.GeneCount.csv |awk '$3>0 && $5==0'|wc
+   2446   14676   51538
+```
+
+How many orthogroups are in my bison annotation that are not in any of the other species?
+```
+less Orthogroups.GeneCount.csv |awk '$3>0 && $4==0 && $2==0 && $5==0'|wc
+    204    1224    4360
+```
+
+How many orthogroups are in every other species, but not in my bison annotation?
+```
+less Orthogroups.GeneCount.csv |awk '$3==0 && $4>0 && $2>0 && $5>0'|wc
+   2133   12798   45106
+```
+
+How many NCBI bison genes are in the orthogroups that my annotation misses?
+```
+less Orthogroups.GeneCount.csv |awk '$3==0 && $4>0 && $2>0 && $5>0'|cut -f 1 |while read line; do grep "$line" Orthogroups.csv; done |cut -f 5 |tr "," "\n" |sed 's/ //g' |sort|uniq|wc
+   3307    3307   51738
+less Orthogroups.GeneCount.csv |awk '$3==0 && $4>0 && $2>0 && $5>0'|cut -f 1 |while read line; do grep "$line" Orthogroups.csv; done |cut -f 5 |tr "," "\n" |sed 's/ //g' |sort|uniq|cdbyank ../../NCBIbisonAnnot.fasta.cidx >../../../MissingNCBIBisonProtein2Align.fasta
+```
+
+### Align Missing Bison Genes
+```
+/work/gif/remkv6/Olsen/Bison/32_FindMissingGenes
+
+ln -s ../25_Orthofinder/MissingNCBIBisonProtein2Align.fasta
+ln -s ../13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta
+
+ml miniconda3; source activate genomethreader;gth -genomic BisonbisonGenome.fasta -protein  MissingNCBIBisonProtein2Align.fasta -gff3out -o NcbiBisonMissing -force -skipalignmentout
+```
