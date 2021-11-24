@@ -196,6 +196,29 @@ cp ../06_PilonPolishLong2/busco_0.sub .
 ln -s ../04_PilonPolishing/busco_downloads/
 
 ml miniconda3; source activate busco5_env ; busco -i FixedRNAPolishedBisonGenome.fasta -o BisonbisonGenomeLong1RNA1 -m geno --auto-lineage-euk -c 35 -f --long --augustus
+--------------------------------------------------
+|Results from generic domain eukaryota_odb10      |
+--------------------------------------------------
+|C:98.5%[S:97.3%,D:1.2%],F:0.4%,M:1.1%,n:255      |
+|251    Complete BUSCOs (C)                       |
+|248    Complete and single-copy BUSCOs (S)       |
+|3      Complete and duplicated BUSCOs (D)        |
+|1      Fragmented BUSCOs (F)                     |
+|3      Missing BUSCOs (M)                        |
+|255    Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset cetartiodactyla_odb10       |
+--------------------------------------------------
+|C:84.8%[S:84.1%,D:0.7%],F:1.7%,M:13.5%,n:13335   |
+|11316  Complete BUSCOs (C)                       |
+|11217  Complete and single-copy BUSCOs (S)       |
+|99     Complete and duplicated BUSCOs (D)        |
+|224    Fragmented BUSCOs (F)                     |
+|1795   Missing BUSCOs (M)                        |
+|13335  Total BUSCO groups searched               |
+--------------------------------------------------
 
 ```
 
