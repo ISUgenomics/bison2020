@@ -1,0 +1,16 @@
+# Polishing the genome with RNA went really well, so need to reannotate the genome.
+
+
+### Create database and align, index
+```
+/work/gif/remkv6/Olsen/Bison/33_RealignRNA_toRNAPolish
+ln -s /work/gif/remkv6/Olsen/Bison/30_PolishAllRNA/FixedRNAPolishedBisonGenome.fasta
+
+ml star;STAR  --runMode genomeGenerate --genomeDir /work/gif/remkv6/Olsen/Bison/33_RealignRNA_toRNAPolish --genomeFastaFiles FixedRNAPolishedBisonGenome.fasta
+
+for f in  ../15_AlignRNAseq/*fastq.gz; do ln -s $f;done
+
+for f in *_1.fastq.gz; do echo "ml star;STAR --runMode alignReads --outSAMtype BAM SortedByCoordinate --readFilesCommand zcat --genomeDir /work/gif/remkv6/Olsen/Bison/15_AlignRNAseq/ --outFileNamePrefix  "${f%*_1.fastq.gz}" --readFilesIn  "$f" "${f%*_1.fastq.gz}"_2.fastq.gz; ml samtools; samtools index "${f%*_1.fastq.gz}"Aligned.sortedByCoord.out.bam ";done >AlignStar.sh
+
+
+```
