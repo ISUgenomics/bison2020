@@ -11,6 +11,12 @@ ml star;STAR  --runMode genomeGenerate --genomeDir /work/gif/remkv6/Olsen/Bison/
 for f in  ../15_AlignRNAseq/*fastq.gz; do ln -s $f;done
 
 for f in *_1.fastq.gz; do echo "ml star;STAR --runMode alignReads --outSAMtype BAM SortedByCoordinate --readFilesCommand zcat --genomeDir /work/gif/remkv6/Olsen/Bison/15_AlignRNAseq/ --outFileNamePrefix  "${f%*_1.fastq.gz}" --readFilesIn  "$f" "${f%*_1.fastq.gz}"_2.fastq.gz; ml samtools; samtools index "${f%*_1.fastq.gz}"Aligned.sortedByCoord.out.bam ";done >AlignStar.sh
+```
 
 
+### Merge the bams
+```
+ls -lrth *out.bam |awk '$5!="0"{print $9}' >bam.list
+mkdir TEMP
+echo "ml samtools; samtools merge -@ 24  -b bam.list MergedRNA.bam ;samtools sort -o MergedRNA_sorted.bam -T TEMP  --threads 36   MergedRNA.bam " >samMergeBams.sh
 ```
