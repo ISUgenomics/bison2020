@@ -19,4 +19,14 @@ for f in *_1.fastq.gz; do echo "ml star;STAR --runMode alignReads --outSAMtype B
 ls -lrth *out.bam |awk '$5!="0"{print $9}' >bam.list
 mkdir TEMP
 echo "ml samtools; samtools merge -@ 24  -b bam.list MergedRNA.bam ;samtools sort -o MergedRNA_sorted.bam -T TEMP  --threads 36   MergedRNA.bam " >samMergeBams.sh
+
+ml samtools; samtools index MergedRNA_sorted.bam
 ```
+
+
+#bam file
+/work/gif/remkv6/Olsen/Bison/33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam
+#bam file index
+/work/gif/remkv6/Olsen/Bison/33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam.bai
+#genome file
+/work/gif/remkv6/Olsen/Bison/33_RealignRNA_toRNAPolish/FixedRNAPolishedBisonGenome.fasta
