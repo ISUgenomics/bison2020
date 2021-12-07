@@ -10,7 +10,7 @@ ml star;STAR  --runMode genomeGenerate --genomeDir /work/gif/remkv6/Olsen/Bison/
 
 for f in  ../15_AlignRNAseq/*fastq.gz; do ln -s $f;done
 
-for f in *_1.fastq.gz; do echo "ml star;STAR --runMode alignReads --outSAMtype BAM SortedByCoordinate --readFilesCommand zcat --genomeDir /work/gif/remkv6/Olsen/Bison/15_AlignRNAseq/ --outFileNamePrefix  "${f%*_1.fastq.gz}" --readFilesIn  "$f" "${f%*_1.fastq.gz}"_2.fastq.gz; ml samtools; samtools index "${f%*_1.fastq.gz}"Aligned.sortedByCoord.out.bam ";done >AlignStar.sh
+for f in *_1.fastq.gz; do echo "ml star;STAR --runMode alignReads --outSAMtype BAM SortedByCoordinate --readFilesCommand zcat --genomeDir /work/gif/remkv6/Olsen/Bison/33_RealignRNA_toRNAPolish --outFileNamePrefix  "${f%*_1.fastq.gz}" --readFilesIn  "$f" "${f%*_1.fastq.gz}"_2.fastq.gz; ml samtools; samtools index "${f%*_1.fastq.gz}"Aligned.sortedByCoord.out.bam ";done >AlignStar.sh
 ```
 
 
@@ -22,7 +22,11 @@ echo "ml samtools; samtools merge -@ 24  -b bam.list MergedRNA.bam ;samtools sor
 
 ml samtools; samtools index MergedRNA_sorted.bam
 ```
-
+### Distribute files for transcriptome assembly
+```
+chmod g+rwx MergedRNA_sorted.bam.bai
+chmod g+rwx MergedRNA_sorted.bam
+chmod g+rwx FixedRNAPolishedBisonGenome.fasta
 
 #bam file
 /work/gif/remkv6/Olsen/Bison/33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam
