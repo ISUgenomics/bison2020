@@ -28,68 +28,71 @@ ln -s ../33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam.bai
 
 echo "ml singularity; singularity exec portcullis.img portcullis full -t 36 FixedRNAPolishedBisonGenome.fasta MergedRNA_sorted.bam
 " >portcullis.sh
+
 ```
 
 
-### Portcullis results -- OUT OF DATE!
+### Portcullis results 
 ```
 /work/gif/remkv6/Olsen/Bison/20_Portcullis/portcullis_out/3-filt
 ```
 General stats
 ```
 Final stats:
- - Processed 1991931944 alignments.
- - Alignment query length statistics: min: 100; mean: 100; max: 100;
- - Found 1582218 junctions from 260195891 spliced alignments.
- - Found 1731736053 unspliced alignments.
+- Processed 2582784090 alignments.
+- Alignment query length statistics: min: 100; mean: 100; max: 100;
+- Found 1662071 junctions from 133686461 spliced alignments.
+- Found 2449097629 unspliced alignments.
 
- Input contained 1582218 junctions.
- Output contains 882202 junctions.
- Filtered out 700016 junctions.
+
+Input contained 1662071 junctions.
+Output contains 978538 junctions.
+Filtered out 683533 junctions.
+
 
 ```
 Number of splicing junctions found
 ```
-Sequence           unspliced         spliced           total
-Chromosome_01      125044301         9016895       134061196
-Chromosome_02       33599661        10775537        44375198
-Chromosome_03       41461568        23613430        65074998
-Chromosome_04       34972111        10172311        45144422
-Chromosome_X        17653536         4161868        21815404
-Chromosome_05       19313118         3291506        22604624
-Chromosome_06       20517606         9604502        30122108
-Chromosome_07       44701173         5885769        50586942
-Chromosome_08       27973949        10947657        38921606
-Chromosome_09       81551732        11401384        92953116
-Chromosome_10       15945556         3632706        19578262
-Chromosome_11      375606015        36432599       412038614
-Chromosome_12       11986902         3016782        15003684
-Chromosome_13       14098886         3493406        17592292
-Chromosome_14       18294515         5097145        23391660
-Chromosome_15       23046255         5743907        28790162
-Chromosome_16       17788117         4017727        21805844
-Chromosome_17       27523437        11471399        38994836
-Chromosome_18       10759567         2614081        13373648
-Chromosome_19       30009398        10419580        40428978
-Chromosome_20       22497505         9907001        32404506
-Chromosome_21       29663196         8645194        38308390
-Chromosome_22        8555134         1737234        10292368
-Chromosome_23       14175609         4730951        18906560
-Chromosome_24       83152306         8832058        91984364
-Chromosome_25       18393730         5386746        23780476
-Chromosome_26       11256893         2701719        13958612
-Chromosome_27       72850516        11057542        83908058
-Chromosome_28       10476705         2913691        13390396
-Chromosome_29       14428284         5001524        19429808
-Chromosome_Y       102883106         1621012       104504118
-Contig_01              39260             914           40174
-Contig_02                  2               0               2
-Contig_03          351514360        12850086       364364446
-Contig_04                130               0             130
-Contig_05                439               1             440
-Contig_06                 72               0              72
-Contig_07               1403              27            1430
 
+Sequence           unspliced         spliced           total
+Chromosome_01_pilon        172483908         5210726       177694634
+Chromosome_02_pilon         40790734         8570984        49361718
+Chromosome_03_pilon         78403830         6465606        84869436
+Chromosome_04_pilon         39519138         7176664        46695802
+Chromosome_05_pilon         26682500         2552542        29235042
+Chromosome_06_pilon         37459165         7684865        45144030
+Chromosome_07_pilon         71489214         4495286        75984500
+Chromosome_08_pilon         43984673         8402169        52386842
+Chromosome_09_pilon         82603268         4972248        87575516
+Chromosome_10_pilon         68479855         2225431        70705286
+Chromosome_11_pilon        339219541         5563689       344783230
+Chromosome_12_pilon         13572405         1701493        15273898
+Chromosome_13_pilon         24407430         2372212        26779642
+Chromosome_14_pilon         21517577         4325211        25842788
+Chromosome_15_pilon        177900259         4076685       181976944
+Chromosome_16_pilon         84618105         3230977        87849082
+Chromosome_17_pilon         39929374         9537888        49467262
+Chromosome_18_pilon         11725287         1803235        13528522
+Chromosome_19_pilon         40480997         6875649        47356646
+Chromosome_20_pilon         53167797         4480041        57647838
+Chromosome_21_pilon         40536674         5857982        46394656
+Chromosome_22_pilon         10712989         1228929        11941918
+Chromosome_23_pilon         16462159         3815529        20277688
+Chromosome_24_pilon         89828263         5349747        95178010
+Chromosome_25_pilon         27067226         3311118        30378344
+Chromosome_26_pilon         12487413         2374733        14862146
+Chromosome_27_pilon         87150599         1120605        88271204
+Chromosome_28_pilon         11064412         1984244        13048656
+Chromosome_29_pilon         16319360         3809396        20128756
+Chromosome_X_pilon         172417770         2597342       175015112
+Chromosome_Y_pilon         161132238          496036       161628274
+Contig_01_pilon        39707             681           40388
+Contig_02_pilon            0               0               0
+Contig_03_pilon    335441677           16509       335458186
+Contig_04_pilon          130               0             130
+Contig_05_pilon          437               1             438
+Contig_06_pilon           68               0              68
+Contig_07_pilon         1450               8            1458
 ```
 
 
