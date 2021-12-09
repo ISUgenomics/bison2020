@@ -1,8 +1,15 @@
-#  Need to run braker to develop a in
+#  Need to run braker to develop a ab initio gene prediction
+softlink required files
+```
+ln -s ../33_RealignRNA_toRNAPolish/FixedRNAPolishedBisonGenome.fasta
+ln -s ../33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam
+ln -s ../33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam.bai
+```
 
-### separate the bam files by strand
+### separate the bam files by strand -- outdated
 ```
 /work/gif/remkv6/Olsen/Bison/21_Braker
+
 
 ln -s ../13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta
 for f in ../19_Stringtie/*bam; do ln -s $f;done
@@ -10,7 +17,7 @@ for f in ../19_Stringtie/*bam.bai; do ln -s $f;done
 for f in *bam; do echo "sh SeparateBamsByStrand.sh "$f;done >BamSeparator.sh
 ```
 
-vi SeparateBamsByStrand.sh
+vi SeparateBamsByStrand.sh -- did not seem to be needed, running MergedRNA_sorted.bam
 https://www.biostars.org/p/92935/
 ```
 
@@ -56,14 +63,7 @@ samtools index rev.bam
 
 ```
 
-Softmask the genome
-```
-/work/gif/remkv6/Olsen/Bison/10_RepeatModelerMasker
 
-bedtools maskfasta -soft -fi ../BisonbisonGenome.fasta -fo SoftmaskedBisonbisonGenome.fasta -bed
-BisonbisonGenome.fasta.out.gff
-
-```
 
 Copy augustus training parameters to config/species folder
 ```
@@ -81,11 +81,9 @@ gunzip gm_key_64.gz
 mv gm_key_64 .gm_key
 ```
 
-Test braker
+Test braker -- updated 12/09/21
 ```
-
-ml braker; braker.pl --species=BisonBison --genome=BisonbisonGenome.fasta --useexisting --softmasking bam=SRR1659047Aligned.sortedByCoord.outfwd.bam,SRR1659048Aligned.sortedByCoord.outfwd.bam,SRR1659049Aligned.sortedByCoord.outfwd.bam,SRR1659050Aligned.sortedByCoord.outfwd.bam,SRR1659051Aligned.sortedByCoord.outfwd.bam,SRR1659052Aligned.sortedByCoord.outfwd.bam,SRR1659053Aligned.sortedByCoord.outfwd.bam,SRR1659054Aligned.sortedByCoord.outfwd.bam,SRR1659055Aligned.sortedByCoord.outfwd.bam,SRR1659056Aligned.sortedByCoord.outfwd.bam,SRR1659057Aligned.sortedByCoord.outfwd.bam,SRR1659058Aligned.sortedByCoord.outfwd.bam,SRR1659059Aligned.sortedByCoord.outfwd.bam,SRR1659060Aligned.sortedByCoord.outfwd.bam,SRR1659061Aligned.sortedByCoord.outfwd.bam,SRR1659062Aligned.sortedByCoord.outfwd.bam,SRR1659063Aligned.sortedByCoord.outfwd.bam,SRR1659064Aligned.sortedByCoord.outfwd.bam,SRR1659065Aligned.sortedByCoord.outfwd.bam,SRR1659066Aligned.sortedByCoord.outfwd.bam,SRR1659067Aligned.sortedByCoord.outfwd.bam,SRR1659068Aligned.sortedByCoord.outfwd.bam,SRR1659069Aligned.sortedByCoord.outfwd.bam,SRR1659070Aligned.sortedByCoord.outfwd.bam,SRR1659047Aligned.sortedByCoord.outrev.bam,SRR1659048Aligned.sortedByCoord.outrev.bam,SRR1659049Aligned.sortedByCoord.outrev.bam,SRR1659050Aligned.sortedByCoord.outrev.bam,SRR1659051Aligned.sortedByCoord.outrev.bam,SRR1659052Aligned.sortedByCoord.outrev.bam,SRR1659053Aligned.sortedByCoord.outrev.bam,SRR1659054Aligned.sortedByCoord.outrev.bam,SRR1659055Aligned.sortedByCoord.outrev.bam,SRR1659056Aligned.sortedByCoord.outrev.bam,SRR1659057Aligned.sortedByCoord.outrev.bam,SRR1659058Aligned.sortedByCoord.outrev.bam,SRR1659059Aligned.sortedByCoord.outrev.bam,SRR1659060Aligned.sortedByCoord.outrev.bam,SRR1659061Aligned.sortedByCoord.outrev.bam,SRR1659062Aligned.sortedByCoord.outrev.bam,SRR1659063Aligned.sortedByCoord.outrev.bam,SRR1659064Aligned.sortedByCoord.outrev.bam,SRR1659065Aligned.sortedByCoord.outrev.bam,SRR1659066Aligned.sortedByCoord.outrev.bam,SRR1659067Aligned.sortedByCoord.outrev.bam,SRR1659068Aligned.sortedByCoord.outrev.bam,SRR1659069Aligned.sortedByCoord.outrev.bam,SRR1659070Aligned.sortedByCoord.outrev.bam  --stranded=+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,+,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,- --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config/
-
+ml braker; braker.pl --species=BisonBison --genome=FixedRNAPolishedBisonGenome.fasta  --useexisting --overwrite  --bam=MergedRNA_sorted.bam --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config/
 ```
 
 
