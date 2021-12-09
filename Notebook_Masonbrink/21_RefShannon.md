@@ -23,8 +23,9 @@ https://github.com/shunfumao/RefShannon/tree/master/RefShannonManual
 ```
 /work/gif/remkv6/Olsen/Bison/18_RefShannon/RefShannon
 
-for f in ../15_AlignRNAseq/*bam; do ln -s $f;done
-ln -s ../13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta
+ln -s ../../33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam
+ln -s ../../33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam.bai
+ln -s ../../33_RealignRNA_toRNAPolish/FixedRNAPolishedBisonGenome.fasta
 ```
 REFshannon wants sam files, not bam.  Convert.
 ```
@@ -34,14 +35,14 @@ I also need to convert my fasta files and sam files to target specific for each 
 
 Create separate bed files for each contig
 ```
-bioawk -c fastx '{print $name,1,length($seq)}' BisonbisonGenome.fasta >BisonBisonGenomeCoords.bed
+bioawk -c fastx '{print $name,1,length($seq)}' FixedRNAPolishedBisonGenome.fasta >BisonBisonGenomeCoords.bed
 
 less BisonBisonGenomeCoords.bed |while read line; do echo "echo \""$line"\" > "$line;done |sed 's/ /_/6' |sed 's/ /_/6' |sed 's/$/.bed/g' |sed 's/ /\t/2' |sed 's/ /\t/2' >ExtractBeds.sh
 ```
 Extract the separated fastas
 ```
 ml bedtools2
-for f in *bed; do ls $f;done |awk 'NR>1' |while read line; do bedtools getfasta -fi BisonbisonGenome.fasta -fo ${line%.*}.fasta -bed $line; done
+for f in *bed; do ls $f;done |awk 'NR>1' |while read line; do bedtools getfasta -fi FixedRNAPolishedBisonGenome.fasta -fo ${line%.*}.fasta -bed $line; done
 ```
 Extract the separated sam files
 ```
@@ -49,7 +50,7 @@ Extract the separated sam files
 #create the basal part of the samtools script
 for f in *bed; do echo "ml samtools; samtools view -h -L "$f" -o "${f%.*} ;done >part1Separate
 
-#add input and output files
+#add input and output files -- waiting for sam conversion 12/9/21
 ls -1 *sam |while read line; do echo "sed 's/$/"$line" "$line"/g' part1Separate >>AllSamSeparations.sh" ; done >compilesamtoolsextracts.sh
 sh compilesamtoolsextracts.sh
 ```
