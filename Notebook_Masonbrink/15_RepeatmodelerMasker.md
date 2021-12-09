@@ -28,13 +28,9 @@ ml miniconda3; source activate repeatmasker; RepeatMasker -pa 36 -norna  -dir Re
 
 ```
 
-
-
-
-### hmm. unecessary, just fixing names worked.  split job for repeatmasker if needed
+### Run repeatmasker on rna polished genome
 ```
-
-fasta-splitter.pl --n-parts 60 ../07_ContigPurge/BigContigs.fasta
-
-for f in *part*fasta; do echo "ml miniconda3; source activate repeatmasker; RepeatMasker -pa 36 -norna  -dir "${f%.*}"_out  -small -gff -lib consensi.fa "$f ;done >BigContigsOnlyRepMask.sh
+/work/gif/remkv6/Olsen/Bison/10_RepeatModelerMasker
+ln -s ../33_RealignRNA_toRNAPolish/FixedRNAPolishedBisonGenome.fasta
+ml miniconda3; source activate repeatmasker; RepeatMasker -pa 36 -norna  -dir FinalRNAPolishRepeatmaskerOut -small -gff -lib consensi.fa  FixedRNAPolishedBisonGenome.fasta
 ```
