@@ -47,35 +47,49 @@ for f in *bed; do ls $f;done |awk 'NR>1' |while read line; do bedtools getfasta 
 Extract the separated sam files
 ```
 
-#create the basal part of the samtools script
-for f in *bed; do echo "ml samtools; samtools view -h -L "$f" -o "${f%.*} ;done >part1Separate
+for f in *bed; do echo "ml samtools; samtools view -h -L "$f" -o "${f%.*}"MergedRNA_sorted.sam MergedRNA_sorted.sam" ;done >part1Separate
 
-#add input and output files -- waiting for sam conversion 12/9/21
-ls -1 *sam |while read line; do echo "sed 's/$/"$line" "$line"/g' part1Separate >>AllSamSeparations.sh" ; done >compilesamtoolsextracts.sh
-sh compilesamtoolsextracts.sh
 ```
-partial contents of AllSamSeparations.sh
+ml samtools; samtools view -h -L Chromosome_01_pilon_1_155657842.bed -o Chromosome_01_pilon_1_155657842MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_02_pilon_1_136848925.bed -o Chromosome_02_pilon_1_136848925MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_03_pilon_1_126216586.bed -o Chromosome_03_pilon_1_126216586MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_04_pilon_1_120389452.bed -o Chromosome_04_pilon_1_120389452MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_05_pilon_1_119794471.bed -o Chromosome_05_pilon_1_119794471MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_06_pilon_1_118596956.bed -o Chromosome_06_pilon_1_118596956MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_07_pilon_1_113609070.bed -o Chromosome_07_pilon_1_113609070MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_08_pilon_1_111203299.bed -o Chromosome_08_pilon_1_111203299MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_09_pilon_1_106524749.bed -o Chromosome_09_pilon_1_106524749MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_10_pilon_1_106173494.bed -o Chromosome_10_pilon_1_106173494MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_11_pilon_1_102784890.bed -o Chromosome_11_pilon_1_102784890MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_12_pilon_1_89640767.bed -o Chromosome_12_pilon_1_89640767MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_13_pilon_1_84509187.bed -o Chromosome_13_pilon_1_84509187MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_14_pilon_1_84375670.bed -o Chromosome_14_pilon_1_84375670MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_15_pilon_1_84220240.bed -o Chromosome_15_pilon_1_84220240MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_16_pilon_1_80873769.bed -o Chromosome_16_pilon_1_80873769MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_17_pilon_1_72916293.bed -o Chromosome_17_pilon_1_72916293MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_18_pilon_1_71689982.bed -o Chromosome_18_pilon_1_71689982MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_19_pilon_1_71514042.bed -o Chromosome_19_pilon_1_71514042MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_20_pilon_1_68433971.bed -o Chromosome_20_pilon_1_68433971MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_21_pilon_1_65680031.bed -o Chromosome_21_pilon_1_65680031MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_22_pilon_1_62457046.bed -o Chromosome_22_pilon_1_62457046MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_23_pilon_1_61466127.bed -o Chromosome_23_pilon_1_61466127MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_24_pilon_1_60887887.bed -o Chromosome_24_pilon_1_60887887MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_25_pilon_1_50295090.bed -o Chromosome_25_pilon_1_50295090MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_26_pilon_1_51961207.bed -o Chromosome_26_pilon_1_51961207MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_27_pilon_1_49164689.bed -o Chromosome_27_pilon_1_49164689MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_28_pilon_1_45917052.bed -o Chromosome_28_pilon_1_45917052MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_29_pilon_1_42525049.bed -o Chromosome_29_pilon_1_42525049MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_X_pilon_1_120379254.bed -o Chromosome_X_pilon_1_120379254MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Chromosome_Y_pilon_1_31042173.bed -o Chromosome_Y_pilon_1_31042173MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Contig_01_pilon_1_27393.bed -o Contig_01_pilon_1_27393MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Contig_02_pilon_1_21951.bed -o Contig_02_pilon_1_21951MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Contig_03_pilon_1_16356.bed -o Contig_03_pilon_1_16356MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Contig_04_pilon_1_11003.bed -o Contig_04_pilon_1_11003MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Contig_05_pilon_1_7477.bed -o Contig_05_pilon_1_7477MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Contig_06_pilon_1_7180.bed -o Contig_06_pilon_1_7180MergedRNA_sorted.sam MergedRNA_sorted.sam
+ml samtools; samtools view -h -L Contig_07_pilon_1_6253.bed -o Contig_07_pilon_1_6253MergedRNA_sorted.sam MergedRNA_sorted.sam
 ```
-ml samtools; samtools view -h -L Chromosome_01_1_158677798.bed -o Chromosome_01_1_158677798SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_02_1_136981415.bed -o Chromosome_02_1_136981415SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_03_1_126235408.bed -o Chromosome_03_1_126235408SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_04_1_120514051.bed -o Chromosome_04_1_120514051SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_05_1_119906478.bed -o Chromosome_05_1_119906478SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_06_1_118687993.bed -o Chromosome_06_1_118687993SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_07_1_113704451.bed -o Chromosome_07_1_113704451SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_08_1_111315593.bed -o Chromosome_08_1_111315593SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_09_1_106643488.bed -o Chromosome_09_1_106643488SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_10_1_106260314.bed -o Chromosome_10_1_106260314SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_11_1_102898069.bed -o Chromosome_11_1_102898069SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_12_1_89698773.bed -o Chromosome_12_1_89698773SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_13_1_84519474.bed -o Chromosome_13_1_84519474SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_14_1_84472242.bed -o Chromosome_14_1_84472242SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_15_1_84298642.bed -o Chromosome_15_1_84298642SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_16_1_80962018.bed -o Chromosome_16_1_80962018SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-ml samtools; samtools view -h -L Chromosome_17_1_72983808.bed -o Chromosome_17_1_72983808SRR1659047Aligned.sortedByCoord.out.sam SRR1659047Aligned.sortedByCoord.out.sam
-...
-```
-Once that is done I need to merge the sam files from the separate samples
+Once that is done I need to merge the sam files from the separate samples 12/10/21
 ```
 /work/gif/remkv6/Olsen/Bison/18_RefShannon
 ```
