@@ -33,8 +33,8 @@ ml miniconda3; source activate repeatmasker; RepeatMasker -pa 36 -norna  -dir Re
 /work/gif/remkv6/Olsen/Bison/10_RepeatModelerMasker
 ln -s ../33_RealignRNA_toRNAPolish/FixedRNAPolishedBisonGenome.fasta
 
-ml miniconda3; source activate repeatmodeler2 ;BuildDatabase -name bison FixedRNAPolishedBisonGenome.fasta
-echo "ml miniconda3; source activate repeatmodeler2; RepeatModeler -database bison -pa 36" >Modeler2.sh
+ml miniconda3; source activate repeatmodeler2 ; BuildDatabase -name bisonRNAPol FixedRNAPolishedBisonGenome.fasta
+echo "ml miniconda3; source activate repeatmodeler2; RepeatModeler -database bisonRNAPol -pa 36" >Modeler2.sh
 
 
 ml miniconda3; source activate repeatmasker; RepeatMasker -pa 36 -norna  -dir FinalRNAPolishRepeatmaskerOut -small -gff -lib consensi.fa  FixedRNAPolishedBisonGenome.fasta
