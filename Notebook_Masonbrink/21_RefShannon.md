@@ -92,66 +92,8 @@ ml samtools; samtools view -h -L Contig_07_pilon_1_6253.bed -o Contig_07_pilon_1
 Once that is done I need to merge the sam files from the separate samples 12/10/21
 ```
 /work/gif/remkv6/Olsen/Bison/18_RefShannon
-```
-This just creates the commands to create the commands that merge all these separate sam files
-```
-ls -1 Chromosome*sam Contig*sam >Sam.list
-
-grep ">" BisonbisonGenome.fasta|awk '{print $1}' |sed 's/>//g' |sed 's/://g' |while read line ; do echo "grep \""$line"\" Sam.list |tr \"\\n\" \" \" |awk '{print \"ml samtools;samtools merge --threads 15  -O SAM "$line"Merged.sam \"\$0}'" ; done >mergeChromosomeSams.sh
-```
-vi mergeChromosomeSams.sh
-```
-grep "Chromosome_01" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_01Merged.sam"}'
-grep "Chromosome_02" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_02Merged.sam"}'
-grep "Chromosome_03" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_03Merged.sam"}'
-grep "Chromosome_04" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_04Merged.sam"}'
-grep "Chromosome_X" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_XMerged.sam"}'
-grep "Chromosome_05" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_05Merged.sam"}'
-grep "Chromosome_06" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_06Merged.sam"}'
-grep "Chromosome_07" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_07Merged.sam"}'
-grep "Chromosome_08" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_08Merged.sam"}'
-grep "Chromosome_09" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_09Merged.sam"}'
-grep "Chromosome_10" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_10Merged.sam"}'
-grep "Chromosome_11" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_11Merged.sam"}'
-grep "Chromosome_12" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_12Merged.sam"}'
-grep "Chromosome_13" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_13Merged.sam"}'
-grep "Chromosome_14" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_14Merged.sam"}'
-grep "Chromosome_15" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_15Merged.sam"}'
-grep "Chromosome_16" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_16Merged.sam"}'
-grep "Chromosome_17" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_17Merged.sam"}'
-grep "Chromosome_18" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_18Merged.sam"}'
-grep "Chromosome_19" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_19Merged.sam"}'
-grep "Chromosome_20" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_20Merged.sam"}'
-grep "Chromosome_21" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_21Merged.sam"}'
-grep "Chromosome_22" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_22Merged.sam"}'
-grep "Chromosome_23" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_23Merged.sam"}'
-grep "Chromosome_24" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_24Merged.sam"}'
-grep "Chromosome_25" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_25Merged.sam"}'
-grep "Chromosome_26" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_26Merged.sam"}'
-grep "Chromosome_27" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_27Merged.sam"}'
-grep "Chromosome_28" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_28Merged.sam"}'
-grep "Chromosome_29" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_29Merged.sam"}'
-grep "Chromosome_Y" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Chromosome_YMerged.sam"}'
-grep "Contig_01" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Contig_01Merged.sam"}'
-grep "Contig_02" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Contig_02Merged.sam"}'
-grep "Contig_03" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Contig_03Merged.sam"}'
-grep "Contig_04" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Contig_04Merged.sam"}'
-grep "Contig_05" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Contig_05Merged.sam"}'
-grep "Contig_06" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Contig_06Merged.sam"}'
-grep "Contig_07" Sam.list |tr "\n" " " |awk '{print "ml samtools;samtools merge --threads 15  -O SAM "$0"> Contig_07Merged.sam"}'
-```
 
 ```
-sh mergeChromosomeSams.sh >MergeTheBams.sh
-```
-vi MergeTheBams.sh
-```
-ml samtools;samtools merge --threads 15 -f -O SAM Chromosome_01_1_158677798SRR1659047Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659048Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659049Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659050Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659051Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659052Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659053Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659054Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659055Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659056Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659057Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659058Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659059Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659060Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659061Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659062Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659063Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659064Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659065Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659066Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659067Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659068Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659069Aligned.sortedByCoord.out.sam Chromosome_01_1_158677798SRR1659070Aligned.sortedByCoord.out.sam > Chromosome_01Merged.sam
-ml samtools;samtools merge --threads 15 -f -O SAM Chromosome_02_1_136981415SRR1659047Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659048Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659049Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659050Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659051Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659052Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659053Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659054Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659055Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659056Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659057Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659058Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659059Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659060Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659061Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659062Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659063Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659064Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659065Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659066Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659067Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659068Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659069Aligned.sortedByCoord.out.sam Chromosome_02_1_136981415SRR1659070Aligned.sortedByCoord.out.sam > Chromosome_02Merged.sam
-...
-```
-
-
 
 
 ### Execute
