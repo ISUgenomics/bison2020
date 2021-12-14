@@ -81,9 +81,60 @@ gunzip gm_key_64.gz
 mv gm_key_64 .gm_key
 ```
 
-Test braker -- updated 12/09/21
+
+Split the bams by forward and reverse stranded libraries
 ```
-ml braker; braker.pl --species=BisonBison --genome=FixedRNAPolishedBisonGenome.fasta  --useexisting --overwrite  --bam=MergedRNA_sorted.bam --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config/
+sh SeparateBamsByStrand.sh MergedRNA_sorted.bam
+
+#SeparateBamsByStrand.sh
+###############################################################################
+set -ue
+
+# Get the bam file from the command line
+DATA=$1
+
+# Forward strand.
+#
+# 1. alignments of the second in pair if they map to the forward strand
+# 2. alignments of the first in pair if they map to the reverse  strand
+#
+ml samtools
+samtools view -b -f 128 -F 16 $DATA > ${DATA%.*}fwd1.bam
+samtools index ${DATA%.*}fwd1.bam
+
+samtools view -b -f 80 $DATA > ${DATA%.*}fwd2.bam
+samtools index ${DATA%.*}fwd2.bam
+
+#
+# Combine alignments that originate on the forward strand.
+#
+samtools merge -f ${DATA%.*}fwd.bam ${DATA%.*}fwd1.bam ${DATA%.*}fwd2.bam
+samtools index ${DATA%.*}fwd.bam
+
+# Reverse strand
+#
+# 1. alignments of the second in pair if they map to the reverse strand
+# 2. alignments of the first in pair if they map to the forward strand
+#
+samtools view -b -f 144 $DATA > ${DATA%.*}rev1.bam
+samtools index ${DATA%.*}rev1.bam
+
+samtools view -b -f 64 -F 16 $DATA > ${DATA%.*}rev2.bam
+samtools index ${DATA%.*}rev2.bam
+
+#
+# Combine alignments that originate on the reverse strand.
+#
+samtools merge -f ${DATA%.*}rev.bam ${DATA%.*}rev1.bam ${DATA%.*}rev2.bam
+samtools index ${DATA%.*}rev.bam
+##############################################################################
+```
+
+
+Test braker -- updated 12/14/21
+```
+ml braker; braker.pl --species=BisonBison --genome=FixedRNAPolishedBisonGenome.fasta  --useexisting --overwrite  --bam=MergedRNA_sortedfwd.bam,MergedRNA_sortedrev.bam --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config/ --stranded=+,-
+
 ```
 
 
