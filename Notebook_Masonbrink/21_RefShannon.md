@@ -49,7 +49,7 @@ Extract the separated sam files
 
 for f in *bed; do echo "ml samtools; samtools view -h -L "$f" -o "${f%.*}"MergedRNA_sorted.sam MergedRNA_sorted.sam" ;done >part1Separate
 
-```
+## contents
 ml samtools; samtools view -h -L Chromosome_01_pilon_1_155657842.bed -o Chromosome_01_pilon_1_155657842MergedRNA_sorted.sam MergedRNA_sorted.sam
 ml samtools; samtools view -h -L Chromosome_02_pilon_1_136848925.bed -o Chromosome_02_pilon_1_136848925MergedRNA_sorted.sam MergedRNA_sorted.sam
 ml samtools; samtools view -h -L Chromosome_03_pilon_1_126216586.bed -o Chromosome_03_pilon_1_126216586MergedRNA_sorted.sam MergedRNA_sorted.sam
@@ -89,19 +89,14 @@ ml samtools; samtools view -h -L Contig_05_pilon_1_7477.bed -o Contig_05_pilon_1
 ml samtools; samtools view -h -L Contig_06_pilon_1_7180.bed -o Contig_06_pilon_1_7180MergedRNA_sorted.sam MergedRNA_sorted.sam
 ml samtools; samtools view -h -L Contig_07_pilon_1_6253.bed -o Contig_07_pilon_1_6253MergedRNA_sorted.sam MergedRNA_sorted.sam
 ```
-Once that is done I need to merge the sam files from the separate samples 12/10/21
-```
-/work/gif/remkv6/Olsen/Bison/18_RefShannon
 
-```
 
 
 ### Execute
 ```
 # this executes, but may need to put directory in my path
 /work/gif/remkv6/Olsen/Bison/18_RefShannon/01_JeezRunTheProgramAlready
-for f in ../*Merged.sam; do ln -s $f;done
-ln -s ../BisonbisonGenome.fasta
+for f in *?MergedRNA_sorted.sam; do echo "python3 RefShannon/RefShannon/refShannon.py --batch -i "$f" -g FixedRNAPolishedBisonGenome.fasta -O "${f%*}"Out -paired -N 36 --outputFasta -target "${f%.*}; done |sed 's/_/\t/13' |cut -f 1 >RefshannonRNAPol.sh
 
 
 
@@ -144,4 +139,5 @@ echo "sh runGmap.sh BisonbisonGenome /work/gif/remkv6/Olsen/Bison/18_RefShannon 
 #primary alignments only
 /work/gif/remkv6/Olsen/Bison/22_mikado
 grep -e "mrna1" -e "path1" ../18_RefShannon/BisonbisonGenome.FilteredRefshannonTranscripts.gff3 >PrimaryPathRefshannon.gff3
+
 ```
