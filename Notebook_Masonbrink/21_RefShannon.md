@@ -101,9 +101,8 @@ for f in *?MergedRNA_sorted.sam; do echo "python3 RefShannon/RefShannon/refShann
 
 
 
-/work/gif/remkv6/Olsen/Bison/18_RefShannon/01_JeezRunTheProgramAlready/RefShannon/RefShannon
-for f in ../../../*Merged.sam; do echo "python3 ./refShannon.py --batch -i "$f" -g ../../BisonbisonGenome.fasta -O "${f%*}"Out -paired -N 36 --outputFasta -target "${f%.*}; done |sed 's|../../../||3' |sed 's/Merged//3' >Refshannon.sh
-
+#/work/gif/remkv6/Olsen/Bison/18_RefShannon/01_JeezRunTheProgramAlready/RefShannon/RefShannon
+#for f in ../../../*Merged.sam; do echo "python3 ./refShannon.py --batch -i "$f" -g ../../BisonbisonGenome.fasta -O "${f%*}"Out -paired -N 36 --outputFasta -target "${f%.*}; done |sed 's|../../../||3' |sed 's/Merged//3' >Refshannon.sh
 
 ```
 
@@ -111,31 +110,34 @@ for f in ../../../*Merged.sam; do echo "python3 ./refShannon.py --batch -i "$f" 
 
 ### Combine
 ```
-/work/gif/remkv6/Olsen/Bison/18_RefShannon
+/work/gif/remkv6/Olsen/Bison/18_RefShannon/01_JeezRunTheProgramAlready
 
-cat Chromosome_*Merged.samOut/algo*/*fasta >Refshannon.fasta
+ cat  Chromosome_*Out/algo*/*fasta >../RefShannonTranscripts.fasta
+
 
 how many transcripts?
-grep ">" Refshannon.fasta |wc
-4506828 9737008 305152306
+grep -c ">" RefShannonTranscripts.fasta
+4894133
 
 
-bioawk -c fastx '{print $name,length($seq)}' Refshannon.fasta|awk '$2>3000' |wc
-  70023  140046 3385927
+bioawk -c fastx '{print $name,length($seq)}' RefShannonTranscripts.fasta|awk '$2>3000' |wc
+  64769  129538 3544296
 
 
-bioawk -c fastx '{print $name,length($seq)}' Refshannon.fasta|awk '$2>3000' |cdbyank Refshannon.fasta.cidx >FilteredRefshannonTranscripts.fasta
+
+bioawk -c fastx '{print $name,length($seq)}' RefShannonTranscripts.fasta|awk '$2>3000' |cdbyank RefShannonTranscripts.fasta.cidx >FilteredRefshannonTranscripts.fasta
 ```
 
 ### Remap these transcripts, grab primary path.  refshannon gtf is hard to fix
 
 ```
 
-gmap_build -d BisonbisonGenome  -D /work/gif/remkv6/Olsen/Bison/18_RefShannon BisonbisonGenome.fasta
-
-echo "sh runGmap.sh BisonbisonGenome /work/gif/remkv6/Olsen/Bison/18_RefShannon BisonbisonGenome.fasta FilteredRefshannonTranscripts.fasta" >MapRefshannonGmap.sh
+gmap_build -d FixedRNAPolishedBisonBison -D /work/gif/remkv6/Olsen/Bison/18_RefShannon/01_JeezRunTheProgramAlready FixedRNAPolishedBisonGenome.fasta
 
 
+echo "sh runGmap.sh FixedRNAPolishedBisonBison /work/gif/remkv6/Olsen/Bison/18_RefShannon FixedRNAPolishedBisonBison.fasta FilteredRefshannonTranscripts.fasta" >MapRefshannonGmap.sh
+
+#12/22/21 left off here
 #primary alignments only
 /work/gif/remkv6/Olsen/Bison/22_mikado
 grep -e "mrna1" -e "path1" ../18_RefShannon/BisonbisonGenome.FilteredRefshannonTranscripts.gff3 >PrimaryPathRefshannon.gff3
