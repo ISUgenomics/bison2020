@@ -69,7 +69,8 @@ Copy augustus training parameters to config/species folder
 ```
 cp -rf /work/gif/remkv6/Toth/04_Annotation/01_Bimpatiens/05_AlignHisat/01_braker/Augustus/ .
 cd Augustus/config/species/
-cp -rf /work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/08_PolishedBisonGenomeLong1HiC2Pilon/BisonbisonGenomeLong1HIC1/run_cetartiodactyla_odb10/augustus_output/retraining_parameters/BUSCO_BisonbisonGenomeLong1HIC1/ BisonBison
+cp -rf /work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/07_RNAPolish/BisonbisonGenomeLong1RNA1/run_cetartiodactyla_odb10/augustus_output/retraining_parameters/BUSCO_BisonbisonGenomeLong1RNA1/ BisonBison
+
 
 ```
 
@@ -131,11 +132,19 @@ samtools index ${DATA%.*}rev.bam
 ```
 
 
-Test braker -- updated 12/14/21
+Test braker -- updated 12/14/21  -- still fails on same step.  Revise and separate bam files by strand and sample. Interesting, the libraries do not appear to be stranded, though the ncbi sra record says Truseq RNAseq stranded protocol was used.
 ```
 ml braker; braker.pl --species=BisonBison --genome=FixedRNAPolishedBisonGenome.fasta  --useexisting --overwrite  --bam=MergedRNA_sortedfwd.bam,MergedRNA_sortedrev.bam --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config/ --stranded=+,-
 
 ```
+### Try again fixing the augustus training to the proper genome
+```
+ml purge;ml braker; braker.pl --species=BisonBison --genome=FixedRNAPolishedBisonGenome.fasta  --verbosity=4 --useexisting --overwrite  --bam=MergedRNA_sorted.bam --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config
+
+```
+
+
+
 
 
 /work/gif/remkv6/Toth/04_Annotation/02_Pdominula/03_Braker
