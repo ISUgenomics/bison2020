@@ -3,36 +3,64 @@
 
 ### File structure
 ```
-ln -s ../13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta BisonbisonGenome.fa
+#my RNA polished bison genome
+ln -s ../33_RealignRNA_toRNAPolish/FixedRNAPolishedBisonGenome.fasta
+
+#my published elk annotation
 ln -s ../../Elk/08_RenameAgain/01_Move2Box/FinalHighConfidenceGenes_proteins.fasta ElkProteins.fasta
+
+#ncbi bison annotation for another bison genome
+ln -s ../26_ncbibisonBusco/GCF_000754665.1_Bison_UMD1.0_protein.faa
+
+#cattle annotation
 wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/263/795/GCF_002263795.1_ARS-UCD1.2/GCF_002263795.1_ARS-UCD1.2_translated_cds.faa.gz
 gunzip GCF_002263795.1_ARS-UCD1.2_translated_cds.faa.gz
 mv GCF_002263795.1_ARS-UCD1.2_translated_cds.faa BosTaurusProteins.fasta
 ```
 ### run genomethreader
 
+Transform proteins to add stop amino acids for better gth prediction
+```
+ml genometools/1.5.9-py2-awelg6n
+gt seqtransform -addstopaminos BosTaurusProteins.fasta >BosTaurusProteinsAddStop.fasta
+gt seqtransform -addstopaminos ElkProteinsFormatted.fasta >ElkProteinsFormattedAddStop.fasta
+gt seqtransform -addstopaminos GCF_000754665.1_Bison_UMD1.0_protein.faa >NCBIBisonAddStop.fasta
+```
 Split the queries
 ```
-fasta-splitter.pl --n-parts 30 BosTaurusProteins.fasta
-fasta-splitter.pl --n-parts 10 ElkProteinsFormatted.fasta
+/work/gif/remkv6/Olsen/Bison/14_AlignRelatedSpecies
+
+for f in *AddStop.fasta; do mkdir  ${f%.*}dir;cd ${f%.*}dir ; ln -s ../$f;cd .. ;done
+cd BosTaurusProteinsAddStopdir
+~/common_scripts/fasta-splitter.pl --n-parts 30 BosTaurusProteinsAddStop.fasta
+cd ../ElkProteinsFormattedAddStopdir
+~/common_scripts/fasta-splitter.pl --n-parts 10 ElkProteinsFormattedAddStop.fasta
+cd ../NCBIBisonAddStopdir
+~/common_scripts/fasta-splitter.pl --n-parts 10 NCBIBisonAddStop.fasta
 ```
 
 Submit Bos Taurus alignment
 ```
-/work/gif/remkv6/Olsen/Bison/14_AlignRelatedSpecies/BosTaurusProteins.fastadir
+/work/gif/remkv6/Olsen/Bison/14_AlignRelatedSpecies/BosTaurusProteinsAddStopdir
 
-
-for f in *part*fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../../BisonbisonGenome.fa; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic BisonbisonGenome.fa -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
+for f in *part*fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../../FixedRNAPolishedBisonGenome.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic FixedRNAPolishedBisonGenome.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
 ```
 
 Submit Elk
 ```
-/work/gif/remkv6/Olsen/Bison/14_AlignRelatedSpecies/ElkProteins.fastadir
+/work/gif/remkv6/Olsen/Bison/14_AlignRelatedSpecies/ElkProteinsFormattedAddStopdir
 
-for f in *part*fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../../BisonbisonGenome.fa; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic BisonbisonGenome.fa -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
+for f in *part*fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../../FixedRNAPolishedBisonGenome.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic FixedRNAPolishedBisonGenome.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
 
 ```
+Submit NCBI Bison
+```
+/work/gif/remkv6/Olsen/Bison/14_AlignRelatedSpecies/NCBIBisonAddStopdir
 
+for f in *part*fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../../FixedRNAPolishedBisonGenome.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic FixedRNAPolishedBisonGenome.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
+```
+
+12/30/21 -- waiting for alignments to finish
 Need to combine elk alignments so that they do not have redundant mrna/gene names throughout.
 ```
 /work/gif/remkv6/Olsen/Bison/14_AlignRelatedSpecies/ElkProteins.fastadir
