@@ -70,6 +70,5 @@ psiclass -b MergedRNA_sortedXS.bam -s TrustedSplicingJunctions.bed -p 36
 ```
 #number of transcripts
 less psiclass_vote.gtf |awk '$3=="transcript"' |wc
- 30967  619340 6103283
-
+  71872 1437440 15466578
 ```
