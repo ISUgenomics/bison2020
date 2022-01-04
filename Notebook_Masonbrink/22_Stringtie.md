@@ -18,5 +18,7 @@ ml stringtie; stringtie -o Stringtie.gtf -p 36 MergedRNA_sortedXS.bam
 
 ### Results
 ```
+less Stringtie.gtf |awk '$3=="transcript"' |wc
+ 301913 5434434 51402109
 
 ```
