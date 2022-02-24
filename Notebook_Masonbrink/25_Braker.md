@@ -9,8 +9,6 @@ ln -s ../33_RealignRNA_toRNAPolish/MergedRNA_sorted.bam.bai
 ### separate the bam files by strand -- outdated
 ```
 /work/gif/remkv6/Olsen/Bison/21_Braker
-
-
 ln -s ../13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta
 for f in ../19_Stringtie/*bam; do ln -s $f;done
 for f in ../19_Stringtie/*bam.bai; do ln -s $f;done
@@ -20,7 +18,6 @@ for f in *bam; do echo "sh SeparateBamsByStrand.sh "$f;done >BamSeparator.sh
 vi SeparateBamsByStrand.sh -- did not seem to be needed, running MergedRNA_sorted.bam
 https://www.biostars.org/p/92935/
 ```
-
 set -ue
 
 # Get the bam file from the command line
@@ -60,7 +57,6 @@ samtools index rev2.bam
 #
 samtools merge -f rev.bam rev1.bam rev2.bam
 samtools index rev.bam
-
 ```
 
 
@@ -70,8 +66,6 @@ Copy augustus training parameters to config/species folder
 cp -rf /work/gif/remkv6/Toth/04_Annotation/01_Bimpatiens/05_AlignHisat/01_braker/Augustus/ .
 cd Augustus/config/species/
 cp -rf /work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/07_RNAPolish/BisonbisonGenomeLong1RNA1/run_cetartiodactyla_odb10/augustus_output/retraining_parameters/BUSCO_BisonbisonGenomeLong1RNA1/ BisonBison
-
-
 ```
 
 Get the genemark key
@@ -138,28 +132,25 @@ ml braker; braker.pl --species=BisonBison --genome=FixedRNAPolishedBisonGenome.f
 
 ```
 ### Try again fixing the augustus training to the proper genome
+still not the issue.   
 ```
 ml purge;ml braker; braker.pl --species=BisonBison --genome=FixedRNAPolishedBisonGenome.fasta  --verbosity=4 --useexisting --overwrite  --bam=MergedRNA_sorted.bam --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config
 
 ```
 
+### Softmask the genome
+```
+/work/gif/remkv6/Olsen/Bison/21_Braker
 
+ln -s  ../10_RepeatModelerMasker/FinalRNAPolishRepeatmaskerOut/FixedRNAPolishedBisonGenome.fasta.out.gff
 
+ml bedtools2; bedtools maskfasta -fi FixedRNAPolishedBisonGenome.fasta -fo SoftmaskedFixedRNAPolishedBisonGenome.fasta -bed FixedRNAPolishedBisonGenome.fasta.out.gff -soft
 
+```
 
-/work/gif/remkv6/Toth/04_Annotation/02_Pdominula/03_Braker
-git clone https://github.com/Gaius-Augustus/Augustus.git
-cd Augustus;
-cp -rf /opt/rit/spack-app/linux-rhel7-x86_64/gcc-4.8.5/augustus-3.3.2-rtcnsefyulxnfscwgpwi5tc7civqwvsq/bin/ .
-cd scripts
-cp -rf /opt/rit/spack-app/linux-rhel7-x86_64/gcc-4.8.5/braker-2.1.2-75wblifp2zieps5rf7tzp7ajcwvzo2oz/cfg/
-cd ../config/species/
-cp -rf /work/gif/remkv6/Toth/03_Busco/01_Revision/PdominulaGenome.FINAL.Busco/run_hymenoptera_odb10/augustus_output/retraining_parameters/BUSCO_PdominulaGenome.FINAL.Busco .
-
-
-ln -s ../01_Repeatmodeler/SoftmaskedPdominulaGenome.FINAL.fasta
-
-ml samtools; ml bamtools;ml genemark-et/4.38-63ipkx4;augustus/3.3.2-py3-openmpi3-gee2bjt;ml genemark-et/4.38-63ipkx4
-
-#make sure to get the softmasked genome, waiting on that.
-ml samtools; ml bamtools;ml genemark-et/4.38-63ipkx4;augustus/3.3.2-py3-openmpi3-gee2bjt;ml genemark-et/4.38-63ipkx4; ml braker/2.1.2-py3-openmpi3-75wblif;braker.pl --genome=SoftmaskedPdominulaGenome.FINAL.fasta --softmasking --species=BUSCO_PdominulaGenome.FINAL.Busco --bam=MergedRNA_sorted.bam  --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Toth/04_Annotation/02_Pdominula/03_Braker/Augustus/config/ --overwrite --useexisting
+### Use the softmasked genome to run braker, load all modules as with Toth project, updated genemark license to .gm_key 2/24/2022. Augustus appears to be in proper format.  Retrying braker with these modifications to see if it will run.
+```
+ml purge;ml samtools; ml bamtools;ml genemark-et/4.38-63ipkx4;ml augustus/3.3.2-py3-openmpi3-gee2bjt; ml braker/2.1.2-py3-openmpi3-75wblif; braker.pl --species=BisonBison --genome=SoftmaskedFixedRNAPolishedBisonGenome.fasta  --verbosity=4 --softmasking --overwrite --useexisting --bam=FixedRNAPolishedBisonGenome.SRR1659058_1.fastq_sorted.bam --AUGUSTUS_CONFIG_PATH=/work/gif/remkv6/Olsen/Bison/21_Braker/Augustus/config/
+```
+Appears to be running, but could throw error again look at crazy numbers in et_a/ viscinity
+02/24/22
