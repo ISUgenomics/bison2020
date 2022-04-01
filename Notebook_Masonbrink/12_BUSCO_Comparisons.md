@@ -253,5 +253,17 @@ ml miniconda3; source activate busco5_env ; busco -i HICPolishBisonbisonGenome.f
 |3286   Missing BUSCOs (M)                        |
 |13335  Total BUSCO groups searched               |
 --------------------------------------------------
+```
 
+
+### Busco on the mikado prepared proteins -- find the good buscos
+```
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/09_MikadoProteinPrediction
+
+ln -s ../../22_mikado/mikado_prepared.gtf
+ln -s ../../22_mikado/FixedRNAPolishedBisonGenome.fasta
+gffread -g  FixedRNAPolishedBisonGenome.fasta mikado_prepared.gtf -y mikado_prepared_Proteins.fasta
+
+
+ml purge;ml miniconda3; source activate busco5_env ; busco -i mikado_prepared_Proteins.fasta -o H_schachtii_Proteins.Busco -m prot --auto-lineage-euk  -c 35 -f
 ```

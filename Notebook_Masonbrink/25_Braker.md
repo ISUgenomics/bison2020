@@ -159,6 +159,7 @@ Appears to be running, but could throw error again look at crazy numbers in et_a
 ### Braker finished -- 04/01/22  needed to get a node for 14 days for it to finish the augustus prediction
 
 ```
-
+/work/gif/remkv6/Olsen/Bison/21_Braker/braker/BUSCO_BisonbisonGenomeLong1RNA1
+ml braker;ml augustus;cat augustus.hints..gtf |gtf2gff.pl --gff3 --out=braker.gff3
 
 ```
