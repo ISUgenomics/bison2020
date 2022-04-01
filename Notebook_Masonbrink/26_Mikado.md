@@ -5,24 +5,38 @@
 cp ~/.conda/pkgs/mikado-2.3.2-py38h803c66d_0/lib/python3.8/site-packages/Mikado/configuration/scoring_files/mammalian.yaml .
 
 #genome
-ln -s /work/gif/remkv6/Olsen/Bison/13_Polish/01_SplitBadONES/01_Splitter/BisonbisonGenome.fasta
+ln -s ../21_Braker/FixedRNAPolishedBisonGenome.fasta
+samtools faidx FixedRNAPolishedBisonGenome.fasta
 
 #transcriptome assemblies
-ln -s ../14_AlignRelatedSpecies/BosTaurusProteins.fastadir/BosTaurusGthreader.gff
-ln -s ../14_AlignRelatedSpecies/ElkProteins.fastadir/ElkGthreader.gff
+ln -s ../14_AlignRelatedSpecies/ElkProteinsFormattedAddStopdir/ElkGthreader.gff
+ln -s ../14_AlignRelatedSpecies/NCBIBisonAddStopdir/NCBI_Bison.gff
+ln -s ../14_AlignRelatedSpecies/BosTaurusProteinsAddStopdir/BosTaurusGthreader.gff
+
 
 #portcullis splicing junctions
- ln -s ../20_Portcullis/portcullis_out/3-filt/portcullis_filtered.pass.junctions.bed
+ln -s ../20_Portcullis/portcullis_out/3-filt/portcullis_filtered.pass.junctions.bed
 
+#RefShannon
+ln -s  ../18_RefShannon/FixedRNAPolishedBisonBison.FilteredRefshannonTranscripts.gff3
+
+#psiclass
+ln -s ../17_psiClass/psiclass_vote.gtf
+
+#stringtie
+ln -s ../19_Stringtie/Stringtie.gtf
+
+#braker
+ln -s ../21_Braker/braker/BUSCO_BisonbisonGenomeLong1RNA1/augustus.hints.gff
 
 vi PrelimTest.LIST
 ###############################################################################
-BisonbisonGenome.FilteredTrinity5k.gff3 Bi      True            False   True    False
-bison_strawberry.gtf    AW      False           False   True    False
+NCBI_Bison.gff  Bi      True    1       False   True    False
+augustus.hints.gff      AW      True    1       False   True    False
 BosTaurusGthreader.gff  Bo      True    1       False   True    False
 ElkGthreader.gff        El      True    1       False   True    False
-PrimaryPathRefshannon.gff3      Pr      True            False   True    False
-PrimaryPathTrinity.gff3 Tr      True            False   True    False
+FixedRNAPolishedBisonBison.FilteredRefshannonTranscripts.gff3
+        Pr      True            False   True    False
 psiclass_vote.gtf       ps      True            False   True    False
 Stringtie.gtf   St      True            False   True    False
 ###############################################################################
@@ -36,7 +50,7 @@ ml miniconda3;source activate mikado
 
 #!/bin/bash
 #setup variables
-genome="BisonbisonGenome.fasta"
+genome="FixedRNAPolishedBisonGenome.fasta"
 list="PrelimTest.LIST"
 #run splice junction prediction
 junctions="portcullis_filtered.pass.junctions.bed"
@@ -96,7 +110,7 @@ blastx \
 ###################################################################################
 ```
 
-Cluster the mikado predictions
+Cluster the mikado predictions -- 04/01/22 waiting for mikado to finish
 ```
 ml cufflinks
 gffread -K -HE -M -Q -d dupinfo -g BisonbisonGenome.fasta mikado.loci.gff3 -o Collapsedmikadoloci.gff3 -x Collapsedmikadoloci.transcripts.fasta -y Collapsedmikadoloci.proteins.fasta

@@ -154,3 +154,11 @@ ml purge;ml samtools; ml bamtools;ml genemark-et/4.38-63ipkx4;ml augustus/3.3.2-
 ```
 Appears to be running, but could throw error again look at crazy numbers in et_a/ viscinity
 02/24/22
+
+
+### Braker finished -- 04/01/22  needed to get a node for 14 days for it to finish the augustus prediction
+
+```
+
+
+```
