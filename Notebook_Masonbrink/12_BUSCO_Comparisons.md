@@ -267,3 +267,52 @@ gffread -g  FixedRNAPolishedBisonGenome.fasta mikado_prepared.gtf -y mikado_prep
 
 ml purge;ml miniconda3; source activate busco5_env ; busco -i mikado_prepared_Proteins.fasta -o H_schachtii_Proteins.Busco -m prot --auto-lineage-euk  -c 35 -f
 ```
+
+grabbing all missing buscos
+```
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/09_MikadoProteinPrediction/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10
+cdbfasta ../../busco_downloads/lineages/cetartiodactyla_odb10/ancestral                                                                                                                      
+less missing_busco_list.tsv |awk 'substr($1,1,1)!="#"' |cdbyank ../../busco_downloads/lineages/cetartiodactyla_odb10/ancestral.cidx > ../../cetartiodactylaMissing.fasta
+
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/09_MikadoProteinPrediction/eukaryota_Proteins.Busco/run_eukaryota_odb10
+cdbfasta ../../busco_downloads/lineages/eukaryota_odb10/ancestral
+less missing_busco_list.tsv |awk 'substr($1,1,1)!="#"' |cdbyank ../../busco_downloads/lineages/eukaryota_odb10/ancestral.cidx > ../../eukaryotaMissing.fasta
+
+
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/09_MikadoProteinPrediction/H_schachtii_Proteins.Busco/run_mammalia_odb10
+cdbfasta ../../busco_downloads/lineages/mammalia_odb10/ancestral
+less missing_busco_list.tsv |awk 'substr($1,1,1)!="#"' |cdbyank ../../busco_downloads/lineages/mammalia_odb10/ancestral.cidx > ../../mammaliaMissing.fasta
+```
+
+### Busco on the mikado prediction
+```
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/11_ActualMikadoPrediction_UnmanipulatedforBusco
+
+ln -s ../../22_mikado/Collapsedmikadoloci.proteins.fasta
+ml purge;ml miniconda3; source activate busco5_env ; busco -i Collapsedmikadoloci.proteins.fasta -o Proteins.Busco -m prot --auto-lineage-euk  -c 35 -f
+--------------------------------------------------
+|Results from dataset eukaryota_odb10             |
+--------------------------------------------------
+|C:96.1%[S:74.1%,D:22.0%],F:3.1%,M:0.8%,n:255     |
+|245    Complete BUSCOs (C)                       |
+|189    Complete and single-copy BUSCOs (S)       |
+|56     Complete and duplicated BUSCOs (D)        |
+|8      Fragmented BUSCOs (F)                     |
+|2      Missing BUSCOs (M)                        |
+|255    Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset cetartiodactyla_odb10       |
+--------------------------------------------------
+|C:82.5%[S:60.4%,D:22.1%],F:4.3%,M:13.2%,n:13335  |
+|10994  Complete BUSCOs (C)                       |
+|8050   Complete and single-copy BUSCOs (S)       |
+|2944   Complete and duplicated BUSCOs (D)        |
+|573    Fragmented BUSCOs (F)                     |
+|1768   Missing BUSCOs (M)                        |
+|13335  Total BUSCO groups searched               |
+--------------------------------------------------
+
+
+```

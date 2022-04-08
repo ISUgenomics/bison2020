@@ -113,14 +113,14 @@ blastx \
 Cluster the mikado predictions -- 04/01/22 waiting for mikado to finish
 ```
 ml cufflinks
-gffread -K -HE -M -Q -d dupinfo -g BisonbisonGenome.fasta mikado.loci.gff3 -o Collapsedmikadoloci.gff3 -x Collapsedmikadoloci.transcripts.fasta -y Collapsedmikadoloci.proteins.fasta
+gffread -K -HE -M -Q -d dupinfo -g FixedRNAPolishedBisonGenome.fasta mikado.loci.gff3 -o Collapsedmikadoloci.gff3 -x Collapsedmikadoloci.transcripts.fasta -y Collapsedmikadoloci.proteins.fasta
 
 This produces peptides with stop codons sometimes, so extracting only the first peptide for each predicted protein.  This was the only protein format orthofinder would accept
 less Collapsedmikadoloci.proteins.fasta |awk '{print $1}' |tr "\n" "#" |sed 's/>/\n>/g'  |sed 's/\./\t/3' |sed 's/#/\n/1' |sed 's/\t//g' |sed 's/#//g' |awk 'NR>1' >PrimaryPeptideCollapsedmikadoloci.proteins.fasta
 
 My bison annotation had the fewest percentage of genes assigned to an orthogroup, so lets make a protein set from the mikado.subloci.gff3
 #When I add -V this gets rid of the proteins that have internal stop codons, though it is only supposed to ensure a CDS has a start codon.
-gffread -K -V -HE -M -Q -d dupinfo -g BisonbisonGenome.fasta mikado.subloci.gff3 -o Collapsedmikadosubloci.gff3 -x Collapsedmikadosubloci.transcripts.fasta -y Collapsedmikadosubloci.proteins.fasta
+gffread -K -V -HE -M -Q -d dupinfo -g FixedRNAPolishedBisonGenome.fasta mikado.subloci.gff3 -o Collapsedmikadosubloci.gff3 -x Collapsedmikadosubloci.transcripts.fasta -y Collapsedmikadosubloci.proteins.fasta
 
 less Collapsedmikadosubloci.proteins.fasta |awk '{print $1}' |tr "\n" "#" |sed 's/>/\n>/g'  |sed 's/\./\t/3' |sed 's/#/\n/1' |sed 's/\t//g' |sed 's/#//g' |awk 'NR>1' >PrimaryPeptideCollapsedmikadosubloci.proteins.fasta
 
