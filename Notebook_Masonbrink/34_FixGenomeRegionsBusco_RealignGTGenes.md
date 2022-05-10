@@ -92,7 +92,66 @@ cat *pilon.fasta >BuscoFixedChrs.fasta
 ln -s ../09_BUSCOComparisons/09_MikadoProteinPrediction/BuscoFixedChrs.fasta
 cat ../22_mikado/Collapsedmikadoloci.proteins.fasta ../09_BUSCOComparisons/09_MikadoProteinPrediction/busco_downloads/lineages/*/ancestral >Proteins2Align.fasta
 
-fasta-splitter.pl --n-parts 20 Proteins2Align.fasta
+#remove period stop codons
+sed -i  '/^[^>]/s/\.//g'  Proteins2Align.fasta
+#add stop codons
+gt seqtransform -addstopaminos Proteins2Align.fasta >Proteins2AlignAddStop.fasta
+#rename
+awk '/^>/{print ">" ++i; next}{print}' <Proteins2AlignAddStop.fasta >Proteins2AlignAddStopRenamed.fasta
 
-for f in *part*fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../BuscoFixedChrs.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic BuscoFixedChrs.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
+fasta-splitter.pl --n-parts 900 Proteins2AlignAddStopRenamed.fasta
+
+for f in *part*fasta; do echo "ml purge;mkdir "$f"dir; cd "$f"dir; ln -s ../BuscoFixedChrs.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic BuscoFixedChrs.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
 ```
+
+Only 7 of the 20 jobs were able to finish.   Concatenating and splitting again into much smaller files
+```
+ls -lrth */*aln |awk '$5==0' |sed 's/aln/.fasta/g' |awk '{print $9}' |tr "\n" " " |awk '{print $0}' |sed 's/^/cat /g' |sed 's/$/ >RemainingProteins.fasta/g' >GetRemainingProteins.sh
+sh GetRemainingProteins.sh
+grep -c ">" RemainingProteins.fasta
+47654
+
+
+fasta-splitter.pl --n-parts 99 RemainingProteinsRenamed.fasta
+
+for f in *part*fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../BuscoFixedChrs.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic BuscoFixedChrs.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout -v";done  >gth.sh
+
+```
+
+### Concatenate gt gff3 output with genometools
+```
+/work/gif/remkv6/Olsen/Bison/35_FixedBuscosGenomethreader
+gt gff3 -tidy -sort -fixregionboundaries */*aln  >ConcatGenomethreaderSort.gff3
+gt gff3 -tidy -sort -fixregionboundaries */*aln  >ConcatGenomethreaderSort2.gff3
+gt gff3 -tidy -sort -fixregionboundaries ConcatG*  >Run1GenomethreaderSort.gff3
+```
+Reextract proteins that are remaining
+```
+grep ">" Proteins2AlignAddStopRenamed.fasta |sed 's/>//g' >Proteins2AlignAddStopRenamed.list
+cdbfasta Proteins2AlignAddStopRenamed.fasta
+
+less Run1GenomethreaderSort.gff3 |awk '$3=="mRNA"' |sed 's/;/\t/2' |cut -f 10 |awk '{print $1}' |sort|uniq|sed 's/Target=//g' |cat - Proteins2AlignAddStopRenamed.list |sort |uniq -c |awk '$1==1{print $2}' |cdbyank Proteins2AlignAddStopRenamed.fasta |sed 's/\*//g' >RemainingProteins2AlignAddStopRenamed.fasta
+
+
+#The hanging doesnt appear to be a flaw in either sequence set, though one is folded and the other not.   to see if sequence folding is the issue-- multiline vs single line
+Multi column could be an issue, but unlikely may try...
+#less Proteins2AlignAddStop.fasta |awk '{print $1}' >OneColProteins2AlignAddStop.fasta
+#Going to try splitting into smaller files to locate the issue
+
+
+fasta-splitter.pl --n-parts 6000  Proteins2AlignAddStop.fasta
+
+for f in *part*fasta; do echo "ml purge;mkdir "$f"dir; cd "$f"dir; ln -s ../BuscoFixedChrs.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic BuscoFixedChrs.fasta -protein "$f" -gff3out -o "${f%.*}"aln -v -force -intermediate";done  >gth.sh
+```
+
+### These ran, but some ran for days. Made the genome uppercase to see if that is what is making the alignments go so slow
+
+```
+gt gff3 -tidy -sort -fixregionboundaries */*aln Run1GenomethreaderSort.gff3  >Run2GenomethreaderSort.gff3
+
+less Run2GenomethreaderSort.gff3 |awk '$3=="mRNA"' |sed 's/;/\t/2' |cut -f 10 |awk '{print $1}' |sort|uniq|sed 's/Target=//g' |cat - Proteins2AlignAddStopRenamed.list |sort |uniq -c |awk '$1==1{print $2}' |cdbyank Proteins2AlignAddStopRenamed.fasta |sed 's/\*//g' >RemainingProteins3AlignAddStopRenamed.fasta
+
+#still like 60k proteins to align
+fasta-splitter.pl --n-parts 900  RemainingProteins3AlignAddStopRenamed.fasta
+
+for f in *part*fasta; do echo "ml purge;mkdir "$f"dir; cd "$f"dir; ln -s ../UppercaseBuscoFixedChrs.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic UppercaseBuscoFixedChrs.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
