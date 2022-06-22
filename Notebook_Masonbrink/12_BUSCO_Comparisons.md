@@ -220,6 +220,8 @@ ml miniconda3; source activate busco5_env ; busco -i FixedRNAPolishedBisonGenome
 |13335  Total BUSCO groups searched               |
 --------------------------------------------------
 
+
+#Decided to compare this with BUSCO fixed genome , so running mammalia_odb10 at a later date
 ```
 
 

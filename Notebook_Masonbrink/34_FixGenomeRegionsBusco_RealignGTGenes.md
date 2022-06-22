@@ -152,6 +152,24 @@ gt gff3 -tidy -sort -fixregionboundaries */*aln Run1GenomethreaderSort.gff3  >Ru
 less Run2GenomethreaderSort.gff3 |awk '$3=="mRNA"' |sed 's/;/\t/2' |cut -f 10 |awk '{print $1}' |sort|uniq|sed 's/Target=//g' |cat - Proteins2AlignAddStopRenamed.list |sort |uniq -c |awk '$1==1{print $2}' |cdbyank Proteins2AlignAddStopRenamed.fasta |sed 's/\*//g' >RemainingProteins3AlignAddStopRenamed.fasta
 
 #still like 60k proteins to align
-fasta-splitter.pl --n-parts 900  RemainingProteins3AlignAddStopRenamed.fasta
+fasta-splitter.pl --n-parts 400  RemainingProteins3AlignAddStopRenamed.fasta
+fasta-splitter.pl --n-parts 2 UppercaseBuscoFixedChrs.fasta
 
-for f in *part*fasta; do echo "ml purge;mkdir "$f"dir; cd "$f"dir; ln -s ../UppercaseBuscoFixedChrs.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic UppercaseBuscoFixedChrs.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >gth.sh
+#splitting the reference, cause God this is taking forever
+mv  UppercaseBuscoFixedChrs.part-1.fasta UppercaseBuscoFixedChrs_FirstHalf.fasta
+mv UppercaseBuscoFixedChrs.part-2.fasta UppercaseBuscoFixedChrs_SecondHalf.fasta
+
+for f in *part*fasta; do echo "ml purge;mkdir "$f"dir; cd "$f"dir; ln -s ../UppercaseBuscoFixedChrs_FirstHalf.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic UppercaseBuscoFixedChrs_FirstHalf.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >>gth.sh
+for f in *part*fasta; do echo "ml purge;mkdir "$f"dir; cd "$f"dir; ln -s ../UppercaseBuscoFixedChrs_SecondHalf.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic UppercaseBuscoFixedChrs_SecondHalf.fasta -protein "$f" -gff3out -o "${f%.*}"aln -force -skipalignmentout";done  >>gth.sh
+
+# 322 of these jobs finished, 78 did not. there were 800 jobs total and they were overwritten by the second half alignments.  
+This is becoming ludicrous on time constriants.  Switching method to gmap for the mikado transcripts, busco does their own prediction, so will merge gff3 of buscos, with this gff3 and the gmap alignment of mikado transcripts to make the  final annotation in mikado.
+
+```
+Final result
+```
+gt gff3 -tidy -sort -fixregionboundaries */*aln *gff3 >Final_GTresults.gff3
+
+awk '$3=="gene"' Final_GTresults.gff3 |wc
+ 319311 3026895 23808704
+```
