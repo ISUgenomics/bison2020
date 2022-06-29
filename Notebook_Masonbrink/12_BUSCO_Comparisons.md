@@ -370,6 +370,7 @@ C:93.9%[S:62.3%,D:31.6%],F:2.8%,M:3.3%,n:9226
 297     Missing BUSCOs (M)
 9226    Total BUSCO groups searched
 
+Cetartiodactyla_odb10
 C:95.5%[S:64.4%,D:31.1%],F:2.5%,M:2.0%,n:13335
 12724   Complete BUSCOs (C)
 8583    Complete and single-copy BUSCOs (S)
@@ -379,3 +380,33 @@ C:95.5%[S:64.4%,D:31.1%],F:2.5%,M:2.0%,n:13335
 13335   Total BUSCO groups searched
 
 ```
+
+### Second mikado run
+```
+
+
+mammalia_odb10
+C:95.0%[S:7.5%,D:87.5%],F:1.7%,M:3.3%,n:9226
+8764    Complete BUSCOs (C)
+692     Complete and single-copy BUSCOs (S)
+8072    Complete and duplicated BUSCOs (D)
+157     Fragmented BUSCOs (F)
+305     Missing BUSCOs (M)
+9226    Total BUSCO groups searched
+
+eukaryota_odb10 -- 2/3 missing buscos are not found in the cetartiodactyla clade, one is short and may have been culled by mikado
+C:98.8%[S:0.8%,D:98.0%],F:0.0%,M:1.2%,n:255
+ 252     Complete BUSCOs (C)
+ 2       Complete and single-copy BUSCOs (S)
+ 250     Complete and duplicated BUSCOs (D)
+ 0       Fragmented BUSCOs (F)
+ 3       Missing BUSCOs (M)
+ 255     Total BUSCO groups searched
+
+ C:93.8%[S:9.7%,D:84.1%],F:1.7%,M:4.5%,n:13335
+ 12499   Complete BUSCOs (C)
+ 1289    Complete and single-copy BUSCOs (S)
+ 11210   Complete and duplicated BUSCOs (D)
+ 229     Fragmented BUSCOs (F)
+ 607     Missing BUSCOs (M)
+ 13335   Total BUSCO groups searched
