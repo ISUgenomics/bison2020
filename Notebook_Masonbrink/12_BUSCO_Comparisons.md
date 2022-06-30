@@ -403,6 +403,7 @@ C:98.8%[S:0.8%,D:98.0%],F:0.0%,M:1.2%,n:255
  3       Missing BUSCOs (M)
  255     Total BUSCO groups searched
 
+ Cetartiodactyla_odb10
  C:93.8%[S:9.7%,D:84.1%],F:1.7%,M:4.5%,n:13335
  12499   Complete BUSCOs (C)
  1289    Complete and single-copy BUSCOs (S)
@@ -410,3 +411,50 @@ C:98.8%[S:0.8%,D:98.0%],F:0.0%,M:1.2%,n:255
  229     Fragmented BUSCOs (F)
  607     Missing BUSCOs (M)
  13335   Total BUSCO groups searched
+
+ ```
+
+### All input to mikado round 2, and extracted complete/fragmented buscos
+```
+ml purge;ml miniconda3; source activate busco5_env ; busco -i test.proteins.fasta --limit 10 -o cetartiodactyla_Proteins.Busco -m prot -l cetartiodactyla_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco --limit 10 -i test.proteins.fasta -o eukaryota_Proteins.Busco -m prot -l eukaryota_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco -i test.proteins.fasta --limit 10 -o mammalia_Proteins.Busco -m prot -l mammalia_odb10  -c 36 -f
+
+
+--------------------------------------------------
+|Results from dataset mammalia_odb10              |
+--------------------------------------------------
+|C:96.9%[S:2.5%,D:94.4%],F:1.0%,M:2.1%,n:9226     |
+|8939   Complete BUSCOs (C)                       |
+|228    Complete and single-copy BUSCOs (S)       |
+|8711   Complete and duplicated BUSCOs (D)        |
+|92     Fragmented BUSCOs (F)                     |
+|195    Missing BUSCOs (M)                        |
+|9226   Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset eukaryota_odb10             |
+--------------------------------------------------
+|C:99.2%[S:0.4%,D:98.8%],F:0.0%,M:0.8%,n:255      |
+|253    Complete BUSCOs (C)                       |
+|1      Complete and single-copy BUSCOs (S)       |
+|252    Complete and duplicated BUSCOs (D)        |
+|0      Fragmented BUSCOs (F)                     |
+|2      Missing BUSCOs (M)                        |
+|255    Total BUSCO groups searched               |
+--------------------------------------------------
+
+--------------------------------------------------
+|Results from dataset cetartiodactyla_odb10       |
+--------------------------------------------------
+|C:96.1%[S:3.3%,D:92.8%],F:1.0%,M:2.9%,n:13335    |
+|12819  Complete BUSCOs (C)                       |
+|441    Complete and single-copy BUSCOs (S)       |
+|12378  Complete and duplicated BUSCOs (D)        |
+|134    Fragmented BUSCOs (F)                     |
+|382    Missing BUSCOs (M)                        |
+|13335  Total BUSCO groups searched               |
+--------------------------------------------------
+
+```

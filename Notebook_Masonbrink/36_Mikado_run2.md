@@ -188,133 +188,119 @@ C:98.8%[S:0.8%,D:98.0%],F:0.0%,M:1.2%,n:255
  607     Missing BUSCOs (M)
  13335   Total BUSCO groups searched
 ```
-fix the mikado_prepared.gtf so it will mesh with  the other gffs
+
+
+
+
+### Retry by merging all gffs and extractin the proteins, running busco and then selecting all complete
 ```
-Modify gtf of mikado_prepared.gtf to gff3 and add gene features
-ml braker; ml augustus
-cat mikado_prepared.gtf |gtf2gff.pl --gff3 --out mikado_prepared.gff3
-less mikado_prepared.gff3 |awk '$3=="mRNA"' |sed 's/ID=.*Parent=/ID=/g' |sed 's/\tmRNA\t/\tgene\t/g' |cat - mikado_prepared.gff3 |sort -k1,1V -k4,5nr >GenesAddedmikado_prepared.gff3
-gt gff3 -sort -retainids -tidy GenesAddedmikado_prepared.gff3 >ReadyGenesAddedmikado_prepared.gff3
-```
-cet
-```
-between direct alignment of buscos, mikado prediction 2 and mikado prepared, how many complete or duplicated buscos do we have?
-cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated"' |sort -k1,1V -u |wc
-  12774  130833 1726774
+#combine all the gffs that went into mikado round 2
+gt gff3 -force -tidy -sort -o test.gff3 <(awk 'substr($1,1,1)!="#"' BUSCOFixedChrs.Collapsedmikadoloci.transcripts.gff3 BUSCOFixedChrs.GCF_000754665.1_Bison_UMD1.0_cds_from_genomic.gff3 cetartiodactyla.gff3 eukaryota.gff3 mammalia.gff3 Final_GTresults.gff3 mikado.loci.gff3 )
+gffread -g BuscoFixedChrs.fasta test.gff3 -y test.proteins.gff3
 
+# create a database of mrna to gene names
+awk '$3=="mRNA"' test.gff3 |cut -f 9 |sed 's/;/\t/g' |cut -f 1,2 |sed 's/ID=//g' |sed 's/Parent=//g' >test_mrna_to_gene.list
 
-#getting all of the full copies for cetart
-cetart direct alignment -- 5440 genes
-cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated"' |sort -k4,4Vr |sort -k1,1V -u |cut -f 3 |cat - <(cut -f 3 full_table.tsv) |sort|uniq -c |awk '$1==2 {print $2"\t"substr($2,1,length($2)-3)}' |mikado util grep - ../../../10_BuscoFixedGenome/BuscoFixedChrscetartiodactyla_odb10/run_cetartiodactyla_odb10/augustus_output/gff/cetartiodactyla.gff3 > DirectAlignmentCetMissingBuscos.gff3 &
+#create busco lists
+less mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk 'substr($1,1,1)!="#"' |sort -k1,1 -u |awk '$2!="Missing"' |awk '{print $3"\t"}' |grep -f - test_mrna_to_gene.list  >MammalianBuscos.list
+less eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv |awk 'substr($1,1,1)!="#"' |sort -k1,1 -u |awk '$2!="Missing"' |awk '{print $3"\t"}' |grep -f - test_mrna_to_gene.list >EukaryotaBuscos.list
+less cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv awk 'substr($1,1,1)!="#"' |sort -k1,1 -u |awk '$2!="Missing"' |awk '{print $3"\t"}' |grep -f - test_mrna_to_gene.list >CetBuscos.list
 
+#get the remaining genes that are non-busco
+cat eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2!="Missing" && substr($1,1,1)!="#"' |awk '{print $3}'  |sort|uniq|cat - <(cut -f 1 test_mrna_to_gene.list ) |sort|uniq -c |awk '$1!=1' |awk '{print $2"\t"}' |cat - test_mrna_to_gene.list |sort -k1,1 -u |awk 'NF==2' >AllNonBuscos.list
 
-mikado round 2 finish -- 2671 mRNAs, 2669 genes (2 mRNAs go to the same gene)
-cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated"' |sort -k4,4Vr |sort -k1,1V -u |cut -f 3 |cat - <(cut -f 3 ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv) |sort|uniq -c |awk '$1==2 {print $2"\t" substr($2,1,length($2)-2)}' |mikado util grep - ../../../../37_Mikado_run2/mikado.loci.gff3 >mikadoRound2FinishMissingBuscos.gff3 &
+#extract from gff3
+mikado util grep AllNonBuscos.list test.gff3 >AllNonBuscos.gff3
 
-mikado prepared -- 4662 genes
-cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated"' |sort -k4,4Vr |sort -k1,1V -u |cut -f 3 |cat - <(cut -f 3 ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv) |sort|uniq -c |awk '$1==2 {print substr($2,1,length($2)-3)"\t" substr($2,1,length($2)-2)"gene"}' |mikado util grep - ../../../../37_Mikado_run2/ReadyGenesAddedmikado_prepared.gff3 >mikadopreparedCetMissingBuscos.gff3 &
+#collapse the gene models that remain and have identical or shorter introns, remove all modesl that do not produce a proper protein
+gffread -C -M -K -Q -V -g BuscoFixedChrs.fasta AllNonBuscos.gff3 -o CollapsedAlNonBuscos.gff3
 
-
-#grab those that are fragmented -- direct alignments --
-cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat - <(cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Fragmented" ' )  |sort -k1,1V -u |awk '$2=="Fragmented" {print $3"\t"substr($3,1,length($3)-3)}' |mikado util grep - ../../../../37_Mikado_run2/cetartiodactyla.gff3 >DirectAlignmentCet_Fragmented.gff3
-
-genes that are fragmented in the round 2 mikado run -- 0
-cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat - <(cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Fragmented" ' ) |sort -k1,1V -u |awk '$2=="Fragmented" {print $3"\t"substr($3,1,length($3)-2)}' |mikado util grep - ../../../../37_Mikado_run2/mikado.loci.gff3  >MikadoRound2Cet_Fragmented.gff3
-
-mikado prepared that are fragmented -
-cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat - <(cat full_table.tsv ../../../13_MikadoPreparedRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv ../../../12_MikadoRound2/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/full_table.tsv |awk '$2=="Fragmented" ' ) |sort -k1,1V -u |awk '$2=="Fragmented" {print substr($3,1,length($3)-3)"\t" substr($3,1,length($3)-2)"gene"}' |mikado util grep - ../../../../37_Mikado_run2/ReadyGenesAddedmikado_prepared.gff3 >MikadopreparedCet_fragmented.gff3
-
-#how many are fragmented?
-cat *ragmented.gff3 |awk '$3=="gene"' |wc
-144
-
-
-
-
-that would leave me with 12774 complete and duplicated, 144 fragmented, and 78 missing for cet clade
-
-These cet buscos are ready to merge
-/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/14_DirectAlignmentsOfBusco/cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10
- "DirectAlignmentCetMissingBuscos.gff3 mikadoRound2FinishMissingBuscos.gff3 mikadopreparedCetMissingBuscos.gff3 DirectAlignmentCet_Fragmented.gff3 MikadoRound2Cet_Fragmented.gff3 MikadopreparedCet_fragmented.gff3"
+# get all the busco genes together
+cat CetBuscos.list EukaryotaBuscos.list MammalianBuscos.list |sort|uniq|mikado util grep - test.gff3 >CombinedBuscos.gff3
 ```
 
-Mammalia
-```
-305 missing buscos
-
-
-/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/14_DirectAlignmentsOfBusco/mammalia_Proteins.Busco/run_mammalia_odb10
-mammalia direct alignment complete and duplicated -- 3808
-cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv | awk '$2=="Complete" || $2=="Duplicated"' | sort -k4,4Vr | sort -k1,1V -u | cut -f 3 | cat - <(cut -f 3 full_table.tsv) | sort | uniq -c | awk '$1==2 {print $2"\t"substr($2,1,length($2)-3)}' | mikado util grep - ../../../10_BuscoFixedGenome/BuscoFixedChrsmammalia_odb10/run_mammalia_odb10/augustus_output/gff/mammalia.gff3 > DirectAlignmentMammaliaMissingBuscos.gff3
-
-
-Round 2 mikado -- 1623
-cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated"' |sort -k4,4Vr |sort -k1,1V -u |cut -f 3 |cat - <(cut -f 3 ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv) |sort|uniq -c |awk '$1==2 {print $2"\t" substr($2,1,length($2)-2)}' |mikado util grep - ../../../../37_Mikado_run2/mikado.loci.gff3 >mikadoRound2FinishMissingBuscos.gff3 &
-
-Mikado round2 prepared 3479
-cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated"' |sort -k4,4Vr |sort -k1,1V -u |cut -f 3 |cat - <(cut -f 3 ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv) |sort|uniq -c |awk '$1==2 {print substr($2,1,length($2)-3)"\t" substr($2,1,length($2)-2)"gene"}' |mikado util grep - ../../../../37_Mikado_run2/ReadyGenesAddedmikado_prepared.gff3 >mikadopreparedMammaliaMissingBuscos.gff3 &
-
-
-
-FRAGMENTED -- 100 total
-#grab those that are fragmented -- direct alignments  -- 56
-cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat - <(cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Fragmented" ' ) |sort -k1,1V -u |awk '$2=="Fragmented" {print $3"\t"substr($3,1,length($3)-3)}' |mikado util grep - ../../../10_BuscoFixedGenome/BuscoFixedChrsmammalia_odb10/run_mammalia_odb10/augustus_output/gff/mammalia.gff3 >DirectAlignmentMammalia_Fragmented.gff3
-
-genes that are fragmented in the round 2 mikado run -- 1
-cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat -  <(cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Fragmented" ' ) |sort -k1,1V -u |awk '$2=="Fragmented" {print $3"\t"substr($3,1,length($3)-2)}' |mikado util grep - ../../../../37_Mikado_run2/mikado.loci.gff3 |awk '$3!="superlocus"' |awk 'substr($1,1,1)!="#"' >MikadoRound2Mammalia_Fragmented.gff3
-
-mikado prepared that are fragmented - 43
-cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat -  <(cat full_table.tsv ../../../13_MikadoPreparedRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv ../../../12_MikadoRound2/mammalia_Proteins.Busco/run_mammalia_odb10/full_table.tsv |awk '$2=="Fragmented" ' )  |sort -k1,1V -u |awk '$2=="Fragmented" {print substr($3,1,length($3)-3)"\t" substr($3,1,length($3)-2)"gene"}' |mikado util grep - ../../../../37_Mikado_run2/ReadyGenesAddedmikado_prepared.gff3 >MikadopreparedMammalia_fragmented.gff3
-
-
-So I have 100 fragmented, 8,911 complete and/or duplicated
-
+### Mikado rerun with select proteins/alignments
 ```
 
-Eukaryota
+-- these are not in the correct order, instructions on the mikado tutorial website are incorrect.  Made manual modifications in the config file.   
+vi Rnd3PrelimTest.LIST
+##########################
+CollapsedAlNonBuscos.gff3       CE      True    1       True    True    True
+CombinedBuscos.gff3     MA      True    30      True    True    True
+##############################
+
+cd /work/gif/remkv6/Olsen/Bison/37_Mikado_run2
+ml purge;ml miniconda3;source activate mikado
+
+
+#!/bin/bash
+#setup variables
+genome="BuscoFixedChrs.fasta"
+list="Rnd3PrelimTest.LIST"
+#run splice junction prediction
+junctions="portcullis_filtered.pass.junctions.bed"
+#configure
+mikado configure \
+   --list $list \
+   --reference $genome \
+   --mode permissive \
+   --scoring mammalian.yaml \
+   --junctions $junctions \
+     configuration.yaml
+#prepare
+mikado prepare \
+   --json-conf configuration.yaml
+#blast db
+#source deactivate
+ml blast-plus
+#makeblastdb \
+#   -in MammalianUniprot.fasta \
+#   -dbtype prot \
+#   -parse_seqids
+#blast I split the mikado_prepared.fasta and combined
+#blastx \
+#  -max_target_seqs 5 \
+
+#   -num_threads 35 \
+#   -query mikado_prepared.fasta \
+#   -outfmt 5 \
+#   -db MammalianUniprot.fasta \
+#   -evalue 0.000001 2> blast.log | sed '/^$/d' > mikado.blast.xml
+   blastxml=AllBlasts.xml
+   #transdecoder
+   ml transdecoder
+   TransDecoder.LongOrfs \
+      -t mikado_prepared.fasta
+   TransDecoder.Predict \
+      -t mikado_prepared.fasta \
+      --cpu 35
+   orfs=$(find $(pwd) -name "mikado_prepared.fasta.transdecoder.bed")
+   #serialise
+
+   source activate mikado
+   mikado serialise \
+      --start-method spawn \
+      --procs 35 \
+      --blast_targets MammalianUniprot.fasta \
+      --json-conf configuration.yaml \
+      --xml ${blastxml} \
+      --orfs ${orfs}
+   #pick -- does not work without the debug
+   mikado pick \
+      --start-method spawn \
+      --procs 35 \
+      --json-conf configuration.yaml \
+      --subloci-out mikado.subloci.gff3
+      --lv DEBUG
+
 ```
-/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/14_DirectAlignmentsOfBusco/eukaryota_Proteins.Busco/run_eukaryota_odb10
-
-eukaryota direct alignment complete and duplicated --82 genes
-cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv | awk '$2=="Complete" || $2=="Duplicated"' | sort -k4,4Vr | sort -k1,1V -u | cut -f 3 | cat - <(cut -f 3 full_table.tsv) | sort | uniq -c | awk '$1==2 {print $2"\t"substr($2,1,length($2)-3)}' | mikado util grep - ../../../../37_Mikado_run2/eukaryota.gff3 > DirectAlignmentEukaryotaMissingBuscos.gff3
-
-
-Round 2 mikado -- 140 genes
-cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv  |awk '$2=="Complete" || $2=="Duplicated"' |sort -k4,4Vr |sort -k1,1V -u |cut -f 3 |cat - <(cut -f 3 ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv) |sort|uniq -c |awk '$1==2 {print $2"\t" substr($2,1,length($2)-2)}' |mikado util grep - ../../../../37_Mikado_run2/mikado.loci.gff3 >mikadoRound2FinishEukMissingBuscos.gff3 &
-
-
-Mikado round2 prepared -- 31 genes
-cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv  |awk '$2=="Complete" || $2=="Duplicated"' |sort -k4,4Vr |sort -k1,1V -u |cut -f 3 |cat - <(cut -f 3 ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv) |sort|uniq -c |awk '$1==2 {print substr($2,1,length($2)-3)"\t" substr($2,1,length($2)-2)"gene"}' |mikado util grep - ../../../../37_Mikado_run2/ReadyGenesAddedmikado_prepared.gff3 >mikadopreparedEukaryotaMissingBuscos.gff3 &
-
-
-
-
-FRAGMENTED -- potentially 2 genes, but likely none due to alignment of these three genes to ncbi NR delimited to the cetartydactlia clade.  Not even in bos taurus.
-#grab those that are fragmented -- direct alignments  -- 0
-cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv  |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat  - <(cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv |awk '$2=="Fragmented" ' ) |sort -k1,1V -u |awk '$2=="Fragmented" {print $3"\t"substr($3,1,length($3)-3)}' |mikado util grep - ../../../../37_Mikado_run2/eukaryota.gff3 >DirectAlignmentEukaryota_Fragmented.gff3
-
-genes that are fragmented in the round 2 mikado run -- 0
-cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv  |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat  - <(cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv |awk '$2=="Fragmented" ' ) |sort -k1,1V -u |awk '$2=="Fragmented" {print $3"\t"substr($3,1,length($3)-2)}' |mikado util grep - ../../../../37_Mikado_run2/mikado.loci.gff3 |awk '$3!="superlocus"' |awk 'substr($1,1,1)!="#"' >MikadoRound2Eukaryota_Fragmented.gff3
-
-mikado prepared that are fragmented - 0
-cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv  |awk '$2=="Complete" || $2=="Duplicated" {print $1}' |cat  - <(cat full_table.tsv ../../../13_MikadoPreparedRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv ../../../12_MikadoRound2/eukaryota_Proteins.Busco/run_eukaryota_odb10/full_table.tsv |awk '$2=="Fragmented" ' ) |sort -k1,1V -u |awk '$2=="Fragmented" {print substr($2,1,length($2)-3)"\t" substr($2,1,length($2)-2)"gene"}' |mikado util grep - ../../../../37_Mikado_run2/ReadyGenesAddedmikado_prepared.gff3 >MikadopreparedEukyarota_fragmented.gff3
+Mikado rnd3 blast
 ```
+/work/gif/remkv6/Olsen/Bison/37_Mikado_run2/01_blastSplit
+~/common_scripts/fasta-splitter.pl --n-parts  99 ../mikado_prepared.fasta
 
+for f in *fasta; do echo "ml blast-plus; blastx -max_target_seqs 10 -num_threads 3 -query "$f" -outfmt 5 -db ../MammalianUniprot.fasta -evalue 0.000001 -out "${f%.*}".blastout";done >blast.sh
 
-Concatenate the buscos and create proper gff3
+merge the split blasts
+python2 ./BlastXMLmerge.py test.xml  mikado_prepared.part-01.blastout mikado_prepared.part-02.blastout mikado_prepared.part-03.blastout mikado_prepared.part-04.blastout mikado_prepared.part-05.blastout mikado_prepared.part-06.blastout mikado_prepared.part-07.blastout mikado_prepared.part-08.blastout mikado_prepared.part-09.blastout mikado_prepared.part-10.blastout mikado_prepared.part-11.blastout mikado_prepared.part-12.blastout mikado_prepared.part-13.blastout mikado_prepared.part-14.blastout mikado_prepared.part-15.blastout mikado_prepared.part-16.blastout mikado_prepared.part-17.blastout mikado_prepared.part-18.blastout mikado_prepared.part-19.blastout mikado_prepared.part-20.blastout mikado_prepared.part-21.blastout mikado_prepared.part-22.blastout mikado_prepared.part-23.blastout mikado_prepared.part-24.blastout mikado_prepared.part-25.blastout mikado_prepared.part-26.blastout mikado_prepared.part-27.blastout mikado_prepared.part-28.blastout mikado_prepared.part-29.blastout mikado_prepared.part-30.blastout mikado_prepared.part-31.blastout mikado_prepared.part-32.blastout mikado_prepared.part-33.blastout mikado_prepared.part-34.blastout mikado_prepared.part-35.blastout mikado_prepared.part-36.blastout mikado_prepared.part-37.blastout mikado_prepared.part-38.blastout mikado_prepared.part-39.blastout mikado_prepared.part-40.blastout mikado_prepared.part-41.blastout mikado_prepared.part-42.blastout mikado_prepared.part-43.blastout mikado_prepared.part-44.blastout mikado_prepared.part-45.blastout mikado_prepared.part-46.blastout mikado_prepared.part-47.blastout mikado_prepared.part-48.blastout mikado_prepared.part-49.blastout mikado_prepared.part-50.blastout mikado_prepared.part-51.blastout mikado_prepared.part-52.blastout mikado_prepared.part-53.blastout mikado_prepared.part-54.blastout mikado_prepared.part-55.blastout mikado_prepared.part-56.blastout mikado_prepared.part-57.blastout mikado_prepared.part-58.blastout mikado_prepared.part-59.blastout mikado_prepared.part-60.blastout mikado_prepared.part-61.blastout mikado_prepared.part-62.blastout mikado_prepared.part-63.blastout mikado_prepared.part-64.blastout mikado_prepared.part-65.blastout mikado_prepared.part-66.blastout mikado_prepared.part-67.blastout mikado_prepared.part-68.blastout mikado_prepared.part-69.blastout mikado_prepared.part-70.blastout mikado_prepared.part-71.blastout mikado_prepared.part-72.blastout mikado_prepared.part-73.blastout mikado_prepared.part-74.blastout mikado_prepared.part-75.blastout mikado_prepared.part-76.blastout mikado_prepared.part-77.blastout mikado_prepared.part-78.blastout mikado_prepared.part-79.blastout mikado_prepared.part-80.blastout mikado_prepared.part-81.blastout mikado_prepared.part-82.blastout mikado_prepared.part-83.blastout mikado_prepared.part-84.blastout mikado_prepared.part-85.blastout mikado_prepared.part-86.blastout mikado_prepared.part-87.blastout mikado_prepared.part-88.blastout mikado_prepared.part-89.blastout mikado_prepared.part-90.blastout mikado_prepared.part-91.blastout mikado_prepared.part-92.blastout mikado_prepared.part-93.blastout mikado_prepared.part-94.blastout mikado_prepared.part-95.blastout mikado_prepared.part-96.blastout mikado_prepared.part-97.blastout mikado_prepared.part-98.blastout mikado_prepared.part-99.blastout
 ```
-cat  cetartiodactyla_Proteins.Busco/run_cetartiodactyla_odb10/*gff3 mammalia_Proteins.Busco/run_mammalia_odb10/*gff3 eukaryota_Proteins.Busco/run_eukaryota_odb10/*gff3  |awk '$3!="intron" && $3!="transcription_start_site" && $3!="transcription_end_site"' |awk 'substr($1,1,1)!="#"' >PreliminaryUnsortedBuscos.gff3
-gt gff3  -force -sort -tidy -o AllBuscos.gff3 PreliminaryUnsortedBuscos.gff3
-```
-
-grab the rest of the genes
-```
-bedtools intersect -v -wo -b <(awk '$3=="mRNA"' AllBuscos.gff3) -a <(awk '$3=="mRNA"' ../../37_Mikado_run2/mikado.loci.gff3)  |sed 's/;/\t/g' |sed 's/ID=//g' |sed 's/\.CDS/\t/g' |awk '{print $9"\t"substr($11,1,length($11)-2)}' |sort|uniq|sed 's/Name=//g' |mikado util grep - ../../37_Mikado_run2/mikado.loci.gff3 >RemainingNONbuscogenes.gff3
-```
- combine and format
- ```
- cat AllBuscos.gff3 RemainingNONbuscogenes.gff3 |awk 'substr($1,1,1)!="#"' |sort -k1,1V -k4,5n >ConcatenatedBuscoAndNonBusco.gff3
-gt gff3  -force -sort -tidy -o TidyConcatenatedBuscoAndNonBusco.gff3 ConcatenatedBuscoAndNonBusco.gff3
- ```
-calling some of these duplicate
- extract proteins
