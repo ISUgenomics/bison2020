@@ -254,4 +254,9 @@ hisat2-build FixedRNAPolishedBisonGenome.fasta  FixedRNAPolishedBisonGenome
 paste <(ls -1 *_1.fastq.gz) <(ls -1 *_2.fastq.gz) |tr "\t" " " |while read line; do echo "sh runPilon.sh FixedRNAPolishedBisonGenome.fasta "$line; done >HisatAlign.sh
 
 Doublechecked these reads for stranding and they still appear unstranded
+
+Deleted these, as we have started working on busco-fixed genome
+
 ```
+
+Deleted these, as we have started working on busco-fixed genome
