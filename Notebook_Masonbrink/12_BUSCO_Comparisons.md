@@ -458,3 +458,118 @@ ml purge;ml miniconda3; source activate busco5_env ; busco -i test.proteins.fast
 --------------------------------------------------
 
 ```
+
+### Mikado round 3 with buscos
+```
+ml purge;ml miniconda3; source activate busco5_env ; busco -i mikado.loci_proteins.fasta -o cetartiodactyla_Proteins.Busco -m prot -l cetartiodactyla_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco  -i mikado.loci_proteins.fasta -o eukaryota_Proteins.Busco -m prot -l eukaryota_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco -i mikado.loci_proteins.fasta -o mammalia_Proteins.Busco -m prot -l mammalia_odb10  -c 36 -f
+
+cetartiodactyla_odb10
+C:91.8%[S:88.4%,D:3.4%],F:1.7%,M:6.5%,n:13335
+ 12250   Complete BUSCOs (C)
+ 11794   Complete and single-copy BUSCOs (S)
+ 456     Complete and duplicated BUSCOs (D)
+ 226     Fragmented BUSCOs (F)
+ 859     Missing BUSCOs (M)
+ 13335   Total BUSCO groups searched
+
+eukaryota_odb10
+C:98.8%[S:89.4%,D:9.4%],F:0.4%,M:0.8%,n:255
+252     Complete BUSCOs (C)
+228     Complete and single-copy BUSCOs (S)
+24      Complete and duplicated BUSCOs (D)
+1       Fragmented BUSCOs (F)
+2       Missing BUSCOs (M)
+255     Total BUSCO groups searched
+
+mammalia_odb10
+C:93.2%[S:88.3%,D:4.9%],F:1.8%,M:5.0%,n:9226
+8605    Complete BUSCOs (C)
+8150    Complete and single-copy BUSCOs (S)
+455     Complete and duplicated BUSCOs (D)
+163     Fragmented BUSCOs (F)
+458     Missing BUSCOs (M)
+9226    Total BUSCO groups searched
+```
+
+### Manually integrating the correct buscos
+```
+/work/gif/remkv6/Olsen/Bison/09_BUSCOComparisons/18_ManualFixMikadoRound3
+
+ml purge;ml miniconda3; source activate busco5_env ; busco -i FinalGenePrediction_proteins.fasta -o cetartiodactyla_Proteins.Busco -m prot -l cetartiodactyla_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco  -i FinalGenePrediction_proteins.fasta -o eukaryota_Proteins.Busco -m prot -l eukaryota_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco -i FinalGenePrediction_proteins.fasta -o mammalia_Proteins.Busco -m prot -l mammalia_odb10  -c 36 -f
+
+
+cetartiodactyla_odb10
+C:96.2%[S:78.5%,D:17.7%],F:1.0%,M:2.8%,n:13335
+12820   Complete BUSCOs (C)
+10466   Complete and single-copy BUSCOs (S)
+2354    Complete and duplicated BUSCOs (D)
+133     Fragmented BUSCOs (F)
+382     Missing BUSCOs (M)
+13335   Total BUSCO groups searched
+
+eukyarota_odb10
+C:99.2%[S:49.8%,D:49.4%],F:0.0%,M:0.8%,n:255
+253     Complete BUSCOs (C)
+127     Complete and single-copy BUSCOs (S)
+126     Complete and duplicated BUSCOs (D)
+0       Fragmented BUSCOs (F)
+2       Missing BUSCOs (M)
+255     Total BUSCO groups searched
+
+mammalia_odb10
+C:96.9%[S:71.9%,D:25.0%],F:1.0%,M:2.1%,n:9226
+8939    Complete BUSCOs (C)
+6630    Complete and single-copy BUSCOs (S)
+2309    Complete and duplicated BUSCOs (D)
+93      Fragmented BUSCOs (F)
+194     Missing BUSCOs (M)
+9226    Total BUSCO groups searched
+```
+### Redoing mikado round 2 with fixed busco genes (few hundred buscos were missing the gene category)
+```
+
+cetartiodactyla_odb10
+C:91.9%[S:88.5%,D:3.4%],F:1.7%,M:6.4%,n:13335
+12249   Complete BUSCOs (C)
+11795   Complete and single-copy BUSCOs (S)
+454     Complete and duplicated BUSCOs (D)
+222     Fragmented BUSCOs (F)
+864     Missing BUSCOs (M)
+13335   Total BUSCO groups searched
+
+eukaryota_odb10
+C:98.8%[S:89.4%,D:9.4%],F:0.4%,M:0.8%,n:255
+252     Complete BUSCOs (C)
+228     Complete and single-copy BUSCOs (S)
+24      Complete and duplicated BUSCOs (D)
+1       Fragmented BUSCOs (F)
+2       Missing BUSCOs (M)
+255     Total BUSCO groups searched
+
+mammalia_odb10
+C:93.2%[S:88.3%,D:4.9%],F:1.7%,M:5.1%,n:9226
+8604    Complete BUSCOs (C)
+8148    Complete and single-copy BUSCOs (S)
+456     Complete and duplicated BUSCOs (D)
+161     Fragmented BUSCOs (F)
+461     Missing BUSCOs (M)
+9226    Total BUSCO groups searched
+```
+
+### Manual clustering of mRNAs to genes -- busco for primary longest transcripts and all transcripts
+```
+ml purge;ml miniconda3; source activate busco5_env ; busco -i FinalBisonAnnot_proteins.fasta -o cetartiodactyla_Proteins.Busco -m prot -l cetartiodactyla_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco  -i FinalBisonAnnot_proteins.fasta -o eukaryota_Proteins.Busco -m prot -l eukaryota_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco -i FinalBisonAnnot_proteins.fasta -o mammalia_Proteins.Busco -m prot -l mammalia_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco -i Primary_FinalBisonAnnot_proteins.fasta -o cetartiodactyla_Proteins.BuscoPrimary -m prot -l cetartiodactyla_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco  -i Primary_FinalBisonAnnot_proteins.fasta -o eukaryota_Proteins.BuscoPrimary -m prot -l eukaryota_odb10  -c 36 -f
+ml purge;ml miniconda3; source activate busco5_env ; busco -i Primary_FinalBisonAnnot_proteins.fasta -o mammalia_Proteins.BuscoPrimary -m prot -l mammalia_odb10  -c 36 -f
+
+
+
+
+```
