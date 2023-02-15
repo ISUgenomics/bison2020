@@ -18,6 +18,8 @@ less Immune2AllPredictedProteins.blastout |awk '$3>70' |awk '{if($8>$7) {print $
 
 less Immune2Orthologs.list |cut -f 2 |sort|uniq|grep -w -f - <(sed 's/,/\t/g' Orthogroups.tab|sed 's/\r//g') >ImmunOrthogroups.tab
 
+
+
 # add the genes that do not have a immune system annotation
 less ImmunOrthogroups.tab |cut -f 2- |sed 's/\t/ /g' |sed 's/,//g'   |while read line; do echo $line|tr " " "\n" |sed 's/ //g' |sed '/^$/d' |sed 's/,//g' |sed 's/\r//g'  ;done |sed 's/^/\t/g' |sort|uniq|awk 'NR>1' |cat Immune2Orthologs.list - |sort -k2,2 -u >NewImmune2Orthologs.list
 
