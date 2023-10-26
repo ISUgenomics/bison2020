@@ -53,10 +53,12 @@ for f in ../*paf; do ln $f;done
 for f in *paf; do echo "./pafCoordsDotPlotly.R -i "$f" -o "${f%.*}".plot -m 1000 -q 2000" ;done >plot.sh
 ```
 
-
+### My Bison to F1 Bison hybrid
 
 ![My Bison to F1 Bison hybrid](./Assets/MyBison2NCBIBison.png)
 
+### My Bison to Cervus canadensis
 ![My Bison to Cervus canadensis](./Assets/MyBison2Elk.png)
 
+### My Bison to Cattle
 ![My Bison to Cattle](./Assets/MyBison2Cattle.png)
