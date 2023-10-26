@@ -50,19 +50,15 @@ minimap2 -x asm5 -t 36 $target $query > ${outname}
 
 /work/gif3/masonbrink/Olsen/01_Bison/01_Dotplots/dotPlotly
 for f in ../*paf; do ln $f;done
-for f in *paf; do echo "./pafCoordsDotPlotly.R -i "$f" -o "${f%.*}".plot -m 1000 -q 2000" ;done >plot.s
+for f in *paf; do echo "./pafCoordsDotPlotly.R -i "$f" -o "${f%.*}".plot -m 1000 -q 2000" ;done >plot.sh
 ```
 
 
 ### My Bison to F1 Bison hybrid
-
-
 [HTML Output](https://github.com/ISUgenomics/bison2020/blob/master/Notebook_Masonbrink/Assets/MyBison2NCBIBison.html)
 
 ### My Bison to Cervus canadensis
 [HTML Output](https://github.com/ISUgenomics/bison2020/blob/master/Notebook_Masonbrink/Assets/MyBison2Elk.html)
 
-
 ### My Bison to Cattle
-
 [HTML Output](https://github.com/ISUgenomics/bison2020/blob/master/Notebook_Masonbrink/Assets/MyBison2Cattle.html)
