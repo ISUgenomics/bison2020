@@ -35,8 +35,7 @@ NCBI_Bison.gff  Bi      True    1       False   True    False
 augustus.hints.gff      AW      True    1       False   True    False
 BosTaurusGthreader.gff  Bo      True    1       False   True    False
 ElkGthreader.gff        El      True    1       False   True    False
-FixedRNAPolishedBisonBison.FilteredRefshannonTranscripts.gff3
-        Pr      True            False   True    False
+FixedRNAPolishedBisonBison.FilteredRefshannonTranscripts.gff3   Pr      True            False   True    False
 psiclass_vote.gtf       ps      True            False   True    False
 Stringtie.gtf   St      True            False   True    False
 ###############################################################################

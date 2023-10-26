@@ -131,6 +131,8 @@ Max:    27,470
   Max:    909,724
 
 
+Looks like there were 2,903 scaffolds eliminated this way. 
+
 ```
 ### Contigs that are repeats
 ```

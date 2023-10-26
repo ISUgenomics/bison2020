@@ -33,3 +33,5 @@ CM000206.6 256 HiC_scaffold_2047 1 434 1
 CM000206.6 272 HiC_scaffold_137 31997317 208 1
 ############################################################################
 ```
+
+This was my assembly that was done to compare with phase genomics assembly.   My assembly was only used to help find the Y and X chromosome boundaries. 

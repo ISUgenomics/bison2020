@@ -78,3 +78,53 @@ Very well assembled here.  N50 at 31Mb suggesting nearly chromosomal.
 Transferred this to nova
 
 rsync -avz -e ssh severin@condodtn.its.iastate.edu:/work/GIF/remkv6/Olsen/Bison/03_Flye /work/gif/severin/Olsen/Bison2020
+
+
+
+For Comparison this is the INITIAL Phase Genomics Assembly stats
+```
+/work/gif/remkv6/Olsen/Bison/04_Synteny
+
+new_Assemblathon.pl PGA_assembly.fasta
+
+---------------- Information for assembly 'PGA_assembly.fasta' ----------------
+
+
+                                         Number of scaffolds       3126
+                                     Total size of scaffolds 2800823796
+                                            Longest scaffold  159089406
+                                           Shortest scaffold        248
+                                 Number of scaffolds > 1K nt       2804  89.7%
+                                Number of scaffolds > 10K nt       1188  38.0%
+                               Number of scaffolds > 100K nt        436  13.9%
+                                 Number of scaffolds > 1M nt         31   1.0%
+                                Number of scaffolds > 10M nt         30   1.0%
+                                          Mean scaffold size     895977
+                                        Median scaffold size       5161
+                                         N50 scaffold length  102537418
+                                          L50 scaffold count         12
+                                         n90 scaffold length   51725159
+                                          L90 scaffold count         27
+```
+This is the Assembly after we found that the Y chromosome and X chromosome were merged. 
+```
+---------------- Information for assembly '/work/gif/archiveNova/Olsen/bison/PhaseGenomicRound2Genome/PGA_assembly.fasta' ----------------
+
+
+                                         Number of scaffolds       2941
+                                     Total size of scaffolds 2800842496
+                                            Longest scaffold  159089406
+                                           Shortest scaffold        248
+                                 Number of scaffolds > 1K nt       2634  89.6%
+                                Number of scaffolds > 10K nt       1106  37.6%
+                               Number of scaffolds > 100K nt        409  13.9%
+                                 Number of scaffolds > 1M nt         31   1.1%
+                                Number of scaffolds > 10M nt         31   1.1%
+                                          Mean scaffold size     952344
+                                        Median scaffold size       5028
+                                         N50 scaffold length  102899635
+                                          L50 scaffold count         12
+                                         n90 scaffold length   49197014
+                                          L90 scaffold count         28
+
+```

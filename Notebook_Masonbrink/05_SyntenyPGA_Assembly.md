@@ -84,3 +84,11 @@ This places the border of the known X chromosome around 51 Mb on PGA_scaffold17,
 
 
 ```
+
+All of this synteny was done on the genome with the X and Y merged. 
+```
+This is the current one to use 
+/work/gif/archiveNova/Olsen/bison/PhaseGenomicRound2Genome/PGA_assembly.fasta
+
+
+```

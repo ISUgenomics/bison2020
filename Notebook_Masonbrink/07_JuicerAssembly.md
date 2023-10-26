@@ -55,3 +55,6 @@ ln -s ../../references/assembly.fasta
 echo "module load miniconda3/4.3.30-qdauveb;source activate 3d-dna;module load jdk;module load parallel;cd /work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/aligned/03_3d-dnaDiploidRepCov;bash run-asm-pipeline.sh -m diploid --editor-repeat-coverage 20 /work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/aligned/03_3d-dnaDiploidRepCov/assembly.fasta /work/gif/remkv6/Olsen/Bison/06_Juicer/01_RunJuicer/aligned//03_3d-dnaDiploidRepCov/merged_nodups.txt " >> 3Ddna.sh
 
 ```
+
+
+I used the RepCov assembly to Juicebox.  This resulted in 31 pseudomolecules and a whole bunch of little contigs. 
