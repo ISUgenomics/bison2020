@@ -163,11 +163,7 @@ cut -f 1 FinalmRNAandGene2Eliminate.tab|sort|uniq|wc
 cut -f 2 FinalmRNAandGene2Eliminate.tab|sort|uniq|wc
    6015    6014   58024
 
-
-
 less FullExpressionTable.tab |awk '{print $1,$2+$3+$4+$5+$6+$7+$8+$9+$10+$11+$12+$13+$14+$15}' |awk '$2<1' >NonExpressedGenes.list
-
-
 
 How many genes does this leave us with
 
