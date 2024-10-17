@@ -202,4 +202,4 @@ GCF_963930625.1_mMunRee1.1_genomic.aln  3
 
 ```
 
-![Species Phylogeny](./DuplicationPhylogeny.png)
+![Species Phylogeny](./Assets/DuplicationPhylogeny.png)
