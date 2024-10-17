@@ -1,0 +1,163 @@
+### Duplication research from Sharu
+
+
+
+
+* Artiodactyla (even-toed ungulates and whales)
+  * Ruminantia 
+    * Tragulina -- missing
+      * Tragulus kanchil chromosomal
+        * wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/022/376/925/GCA_022376925.1_ASM2237692v1/GCA_022376925.1_ASM2237692v1_genomic.fna.gz
+    * Pecora -- present
+      * Bison bison
+      * Cervus canadensis
+      * Bos taurus
+      * bubalis bubalis (water buffalo)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/019/923/935/GCF_019923935.1_NDDB_SH_1/GCF_019923935.1_NDDB_SH_1_genomic.fna.gz
+
+      * Ovis aries (sheep)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/772/045/GCF_016772045.2_ARS-UI_Ramb_v3.0/GCF_016772045.2_ARS-UI_Ramb_v3.0_genomic.fna.gz
+      * Capra hircus (goat)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/041/735/815/GCA_041735815.1_T2T-goat2.0/GCA_041735815.1_T2T-goat2.0_genomic.fna.gz
+      * Muntiacus reevesi (reeves muntjac)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/963/930/625/GCF_963930625.1_mMunRee1.1/GCF_963930625.1_mMunRee1.1_genomic.fna.gz
+  * Suina
+    * Suidae(pig) -- present
+      * Phacochoerus africanus (common warthog)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/906/955/GCF_016906955.1_ROS_Pafr_v1/GCF_016906955.1_ROS_Pafr_v1_genomic.fna.gz
+      * Sus scrofa  (pig)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/006/511/355/GCA_006511355.2_NSME_pig_1.2/GCA_006511355.2_NSME_pig_1.2_genomic.fna.gz
+    * Tayassuidae (peccaries) -- no matches
+      * Catagonus wagneri (Chacoan peccary)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/004/024/745/GCA_004024745.2_CatWag_v2_BIUU_UCD/GCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.fna.gz
+  * Tylopoda
+    * Camelidae present with extra inversion/transposition
+      * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/321/535/GCF_036321535.1_mCamDro1.pat/GCF_036321535.1_mCamDro1.pat_genomic.fna.gz
+  * Whippormorpha
+    * Hippopotamus amphibius kiboko 
+      * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/030/028/045/GCF_030028045.1_mHipAmp2.hap2/GCF_030028045.1_mHipAmp2.hap2_genomic.fna.gz
+    * Cetacea (whales) -- present
+      * Tursiops truncatus (common bottlenose dolphin)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/011/762/595/GCF_011762595.1_mTurTru1.mat.Y/GCF_011762595.1_mTurTru1.mat.Y_genomic.fna.gz
+      * Eschrichtius robustus (grey whale)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/028/021/215/GCF_028021215.1_mEscRob2.pri/GCF_028021215.1_mEscRob2.pri_genomic.fna.gz
+  * ?? equidae/ denzhou donkey
+    * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/077/325/GCF_016077325.2_ASM1607732v2/GCF_016077325.2_ASM1607732v2_genomic.fna.gz
+
+
+
+### Duplication missing from other orders
+* Laurasiatheria (superorder)
+  * Actiodactyla (even -toed ungulates) -- present
+  * Carnivora --  absent
+  * Chiroptera (bats) -- absent
+  * Eulipotyphla ( hedgehogs, shrews, moles, and others) -- absent
+  * Perissodactyla (odd-toed ungulates) -- absent
+  * Pholidota (pangolin) -- absent
+
+### Download genomes
+```
+/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation
+
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/022/376/925/GCA_022376925.1_ASM2237692v1/GCA_022376925.1_ASM2237692v1_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/019/923/935/GCF_019923935.1_NDDB_SH_1/GCF_019923935.1_NDDB_SH_1_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/772/045/GCF_016772045.2_ARS-UI_Ramb_v3.0/GCF_016772045.2_ARS-UI_Ramb_v3.0_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/041/735/815/GCA_041735815.1_T2T-goat2.0/GCA_041735815.1_T2T-goat2.0_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/963/930/625/GCF_963930625.1_mMunRee1.1/GCF_963930625.1_mMunRee1.1_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/906/955/GCF_016906955.1_ROS_Pafr_v1/GCF_016906955.1_ROS_Pafr_v1_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/006/511/355/GCA_006511355.2_NSME_pig_1.2/GCA_006511355.2_NSME_pig_1.2_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/004/024/745/GCA_004024745.2_CatWag_v2_BIUU_UCD/GCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/321/535/GCF_036321535.1_mCamDro1.pat/GCF_036321535.1_mCamDro1.pat_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/030/028/045/GCF_030028045.1_mHipAmp2.hap2/GCF_030028045.1_mHipAmp2.hap2_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/011/762/595/GCF_011762595.1_mTurTru1.mat.Y/GCF_011762595.1_mTurTru1.mat.Y_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/028/021/215/GCF_028021215.1_mEscRob2.pri/GCF_028021215.1_mEscRob2.pri_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/077/325/GCF_016077325.2_ASM1607732v2/GCF_016077325.2_ASM1607732v2_genomic.fna.gz
+
+for f in *gz; do echo "gunzip "$f" &" ;done
+```
+
+
+
+### run mapping and dotplots
+```
+/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation
+ml miniconda3; source activate dotplotly
+ml r-biobase/2.58.0-py310-r42-covicfu
+
+# clean up the fasta headers
+for f in *fna; do awk '{print $1}' $f >Clean$f ;done
+
+# run mapping
+for f in Clean*fna; do echo "sh runMinimap.sh Chr6Duplicate4Blast.fasta "$f  ;done >>MapDuplicate.sh
+for f in *fasta; do echo "sh runMinimap.sh Chr6Duplicate4Blast.fasta "$f  ;done >>MapDuplicate.sh
+for f in *fa; do echo "sh runMinimap.sh Chr6Duplicate4Blast.fasta "$f  ;done >>MapDuplicate.sh
+
+
+# run dotplotly
+cd dotplotly/
+for f in ../*paf; do ln -s $f;done
+for f in *paf; do echo "./pafCoordsDotPlotly.R -i "$f" -o "${f%.*}".plot -m 1000 -q 2000" ;done >plot.sh
+```
+
+
+
+### Assess duplication through dotplots
+
+* Artiodactyla (even-toed ungulates and whales)
+  * Ruminantia 
+    * Tragulina -- missing
+      * Tragulus kanchil chromosomal
+        * wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/022/376/925/GCA_022376925.1_ASM2237692v1/GCA_022376925.1_ASM2237692v1_genomic.fna.gz
+          * Genomic region mostly present
+    * Pecora -- present
+      * Bison bison
+      * Cervus canadensis
+        * Highly identical
+      * Bos taurus
+        * Highly identical
+      * bubalis bubalis (water buffalo)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/019/923/935/GCF_019923935.1_NDDB_SH_1/GCF_019923935.1_NDDB_SH_1_genomic.fna.gz
+          * almost perfect
+
+
+      * Ovis aries (sheep)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/772/045/GCF_016772045.2_ARS-UI_Ramb_v3.0/GCF_016772045.2_ARS-UI_Ramb_v3.0_genomic.fna.gz
+          * Highly identical
+      * Capra hircus (goat)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/041/735/815/GCA_041735815.1_T2T-goat2.0/GCA_041735815.1_T2T-goat2.0_genomic.fna.gz
+          * Highly identical
+      * Muntiacus reevesi (reeves muntjac)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/963/930/625/GCF_963930625.1_mMunRee1.1/GCF_963930625.1_mMunRee1.1_genomic.fna.gz
+          * Appears completely absent
+  * Suina
+    * Suidae(pig) -- present
+      * Phacochoerus africanus (common warthog)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/906/955/GCF_016906955.1_ROS_Pafr_v1/GCF_016906955.1_ROS_Pafr_v1_genomic.fna.gz
+          * Mostly degraded but appears present maybe those are genes in synteny
+      * Sus scrofa  (pig)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/006/511/355/GCA_006511355.2_NSME_pig_1.2/GCA_006511355.2_NSME_pig_1.2_genomic.fna.gz
+          * Genomic region degraded if even present at all.
+    * Tayassuidae (peccaries) -- no matches
+      * Catagonus wagneri (Chacoan peccary)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/004/024/745/GCA_004024745.2_CatWag_v2_BIUU_UCD/GCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.fna.gz
+          * Most missing.
+  * Tylopoda
+    * Camelidae present with extra inversion/transposition
+      * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/321/535/GCF_036321535.1_mCamDro1.pat/GCF_036321535.1_mCamDro1.pat_genomic.fna.gz
+          * Looks to be mostly there, but some weird stuff going on in the other strand
+  * Whippormorpha
+    * Hippopotamus amphibius kiboko 
+      * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/030/028/045/GCF_030028045.1_mHipAmp2.hap2/GCF_030028045.1_mHipAmp2.hap2_genomic.fna.gz
+        * Highly conserved
+    * Cetacea (whales) -- present
+      * Tursiops truncatus (common bottlenose dolphin)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/011/762/595/GCF_011762595.1_mTurTru1.mat.Y/GCF_011762595.1_mTurTru1.mat.Y_genomic.fna.gz
+          * Mostly conserved
+      * Eschrichtius robustus (grey whale)
+        * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/028/021/215/GCF_028021215.1_mEscRob2.pri/GCF_028021215.1_mEscRob2.pri_genomic.fna.gz
+          * Highly identical
+  * ?? equidae/ denzhou donkey
+    * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/077/325/GCF_016077325.2_ASM1607732v2/GCF_016077325.2_ASM1607732v2_genomic.fna.gz
+      * Seems highly degraded but maybe 30% present (genes?)
+
+```

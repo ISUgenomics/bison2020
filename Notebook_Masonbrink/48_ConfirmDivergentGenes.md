@@ -32,36 +32,53 @@ samtools index mRNA5157.bam
 Reads were not long enough to span the four duplicate genes. The region is not high coverage in general. plenty of gaps in these alignments. 
 ```
 
+##### Loop through gene regions to check mapping of long reads
+```
+/work/gif3/masonbrink/Olsen/01_Bison/08_ConfirmGenomeStructure
+
+cp /work/gif4/gif/remkv6/Olsen/Bison/40_FinalFileSet/FinalBisonGenome.fasta .
+cp /work/gif4/gif/remkv6/Olsen/Bison/40_FinalFileSet/FinalBisonGenome.fasta.fai .
+
+```
 
 ### Genome to genome comparison of Bisbis_mRNA5156-5159
 Is there really a tandem duplication in the genome here or is it only in my genome?
 ```
 /work/gif3/masonbrink/Olsen/01_Bison/08_ConfirmGenomeStructure
 ```
-Stroupe et al
+##### Stroupe et al
 ```
 ln -s ../01_Dotplots/01_StroupeBison/RenamedStroupeBison.fasta
 ln -s /work/gif4/gif/remkv6/Olsen/Bison/45_LongReadConfirmation/Chr6Duplicate4Blast.fasta
 
-
 cp ~/common_scripts/runMinimap.sh .
 sh runMinimap.sh Chr6Duplicate4Blast.fasta RenamedStroupeBison.fasta
-
 
 Chromosome_06_pilon:45300000-45600000   300001  12      299988  -       STR_6   123378971       77756676        78056652        258076  300475  60      tp:A:P  cm:i:24906      s1:i:257954     s2:i:2665       dv:f:0.0023
 
 Nearly exact sequence in Stroupe et al. 
 ```
-
-Oppenheimer et al
+##### Oppenheimer et al
 ```
 ln -s ../01_Dotplots/02_OppenheimerBison/RenamedOppenheimerBison.fasta
 sh runMinimap.sh Chr6Duplicate4Blast.fasta RenamedOppenheimerBison.fasta
 
 Chromosome_06_pilon:45300000-45600000   300001  12      299988  -       Opp_6   118452222       72766162        73065996        257216  300427  60      tp:A:P  cm:i:24777      s1:i:257092     s2:i:2664       dv:f:0.0025
-
 ```
 
+##### Cattle GCF_002263795.1_ARS-UCD1.2_genomic.fna
+```
+ln -s /work/gif4/gif/remkv6/Olsen/Bison/41_Synteny/01_Cattle/GCF_002263795.1_ARS-UCD1.2_genomic.fna CattleGenome.fasta
+sh runMinimap.sh Chr6Duplicate4Blast.fasta CattleGenome.fasta
+
+Chromosome_06_pilon:45300000-45600000   300001  12      299988  -       NC_037333.1     117806340       72128514        72426948        227336  303866  60      tp:A:P  cm:i:20956      s1:i:227022     s2:i:139          dv:f:0.0114
+
+Looked into this region of the genome on ncbi and find that they do not predict this gene though the region is very similar.
+Genes annotated on Bos taurus (cattle) ARS-UCD2.0 (GCF_002263795.3).Interestingly, when I blast this genomic region to nt online it only finds four accessions from three species (reindeer:(OX596114.1, OX459968.2), rocky mountain elk:OU343083.1, and reeves muntjac: OZ005646.1) that can match a reasonable amount of this genomic region (84-85% query cover), versus everything else that could only find the RE-1 transcript out of it (max 4% query cover). 
+```
+
+
+### Self Alignments
 ##### Self alignment of this region with blast
 ```
 /work/gif4/gif/remkv6/Olsen/Bison/45_LongReadConfirmation
@@ -85,7 +102,7 @@ Min:    7,639
 Max:    9,587
 
 
-85.31% average identity
+85.31% average identity of hits with scores greater than 999!
 ```
 
 ##### Self alignment with minimap
