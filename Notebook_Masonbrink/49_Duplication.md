@@ -142,7 +142,7 @@ for f in *paf; do echo "./pafCoordsDotPlotly.R -i "$f" -o "${f%.*}".plot -m 1000
         * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/004/024/745/GCA_004024745.2_CatWag_v2_BIUU_UCD/GCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.fna.gz
           * Most missing.
   * Tylopoda
-    * Camelidae present with extra inversion/transposition
+    * Camelus dromedarius present with extra inversion/transposition
       * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/321/535/GCF_036321535.1_mCamDro1.pat/GCF_036321535.1_mCamDro1.pat_genomic.fna.gz
           * Looks to be mostly there, but some weird stuff going on in the other strand
   * Whippormorpha
@@ -156,8 +156,50 @@ for f in *paf; do echo "./pafCoordsDotPlotly.R -i "$f" -o "${f%.*}".plot -m 1000
       * Eschrichtius robustus (grey whale)
         * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/028/021/215/GCF_028021215.1_mEscRob2.pri/GCF_028021215.1_mEscRob2.pri_genomic.fna.gz
           * Highly identical
-  * ?? equidae/ denzhou donkey
+  * Equus asinus/ denzhou donkey
     * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/077/325/GCF_016077325.2_ASM1607732v2/GCF_016077325.2_ASM1607732v2_genomic.fna.gz
       * Seems highly degraded but maybe 30% present (genes?)
 
+
+
+
+### Identify chromosomes that have these genes and extract the intervening intergenic region with genes. 
 ```
+for f in *fa *fna *fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../DuplicatedProteins.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic "$f"  -protein DuplicatedProteins.fasta -gff3out -o "${f%.*}".aln -force -skipalignmentout";done  >gth.sh
+
+
+CattleGenome.aln        3
+CervusCanadensisGenomeSoftmasked.aln    3
+Chr6Duplicate4Blast.aln 4
+CleanGCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.aln     1
+CleanGCA_006511355.2_NSME_pig_1.2_genomic.aln   2
+CleanGCA_022376925.1_ASM2237692v1_genomic.aln   3
+CleanGCA_041735815.1_T2T-goat2.0_genomic.aln    4
+CleanGCF_011762595.1_mTurTru1.mat.Y_genomic.aln 3
+CleanGCF_016077325.2_ASM1607732v2_genomic.aln   2
+CleanGCF_016772045.2_ARS-UI_Ramb_v3.0_genomic.aln       4
+CleanGCF_016906955.1_ROS_Pafr_v1_genomic.aln    2
+CleanGCF_019923935.1_NDDB_SH_1_genomic.aln      3
+CleanGCF_028021215.1_mEscRob2.pri_genomic.aln   2
+CleanGCF_030028045.1_mHipAmp2.hap2_genomic.aln  2
+CleanGCF_036321535.1_mCamDro1.pat_genomic.aln   3
+CleanGCF_963930625.1_mMunRee1.1_genomic.aln     3
+DuplicatedProteins.aln  0
+FinalBisonGenome.aln    4
+GCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.aln  1
+GCA_006511355.2_NSME_pig_1.2_genomic.aln        2
+GCA_022376925.1_ASM2237692v1_genomic.aln        3
+GCA_041735815.1_T2T-goat2.0_genomic.aln 4
+GCF_011762595.1_mTurTru1.mat.Y_genomic.aln      3
+GCF_016077325.2_ASM1607732v2_genomic.aln        2
+GCF_016772045.2_ARS-UI_Ramb_v3.0_genomic.aln    4
+GCF_016906955.1_ROS_Pafr_v1_genomic.aln 2
+GCF_019923935.1_NDDB_SH_1_genomic.aln   3
+GCF_028021215.1_mEscRob2.pri_genomic.aln        2
+GCF_030028045.1_mHipAmp2.hap2_genomic.aln       2
+GCF_036321535.1_mCamDro1.pat_genomic.aln        3
+GCF_963930625.1_mMunRee1.1_genomic.aln  3
+
+```
+
+![Species Phylogeny](./DuplicationPhylogeny.png)
