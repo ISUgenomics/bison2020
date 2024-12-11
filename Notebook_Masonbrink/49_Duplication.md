@@ -175,12 +175,13 @@ for f in *fa *fna *fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../Duplicate
 
 ![Species Phylogeny](./Assets/DuplicationPhylogeny.png)
 
+Looking back on this now it seems I was counting the number of genes on each chromosmoe that were in each genome based on genomethreader alignments of all four of my bison genes. Two of these genes were fragmented versions of the other two, so there was some cross alignment.  
 * CleanGCF_016077325.2_ASM1607732v2_genomic.aln   2 -- 5159 and 5157 are the same gene; 5159/5157,5156
 * GCA_022376925.1_ASM2237692v1_genomic.aln        3 -- 5157, and 5159 are the same gene, 5158 and 5159 are the same gene; 5158,5159/5157,5158/5156
 * CleanGCF_011762595.1_mTurTru1.mat.Y_genomic.aln 3 -- 5157 and 5159 are the same gene and are duplicated on to another chromosome; 5159/5157, 5156 and then 5159/5157 as the same gene on another chromosome
 * CleanGCF_028021215.1_mEscRob2.pri_genomic.aln   2 --  5159 and 5157 are the same gene; 5156,5159/5157
 * GCF_036321535.1_mCamDro1.pat_genomic.aln        3 -- 5159/5157, 5156, 5159/5157 -- 14mb apart between the last two genes
-* CleanGCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.aln     1 -- Bisbis_mRNA5157
+* CleanGCA_004024745.2_CatWag_v2_BIUU_UCD_genomic.aln     1 -- Bisbis_mRNA5157  -- only one 40kb region
 * CleanGCF_030028045.1_mHipAmp2.hap2_genomic.aln  2 -- 5159/5157, 5156
 * GCA_006511355.2_NSME_pig_1.2_genomic.aln        2  5157,5156
 * GCF_016906955.1_ROS_Pafr_v1_genomic.aln 2 -- 5157,5156
@@ -192,3 +193,335 @@ for f in *fa *fna *fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../Duplicate
 * GCF_016772045.2_ARS-UI_Ramb_v3.0_genomic.aln    4 -- 5159 and 5157 are the same gene; 5157,5158,5159/5157, 5156
 * CleanGCF_019923935.1_NDDB_SH_1_genomic.aln      3 -- 5159 and 5157 are the same gene; 5156,5159/5157,5158
 
+
+
+### This file is too huge to be able to upload to the interactive graphing app.  Create one here
+```
+/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation
+
+ls -lrth AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf
+-rw-rwxr--. 1 remkv6 its-hpc-nova-gif 2.8G Oct 22 14:45 AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf
+
+#reduce it to only the region of chr 6 of interest with a 4kb buffer and removing self hits
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' |wc
+   2216   35456  298371
+]less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' >JustBisonRegion.paf
+
+ls -lrth JustBisonRegion.paf
+-rw-r--r--. 1 remkv6 its-hpc-nova-gif 292K Dec 10 12:36 JustBisonRegion.paf
+```
+
+I need the format to be like this to get into interactive graphing
+```
+chromosome"\t"chr_length"\t"chr_start"\t"chr_end"\t"subject_chromosome"\t"chr_length"\t"subject_chr_start"\t"subject_chr_end"\t"strand"\t"(repeat the same pattern from 5th column for new subject)
+```
+
+##### distribution of the hits to the region of interest from JustBisonRegion.paf
+```
+less JustBisonRegion.paf |awk '{print $6}' |sort |uniq -c |less
+    150 JAIOJX010000025.1
+    501 NC_037333.1
+     21 NC_052179.1
+    483 NC_056059.1
+    426 NC_059163.1
+     38 NC_062553.1
+    166 NC_080188.1
+     45 NC_087436.1
+    178 NC_089270.1
+    193 NC_090827.1
+     15 PVHT020000886.1
+```
+## Following the same order as the phylogeny to ensure the synteny is really there, bottom up. 
+
+##### Anything to Equus asinus
+
+##### Tursiops Truncatus Chromosome 1 (NC_047038.1) and chromosome 4 (NC_047044.1) to JAIOJX010000025.1 Tragulus kanchil chromsome unknown  
+
+This did not come out well using T. truncatus, so used bison. 
+```
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="JAIOJX010000025.1" && $1=="NC_047038.1" && $3>31311566  && $4<31587266 && $6!=$1' >TtruncatusRegiontoTkanchilRegion.paf
+
+less TtruncatusRegiontoTkanchilRegion.paf  |awk '($4-$3)>100 {print $6,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+
+Not getting results here. leaving off 12/10/24
+```
+##### Eschrichtius robustus chromosome 4 to Tursiops Truncatus Chromosome 1 (NC_047038.1) and chromosome 4 (NC_047044.1) the chromosome 4 minimap is missing. 
+```
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_090827.1" && $1=="NC_080188.1" && $3>31311566  && $4<31587266 && $6!=$1' >ErobustusRegiontoTtruncatusRegion.paf
+
+less ErobustusRegiontoTtruncatusRegion.paf  |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+
+NC_090827.1     75497945        75784582 286637
+```
+
+
+
+
+#####  NC_087436.1 Camelus dromedarius chromosome 1 to NC_090827.1 aka Eschrichtius robustus chromosome 4
+Since camel had two regions and the current phylogeny has them equidistant, I decided to use Catagonus as query again here, not camel as stated above. This hit was the only output
+```
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_090827.1" && $1=="NC_080188.1" && $3>31311566  && $4<31587266 && $6!=$1' >CdromendariusRegiontoErobustusRegion.paf      
+
+less CdromendariusRegiontoErobustusRegion.paf  |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+
+NC_080188.1     31316591        31584044 267453
+```
+
+##### Catagonus wagneri PVHT020000886.1 to NC_087436.1 Camelus dromedarius chromosome 1
+Only four hits came out of this, next largest was 17.5kb.  very clear delination of synteny
+```
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="NC_087436.1" && $6=="NC_080188.1" && $8>31311566  && $9<31587266 && $6!=$1' >CwagneriRegiontoCdromendariusRegion.paf                                                                                
+ 
+less CwagneriRegiontoCdromendariusRegion.paf  |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+
+NC_087436.1     60849650        60961803 112153
+NC_087436.1     84037960        84205884 167924
+```
+
+
+##### Hippopotamus amphibius chromosome 3 to Catagonus wagneri unknown chromosome PVHT020000886.1 
+
+There were not lots of hits using the pipeline below, so had to change params until I could get a reasonably sized hit
+```
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="PVHT020000886.1" && $6=="NC_080188.1" && $8>31240758  && $9<31587474 && $6!=$1' >HamphibiusRegiontoCwagneriRegion.paf                                                                                
+ 
+less HamphibiusRegiontoCwagneriRegion.paf  |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+
+NC_080188.1     31311566        31587266 275700
+```
+
+
+##### Sus scrofa chromosome 8 to NC_080188.1 Hippopotamus amphibius chromosome 3
+This should be quite a difference based on phylogeny, but is a very nice ~300kb region
+```
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="NC_080188.1" && $6=="CP071559.1" && $8>56702070  && $9<56990777 && $6!=$1' >SscrofaRegiontoHamphibiusRegion.paf                                                                                
+ 
+less SscrofaRegiontoHamphibiusRegion.paf  |awk '($4-$3)>500 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 10000 -i - |awk ' ($3-$2)>10000 {print $0,$3-$2}' |less
+
+NC_080188.1     31240758        31257668 16910
+NC_080188.1     31311548        31329645 18097
+NC_080188.1     31369013        31381279 12266
+NC_080188.1     31464984        31478440 13456
+NC_080188.1     31514905        31539187 24282
+NC_080188.1     31575843        31587474 11631
+```
+
+##### NC_062553.1 Phacochoerus africanus chromosome 10 to CP071559.1 Sus scrofa chromosome 8
+
+There were lots of other hits here that also looke dlarge using the same params as the others.   Only one 288kb fragment stood out after modifying params, next highest was 21.2kb.
+```
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="CP071559.1" && $6=="NC_062553.1" && $8>55756028  && $9<56037029 && $6!=$1' >PafricanusRegiontoSscrofaRegion.paf                                                                                
+ 
+less PafricanusRegiontoSscrofaRegion.paf  |awk '($4-$3)>500 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 10000 -i - |awk ' ($3-$2)>10000 {print $0,$3-$2}' |less
+
+
+ CP071559.1      56702070        56990777 288707
+```
+
+
+##### Muntiacus reevesi chromosome 2 to NC_062553.1 Phacochoerus africanus chromosome 10
+```
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="NC_062553.1" && $6=="NC_089270.1" && $8>42074001 && $9<42355230 && $6!=$1' >MreevesiRegiontoPafricanusRegion.paf                                                                                
+ 
+ less MreevesiRegiontoPafricanusRegion.paf  |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+NC_062553.1     55756028        55772857 16829
+NC_062553.1     55798785        55845621 46836
+NC_062553.1     55866762        55890077 23315
+NC_062553.1     55974367        56037029 62662
+```
+
+
+
+
+##### Cervus canadensis chromosome_06 to NC_089270.1 aka Muntiacus reevesi chromosome 2
+There were lots of other small hits, but a few larger ones are nearby and up to 20.8kb that are 300 kb away from the largest hit below at 281kb
+```
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_089270.1" && $1=="Chromosome_06" && $3>5337048 && $4<5580154 && $6!=$1' >CcanadensisRegionMreevesiRegion.paf                                                                                     
+less CcanadensisRegionMreevesiRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+
+NC_089270.1     42074001        42355230 281229
+```
+
+
+
+##### Bison to Chromosome_06 of Cervus canadensis
+
+Nothing else nearby, 21kb was second largest window and far away.
+```
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="Chromosome_06" && $6=="Chromosome_06_pilon" && $8>45396000 && $9<45604001 && $6!=$1' >BisonRegionCcanadensisRegion.paf
+ less BisonRegionCcanadensisRegion.paf |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+contig  start end length
+Chromosome_06   5337048 5580154 243106
+```
+
+##### Bison to NC_037333.1 aka Bos taurus chromosome 6
+There was so much homology here that the same parameters used above did not work.  Initial alignment had to be 100bp, merge would only provide so much resolution at 100kb, so down to 10kb here, and then a 5kb cutoff at the final merged alignment size as there were numerous homologous hits just under 5kb.  These could be TE's, genomic repeats, or paralogous genes, with the later being the least likely. 
+```
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_037333.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+contig  start end length
+NC_037333.1     72135856        72218787 82931
+NC_037333.1     72268367        72273465 5098
+NC_037333.1     72289362        72294384 5022
+NC_037333.1     72308437        72360801 52364
+```
+
+
+##### Bos taurus to Capra hircus is missing from the file, but can be found in reverse.  odd?  so here are the coorinates that correspond to the above coordinates in cattle.
+```
+#NC_037333.1 aka Bos taurus chromosome 6 to Capra hircus chromosome 6 (CP168616.1), note the query is subject and subject query.
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_037333.1" && $1=="CP168616.1" && $8>72130856 && $9<72365801 && $6!=$1' >ChircusRegion_BtaurusRegion.paf
+
+
+less ChircusRegion_BtaurusRegion.paf |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+
+CP168616.1      80516524        80738996 222472
+
+Very clear cutoff here. 
+```
+
+##### Capra hircus to Ovis aries also needs to be in reverse
+
+There was lots of homology here, some 10-20kb regions, but nothing near 75 and 95kb. 
+```
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk ' $1=="CP168616.1" && $3>80516524 && $4<80738996 && $6!=$1' >ChircusRegion_OariesRegion.paf
+
+less ChircusRegion_OariesRegion.paf |awk '$6=="NC_056059.1" && ($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>50000 {print $0,$3-$2}' |less
+
+NC_056059.1     72869617        72965296 95679
+NC_056059.1     73051471        73127070 75599
+```
+
+##### NC_056059.1 Ovis aries to Bubalis bubalis
+```
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk ' $1=="NC_056059.1" && $3>72869617 && $4<73127070 && $6!=$1' >OariesRegion_BbubalisRegion.paf
+less OariesRegion_BbubalisRegion.paf |awk '$6=="NC_059163.1"' |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+
+NC_059163.1     44989048        45239535 250487
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+##### Bison to TragulusKanchilUnknown
+This was my first attempt at this, but it came out very clear
+```
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="JAIOJX010000025.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '{print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 50000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+Chromosome_06_pilon 45396000 - 5604001
+JAIOJX010000025.1       139070784       139441988 371204
+```
+
+
+
+##### Bison to NC_056059.1 (ovis aries )
+```
+Very clear cutoff here, nothing else reasonably close to 219kb
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_056059.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+
+NC_056059.1     72826130        72837377 11247
+NC_056059.1     72876614        73096567 219953
+
+```
+
+##### Bison to NC_059163.1 bubalis bubalis chromsome 7
+```
+Very clear cutoff again, nothing else reasonable close to 223kb
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_059163.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+NC_059163.1     45016382        45239535 223153
+NC_059163.1     45271660        45282712 11052
+```
+
+##### Bison to NC_062553.1 Phacochoerus africanus chromosome 10
+This must be more distant, as I can only find 54kb of homology. perhaps I need to loosen the parameters as in the first 
+```
+ less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_062553.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 50000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+NC_062553.1     55768297        55858327 90030
+NC_062553.1     55922476        56039769 117293
+```
+
+##### Bison to NC_080188.1 Hippopotamus amphibius chromosome 3
+```
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_080188.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+
+NC_080188.1     31248328        31253825 5497
+NC_080188.1     31285954        31348865 62911
+NC_080188.1     31362595        31379041 16446
+NC_080188.1     31394514        31452821 58307
+NC_080188.1     31481868        31493918 12050
+NC_080188.1     31503932        31558648 54716
+```
+
+##### Bison to NC_087436.1 Camelus dromedarius chromosome 1
+
+This one is supposed to be a duplication of one of these genes at ~14mb apart. very clear two regions.  
+```
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_087436.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+NC_087436.1     60868067        60935274 67207
+NC_087436.1     60949346        60961691 12345
+NC_087436.1     84039156        84047619 8463
+NC_087436.1     84063637        84106345 42708
+NC_087436.1     84129185        84137264 8079
+```
+
+##### Bison to NC_089270.1 aka Muntiacus reevesi chromosome 22
+very clear cutoff here
+```
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_089270.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+NC_089270.1     42098443        42147434 48991
+NC_089270.1     42165969        42307625 141656
+NC_089270.1     42347280        42355491 8211
+```
+
+##### Bison to NC_090827.1 aka Eschrichtius robustus chromosome 4
+No other entries here besideds these, perfect sized. 
+```
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_090827.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
+NC_090827.1     75510901        75589456 78555
+NC_090827.1     75628005        75664720 36715
+NC_090827.1     75676029        75692386 16357
+NC_090827.1     75703639        75784724 81085
+NC_090827.1     75838938        75849616 10678
+```
+
+##### Bison to PVHT020000886.1 CatagonusWagneriUnknown
+I really had to loosen parameters to get the region of this duplication, this must be a very distant species.  See above shows that they only have one of the four genes. 
+```
+less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="PVHT020000886.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 50000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less                     
+
+PVHT020000886.1 30456362        30500610 44248
+```
