@@ -205,7 +205,7 @@ Looking back on this now it seems I was counting the number of genes on each chr
 
 
 
-### Minimap Sequential to get synteny plots
+### Minimap Sequential to get synteny plots -- This did help me refine coordinates of duplication, but would not work with the synteny app
 ```
 echo "sh runMinimap.sh EquusAsinusChromosome3NC_052179.fasta TragulusKanchilUnknownJAIOJX010000025.fasta" >>MinimapChromosomes.sh
 echo "sh runMinimap.sh TragulusKanchilUnknownJAIOJX010000025.fasta TursiopsTruncatusChromosonme4and11.fasta" >>MinimapChromosomes.sh
@@ -226,7 +226,7 @@ echo "sh runMinimap.sh  OvisAriesChromosome6NC_056059.fasta BubalisBubalisChromo
 
 
 
-### This file is too huge to be able to upload to the interactive graphing app.  Create one here
+# This file is too huge to be able to upload to the interactive graphing app.  Create one here
 ```
 /work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation
 
@@ -264,21 +264,39 @@ less JustBisonRegion.paf |awk '{print $6}' |sort |uniq -c |less
 ```
 ## Following the same order as the phylogeny to ensure the synteny is really there, bottom up. 
 
-##### Anything to Equus asinus
+##### Anything to NC_052179 Equus asinus
+
+The gene in E. asinus has about 30% of the size of the cluster in others, so a 75kb region makes sense here.  
+
+```
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_052179.1" && $1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' >TkanchilRegiontoEasinusRegion.paf
+
+ less TkanchilRegiontoEasinusRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+
+
+NC_052179.1     141686415       141762239 75824
+```
+
 
 ##### Tursiops Truncatus Chromosome 1 (NC_047038.1) and chromosome 4 (NC_047044.1) to JAIOJX010000025.1 Tragulus kanchil chromsome unknown  
 
 This did not come out well using T. truncatus, so used bison. 
 ```
-less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="JAIOJX010000025.1" && $1=="NC_047038.1" && $3>31311566  && $4<31587266 && $6!=$1' >TtruncatusRegiontoTkanchilRegion.paf
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="JAIOJX010000025.1" && $1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' >TtruncatusRegiontoTkanchilRegion.paf
 
-less TtruncatusRegiontoTkanchilRegion.paf  |awk '($4-$3)>100 {print $6,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+ less TtruncatusRegiontoTkanchilRegion.paf  |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
-Not getting results here. leaving off 12/10/24
+
+JAIOJX010000025.1       139070784       139079466 8682
+JAIOJX010000025.1       139113051       139441988 328937
 ```
-##### Eschrichtius robustus chromosome 4 to Tursiops Truncatus Chromosome 1 (NC_047038.1) and chromosome 4 (NC_047044.1) the chromosome 4 minimap is missing. 
+
+
+
+##### Eschrichtius robustus chromosome 4 to Tursiops Truncatus (bottlenose dolphin) Chromosome 1 (NC_047038.1) and chromosome 4 (NC_047044.1) the chromosome 4 minimap is missing. 
 ```
-less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_090827.1" && $1=="NC_080188.1" && $3>31311566  && $4<31587266 && $6!=$1' >ErobustusRegiontoTtruncatusRegion.paf
+less TursiopsTruncatusChromosonme4and11_EschrichtiusRobustusChromosome4NC_090827_minimap2.paf |awk '$1=="NC_047038.1" && $6=="NC_090827.1" && $8>75477460  && $9<75894843 && $6!=$1' >ErobustusRegiontoTtruncatusRegion.paf
+less ErobustusRegiontoTtruncatusRegion.paf |awk -F"\t" 'BEGIN {OFS="\t"} {print $6,$7,$8,$9,$5,$1,$2,$3,$4,$10,$11,$12,$13,$14,$15,$16}' >FixedErobustusRegiontoTtruncatusRegion.paf  
 
 less ErobustusRegiontoTtruncatusRegion.paf  |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
@@ -286,24 +304,24 @@ NC_090827.1     75497945        75784582 286637
 ```
 
 
-
-
 #####  NC_087436.1 Camelus dromedarius chromosome 1 to NC_090827.1 aka Eschrichtius robustus chromosome 4
 Since camel had two regions and the current phylogeny has them equidistant, I decided to use Catagonus as query again here, not camel as stated above. This hit was the only output
 ```
-less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_090827.1" && $1=="NC_080188.1" && $3>31311566  && $4<31587266 && $6!=$1' >CdromendariusRegiontoErobustusRegion.paf      
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_090827.1" && $1=="NC_087436.1" && $3>60839650  && $4<60971803 && $6!=$1' >CdromendariusRegiontoErobustusRegion.paf      
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_090827.1" && $1=="NC_087436.1" && $3>84027960  && $4<84215884 && $6!=$1' >>CdromendariusRegiontoErobustusRegion.paf      
+less CdromendariusRegiontoErobustusRegion.paf |awk -F"\t" 'BEGIN {OFS="\t"} {print $6,$7,$8,$9,$5,$1,$2,$3,$4,$10,$11,$12,$13,$14,$15,$16}' >FixedCdromendariusRegiontoErobustusRegion.paf  
+less CdromendariusRegiontoErobustusRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
-less CdromendariusRegiontoErobustusRegion.paf  |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
-
-NC_080188.1     31316591        31584044 267453
+NC_090827.1     75477460        75894843 417383
 ```
 
 ##### Catagonus wagneri PVHT020000886.1 to NC_087436.1 Camelus dromedarius chromosome 1
 Only four hits came out of this, next largest was 17.5kb.  very clear delination of synteny
 ```
- less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="NC_087436.1" && $6=="NC_080188.1" && $8>31311566  && $9<31587266 && $6!=$1' >CwagneriRegiontoCdromendariusRegion.paf                                                                                
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="NC_087436.1" && $6=="PVHT020000886.1" && $8>30351561  && $9<30519014 && $6!=$1' >CwagneriRegiontoCdromendariusRegion.paf      
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="NC_087436.1" && $6=="PVHT020000886.1" && $8>7190006  && $9<7231708 && $6!=$1' >>CwagneriRegiontoCdromendariusRegion.paf      
  
-less CwagneriRegiontoCdromendariusRegion.paf  |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+less FixedCwagneriRegiontoCdromendariusRegion.paf  |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
 NC_087436.1     60849650        60961803 112153
 NC_087436.1     84037960        84205884 167924
@@ -316,9 +334,10 @@ There were not lots of hits using the pipeline below, so had to change params un
 ```
  less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="PVHT020000886.1" && $6=="NC_080188.1" && $8>31240758  && $9<31587474 && $6!=$1' >HamphibiusRegiontoCwagneriRegion.paf                                                                                
  
-less HamphibiusRegiontoCwagneriRegion.paf  |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+less HamphibiusRegiontoCwagneriRegion.paf  |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 50000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
-NC_080188.1     31311566        31587266 275700
+PVHT020000886.1 7190406 7231308 40902
+PVHT020000886.1 30361561        30509014 147453
 ```
 
 
@@ -362,13 +381,11 @@ NC_062553.1     55866762        55890077 23315
 NC_062553.1     55974367        56037029 62662
 ```
 
-
-
-
 ##### Cervus canadensis chromosome_06 to NC_089270.1 aka Muntiacus reevesi chromosome 2
 There were lots of other small hits, but a few larger ones are nearby and up to 20.8kb that are 300 kb away from the largest hit below at 281kb
 ```
 less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_089270.1" && $1=="Chromosome_06" && $3>5337048 && $4<5580154 && $6!=$1' >CcanadensisRegionMreevesiRegion.paf                                                                                     
+
 less CcanadensisRegionMreevesiRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
 
 
@@ -381,22 +398,25 @@ NC_089270.1     42074001        42355230 281229
 
 Nothing else nearby, 21kb was second largest window and far away.
 ```
- less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="Chromosome_06" && $6=="Chromosome_06_pilon" && $8>45396000 && $9<45604001 && $6!=$1' >BisonRegionCcanadensisRegion.paf
- less BisonRegionCcanadensisRegion.paf |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="Chromosome_06" && $6=="Chromosome_06_pilon" && $8>45396000 && $9<45604001 && $6!=$1' >BisonRegionCcanadensisRegion.paf
+
+less BisonRegionCcanadensisRegion.paf |awk '($4-$3)>100 {print $1,$3,$4}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
 contig  start end length
+
 Chromosome_06   5337048 5580154 243106
 ```
 
 ##### Bison to NC_037333.1 aka Bos taurus chromosome 6
-There was so much homology here that the same parameters used above did not work.  Initial alignment had to be 100bp, merge would only provide so much resolution at 100kb, so down to 10kb here, and then a 5kb cutoff at the final merged alignment size as there were numerous homologous hits just under 5kb.  These could be TE's, genomic repeats, or paralogous genes, with the later being the least likely. 
+There was so much homology here that the same parameters used above did not work.  Initial alignment had to be 100bp, merge would only provide so much resolution at 100kb, so down to 20kb here, and then a 5kb cutoff at the final merged alignment size as there were numerous homologous hits just under 5kb.  These could be TE's, genomic repeats, or paralogous genes, with the later being the least likely. 
 ```
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_037333.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_037333.1" && $1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' >BisonRegiontoBtaurusRegion.paf
+
+less BisonRegiontoBtaurusRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
+
 
 contig  start end length
-NC_037333.1     72135856        72218787 82931
-NC_037333.1     72268367        72273465 5098
-NC_037333.1     72289362        72294384 5022
-NC_037333.1     72308437        72360801 52364
+NC_037333.1     72135856        72237704 101848
+NC_037333.1     72268367        72386158 117791
 ```
 
 
@@ -431,8 +451,29 @@ NC_056059.1     73051471        73127070 75599
 less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk ' $1=="NC_056059.1" && $3>72869617 && $4<73127070 && $6!=$1' >OariesRegion_BbubalisRegion.paf
 less OariesRegion_BbubalisRegion.paf |awk '$6=="NC_059163.1"' |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
 
-
 NC_059163.1     44989048        45239535 250487
+```
+
+
+### Grab the coordinates that intersect with these in the paf file
+```
+# create the format that is needed for graphing app
+
+#this allows the bedtools intersect to see both the query and subject, as they were not always both present. 
+ awk -F"\t" '{print $1"\t"$3"\t"$4"\t"$1"#"$2"#"$3"#"$4"#"$5"#"$6"#"$7"#"$8"#"$9"#"$10"#"$11"#"$12"#"$13"#"$14"#"$15"#"$16}' AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf >ReformattedAllSingleChromosomesCombinedPaf.bed
+ 
+awk -F"\t" '{print $6"\t"$8"\t"$9"\t"$1"#"$2"#"$3"#"$4"#"$5"#"$6"#"$7"#"$8"#"$9"#"$10"#"$11"#"$12"#"$13"#"$14"#"$15"#"$16}' AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf >>ReformattedAllSingleChromosomesCombinedPaf.bed
+  
+  
+  awk -F"\t" '{print $6"\t"$8"\t"$9"\t"$2"#"$1"#"$2"#"$3"#"$4"#"$5}' AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf >>ReformattedAllSingleChromosomesCombinedPaf.bed
+
+# get the intersects which should be all of the homologous regions along this duplication
+bedtools intersect -wo -a CoordinatesToKeep.bed -b ReformattedAllSingleChromosomesCombinedPaf.bed >test
+
+#get it in the right order for synteny
+less test |cut -f 4,5,6,7 |sed 's/#/\t/g' |awk '$1!=$5' |awk '{print $1,$4,$2,$3,$5,$8,$6,$7,$9}' |tr " " "\t" >16SpeciesSynteny.tab
+
+These are coordinates that I could convert into another type of visualization, but will not work for interactive graphing
 ```
 
 
@@ -443,23 +484,7 @@ NC_059163.1     44989048        45239535 250487
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+## This was the initial attempt where I used seqeuntial minimaps to make the synteny.  This will not create the synteny file needed for interactive graphing. 
 
 ##### Bison to TragulusKanchilUnknown
 This was my first attempt at this, but it came out very clear
@@ -555,4 +580,134 @@ I really had to loosen parameters to get the region of this duplication, this mu
 less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="PVHT020000886.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 50000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less                     
 
 PVHT020000886.1 30456362        30500610 44248
+```
+
+
+# Retry producing a synteny file that can be used with Alex's python script for synteny
+The last attempt did not have all of the single chromosomes from every species included and the query needs to be the same for each. 
+
+##### Get the query and subject correct.
+```
+#get all chromosomes together
+cat BisonChromChromosome_06_pilon.fasta BosTaurusChromosome6NC_037333.fasta BubalisBubalisChromosome7NC_059163.fasta CamelusDromedariusChromosome1NC_087436.fasta CapraHircusChromosome6CP168616.fasta CatagonusWagneriUnknownPVHT020000886.fasta CervusCanadensisChromosome_06.fasta EquusAsinusChromosome3NC_052179.fasta EschrichtiusRobustusChromosome4NC_090827.fasta HippopotamusAmphibiusChromosome3NC_080188.fasta MuntiacusReevesiChromosome22NC_089270.fasta OvisAriesChromosome6NC_056059.fasta PhacochoerusAfricanusChromosome10NC_062553.fasta SusScrofaChromosome8CP071559.fasta TragulusKanchilUnknownJAIOJX010000025.fasta TursiopsTruncatusChromosonme4and11.fasta >AllSingleChromosomesCombined.fasta
+
+# what is the expected number of scaffolds/contigs?
+ grep -c ">" *fasta
+BisonChromChromosome_06_pilon.fasta:1
+BosTaurusChromosome6NC_037333.fasta:1
+BubalisBubalisChromosome7NC_059163.fasta:1
+CamelusDromedariusChromosome1NC_087436.fasta:1
+CapraHircusChromosome6CP168616.fasta:1
+CatagonusWagneriUnknownPVHT020000886.fasta:1
+CervusCanadensisChromosome_06.fasta:1
+EquusAsinusChromosome3NC_052179.fasta:1
+EschrichtiusRobustusChromosome4NC_090827.fasta:1
+HippopotamusAmphibiusChromosome3NC_080188.fasta:1
+MuntiacusReevesiChromosome22NC_089270.fasta:1
+OvisAriesChromosome6NC_056059.fasta:1
+PhacochoerusAfricanusChromosome10NC_062553.fasta:1
+SusScrofaChromosome8CP071559.fasta:1
+TragulusKanchilUnknownJAIOJX010000025.fasta:1
+TursiopsTruncatusChromosonme4and11.fasta:2
+
+#total is 17 expected
+
+# Did we get the expected number? Yes. 
+ grep -c ">" AllSingleChromosomesCombined.fasta
+17
+```
+
+##### Run minimap with Bison query
+```
+echo "sh runMinimap.sh BisonChromChromosome_06_pilon.fasta AllSingleChromosomesCombined.fasta" >BisonChr6ToAllSingleChromosomes.sh
+```
+Results
+```
+ls -lrth BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.fasta
+-rw-r--r--. 1 remkv6 its-hpc-nova-gif 175M Dec 17 12:55 BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.paf
+
+Count of hits on subject
+cut -f 6 BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.paf |sort |uniq -c |less
+```
+| Count | Contig_name | Species and Chromosome |
+|--------|---------------------|-------------------------------------|
+| 378224 | Chromosome_06_pilon |  BisonChr6 |
+|  56796 | JAIOJX010000025.1 | TragulusKanchilUnknownJAIOJX010000025 |
+| 275544 | NC_037333.1 | BosTaurusChromosome6NC_037333 |
+|  27071 | NC_047038.1 | TursiopsTruncatusChromosome_04 |
+|   5878 | NC_047044.1 | TursiopsTruncatusChromosome_11 |
+|  13911 | NC_052179.1 | EquusAsinusChromosome3NC_052179 |
+| 186119 | NC_056059.1 | OvisAriesChromosome6NC_056059 |
+| 246323 | NC_059163.1 | BubalisBubalisChromosome7NC_059163 |
+|  13553 | NC_062553.1 | PhaocochoerusAfricanusChromosome10 |
+|  22888 | NC_080188.1 | HippopotamusAmphibiusChromosome3NC_080188 |
+|  15832 | NC_087436.1 | CamelusDromedariusChromosome1NC_087436 |
+|  55774 | NC_089270.1 | MuntiacusReevesiChromosome22NC_089270 |
+|  29379 | NC_090827.1 | EschrichtiusRobustusChromosome4NC_090827 |
+|   4339 | PVHT020000886.1 | CatagonusWagneriUnknownPVHT020000886 |
+
+
+This only got 14 of the 17 possible hits. who is missing? 
+```
+
+|------------------|
+|Capra hircus | 6CP168616 |
+|Sus scrofa | CP071559 |
+|Cervus canadensis  |Chromosome_06 |
+```
+
+Run minimap with a reversed qeury and subject
+```
+echo "sh runMinimap.sh  AllSingleChromosomesCombined.fasta BisonChromChromosome_06_pilon.fasta" >BisonChr6ToAllSingleChromosomes.sh
+```
+
+Results
+```
+less AllSingleChromosomesCombined_BisonChromChromosome_06_pilon_minimap2.paf |awk '$1!=$6 && $6=="Chromosome_06_pilon" && $8>45380000 && $9<45620001 ' |cut -f 1 |sort|uniq -c |less
+```
+| Count|     Query|
+|------|--------------|
+| 1305 | Chromosome_06 |
+| 799 | CP071559.1 |
+| 3594 | CP168616.1 |
+
+```
+# grabs 14 species
+ less AllSingleChromosomesCombined_BisonChromChromosome_06_pilon_minimap2.paf |awk '$1!=$6 && $6=="Chromosome_06_pilon" && $8>45380000 && $9<45620001 '  |awk -F"\t" 'BEGIN {OFS="\t"} {print $6,$7,$8,$9,$5,$1,$2,$3,$4,$10,$11,$12,$13,$14,$15,$16}' >ReverseMinimap.paf
+# grabs remaining 3 and reverses coordinates
+```
+ less BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.paf  |awk '$1!=$6 && $1=="Chromosome_06_pilon" && $3>45380000 && $4<45620001 ' |awk -F"\t" 'BEGIN {OFS="\t"} {print $0}' |cat - ReverseMinimap.paf >16SpeciesSynteny.paf
+```
+
+Getting error because the names are being split by periods, and my names do not have periods. fix
+```
+sed -e 's/Chromosome_06_pilon/Chromosome_06_pilon.1/g' -e 's/Chromosome_06\t/Chromosome_06.1\t/g' 16SpeciesSynteny.paf >DotAdded16SpeciesSynteny.paf
+```
+```
+#  Restarting synteny using Jbrowse 2 to see gene variation as well. 
+```
+This is working. I need sequential synteny for each species along the tree.  I need to rename the genome threader alignments to represent the correct gene names. It also would not hurt to filter out the very small alignments in paf file for some comparisons.
+It also might be better to have the native genes present for better comparison.  Other tracks that might be useful could be repeats, as this is a duplication. 
+```
+Order of Species
+```
+Equus
+TragulusKanchilUnknownJAIOJX010000025 
+Cattle
+Bison
+Elk
+Reeves muntjac
+warthog
+sus scrofa
+Hippopotamus
+Catagonus wagneri
+
+Redo mapping of this
+
+camel
+whale
+Tursiops
+capra hircus
+ovis aries
+Bubalis
 ```
