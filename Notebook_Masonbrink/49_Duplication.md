@@ -182,9 +182,10 @@ MKDIYLSVKERRRGPSPLLAQKGRAQIMATQVMGQSSGGGGLFTGSGTMGMALPNDMYDLPDLSRAELAAPQLIMLANVA
 
 
 ```
-
+##### NCBI Taxonomy Species Phylogeny
 ![NCBI Taxonomy Species Phylogeny](./Assets/DuplicationPhylogeny.png)
 
+##### BUSCO Species Phylogeny 
 ![BUSCO Species Phylogeny](./Assets/SharuPhylogeny.png)
 
 
