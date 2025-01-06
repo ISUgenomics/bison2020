@@ -183,11 +183,14 @@ MKDIYLSVKERRRGPSPLLAQKGRAQIMATQVMGQSSGGGGLFTGSGTMGMALPNDMYDLPDLSRAELAAPQLIMLANVA
 
 ```
 
-![Species Phylogeny](./Assets/DuplicationPhylogeny.png)
+![NCBI Taxonomy Species Phylogeny](./Assets/DuplicationPhylogeny.png)
+
+![BUSCO Species Phylogeny](./Assets/SharuPhylogeny.png)
+
 
 Looking back on this now it seems I was counting the number of genes on each chromosmoe that were in each genome based on genomethreader alignments of all four of my bison genes. Two of these genes were fragmented versions of the other two, so there was some cross alignment.  
 * CleanGCF_016077325.2_ASM1607732v2_genomic.aln   2 -- 5159 and 5157 are the same gene; 5159/5157,5156
-* GCA_022376925.1_ASM2237692v1_genomic.aln        3 -- 5157, and 5159 are the same gene, 5158 and 5159 are the same gene; 5158,5159/5157,5158/5156
+* GCA_022376925.1_ASM2237692v1_genomic.aln        3 -- 5157 and 5159 are the same gene, 5158 and 5159 are the same gene; 5158,5159/5157,5158/5156
 * CleanGCF_011762595.1_mTurTru1.mat.Y_genomic.aln 3 -- 5157 and 5159 are the same gene and are duplicated on to another chromosome; 5159/5157, 5156 and then 5159/5157 as the same gene on another chromosome
 * CleanGCF_028021215.1_mEscRob2.pri_genomic.aln   2 --  5159 and 5157 are the same gene; 5156,5159/5157
 * GCF_036321535.1_mCamDro1.pat_genomic.aln        3 -- 5159/5157, 5156, 5159/5157 -- 14mb apart between the last two genes
@@ -269,20 +272,22 @@ less JustBisonRegion.paf |awk '{print $6}' |sort |uniq -c |less
 The gene in E. asinus has about 30% of the size of the cluster in others, so a 75kb region makes sense here.  
 
 ```
- less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_052179.1" && $1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' >TkanchilRegiontoEasinusRegion.paf
-
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_052179.1" && $1=="JAIOJX010000025.1" && $3>139103051 && $4<139451988 && $6!=$1' >TkanchilRegiontoEasinusRegion.paf
+ less TkanchilRegiontoEasinusRegion.paf |awk -F"\t" 'BEGIN {OFS="\t"} {print $6,$7,$8,$9,$5,$1,$2,$3,$4,$10,$11,$12,$13,$14,$15,$16}' >FixedTkanchilRegiontoEasinusRegion.paf
+ 
  less TkanchilRegiontoEasinusRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
 
-NC_052179.1     141686415       141762239 75824
+NC_052179.1     141647278       141660990 13712
+NC_052179.1     141686553       141772659 86106
 ```
 
 
-##### Tursiops Truncatus Chromosome 1 (NC_047038.1) and chromosome 4 (NC_047044.1) to JAIOJX010000025.1 Tragulus kanchil chromsome unknown  
+##### Tursiops Truncatus Chromosome 1 (NC_047038.1) and chromosome 4 (NC_047044.1) to JAIOJX010000025.1 Tragulus kanchil (lesser mouse deer) chromsome unknown  
 
 This did not come out well using T. truncatus, so used bison. 
 ```
- less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="JAIOJX010000025.1" && $1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' >TtruncatusRegiontoTkanchilRegion.paf
+ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="JAIOJX010000025.1" && $1=="NC_090827.1" && $3>75487945 && $4<75794582 && $6!=$1' >TtruncatusRegiontoTkanchilRegion.paf
 
  less TtruncatusRegiontoTkanchilRegion.paf  |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
