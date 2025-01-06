@@ -1,7 +1,4 @@
-### Duplication research from Sharu
-
-
-
+### Investigation of NOA1 and RE1 gene duplication across related species
 
 * Artiodactyla (even-toed ungulates and whales)
   * Ruminantia 
@@ -160,15 +157,7 @@ for f in *paf; do echo "./pafCoordsDotPlotly.R -i "$f" -o "${f%.*}".plot -m 1000
     * https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/077/325/GCF_016077325.2_ASM1607732v2/GCF_016077325.2_ASM1607732v2_genomic.fna.gz
       * Seems highly degraded but maybe 30% present (genes?)
 
-
-
-
-### Identify chromosomes that have these genes and extract the intervening intergenic region with genes. 
-```
-for f in *fa *fna *fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../DuplicatedProteins.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic "$f"  -protein DuplicatedProteins.fasta -gff3out -o "${f%.*}".aln -force -skipalignmentout";done  >gth.sh
-
-
-Protein sequences of genes within Bison's duplication 
+##### Protein sequences of genes within Bison's duplication 
 ```
 >Bisbis_mRNA5156 NOA full copy
 MTALWNSWPVPAVLRSSGATVRVRKGGSALLPTPAFLMLPARLARRLLCGFLRGPTPIVTRNGVRETLLERRCATDYSSRHSAGLGRGLPRGATATGGNPGGADLEESFLFPEYVLDSESEATLQDQLRELQQRQEEEERRIEQQREERRQQKLGAGRRVHQVVGHPDPTVPPSGQNCSGCGAELHCQDPGVPGYLPSEKFNSAVAEEGGLERTVCQRCWLLVHHRRALRLQVSQGQFLELVSAALRRPEPALVLYMVDLLDLPDTLLPHLPALVGPKQLIVLGNKVDLLPQDTLNYRQRLRERLWDECIGAGLLPPRGYRRAQRSSGDRPRGGEDNANLPSKSSTVLRDVRLISAKTGYGVEELISALQRSWRYRGDVYLVGSTNAGKSTLFNTLLESDYCIAKGAEAIDRATISPWPGTTLNLLKFPICNPTPYRMFQRQKRLKRDATEAEEDLSQQEQNKLNLLKKHGYLVGRVGRTFSYSEAQKDKAAFEFDADSFAFDMGNEPVLAADKSTKRVELTPEDVKDAHWFYDTPGITKENCILSLLTEKEVNIVLPTHSIIPRTFMLKPGMVLFLGALGRIDFLKGNQSAWFTVVASNFLPVHITSLDKADTMYQKHAGHTLLKVPVGGEERMAGFPPLVAEDITLDEGLGESEAVADIKFSSAGWVAVTPQFKDTLTLRGYTPQGTVLTVRRPLLPHIVNIKGKRIKGSVAYKTKRPPALMYNLQKKR*
@@ -179,16 +168,12 @@ MSDCGMAIGAGLLPPRGYRRPQHLSGHRPPDGEENENVQSKIRTVLRAVRLISAKTGYGVEELISALQRSWRYRGDVYLV
 >Bisbis_mRNA5159 rest full copy
 MKDIYLSVKERRRGPSPLLAQKGRAQIMATQVMGQSSGGGGLFTGSGTMGMALPNDMYDLPDLSRAELAAPQLIMLANVALTGEVNGSCCDYLVGEERQMAELMPVGDSNFSDSDGEGLEESPEVKGEPSGLENMELESLELNVVQPRPVFEVAAASETYSSNKDVPQETPVAEDKCKNLKTKPFRCKPCQYEAESEEQFVHHIRVHSAKKFFVEESAEKQAKARESGSSTGEEGDFSKGPIRCDRCGYNTNRYDHYTAHLKHHTRAGDNERVYKCIICTYTTVSEYHWRKHLRNHFPRKVYTCGKCNYFSDRKNNYVQHVRTHTGERPYKCELCPYSSSQKTHLTRHMRTHSGEKPFKCDQCSYVASNQHEVTRHARQVHNGPKPLNCPHCDYKTADRSNFKKHVELHVNPRQFNCPVCDYAASKKCNLQYHFKSKHPTCPNKTMDVSKVKLKKTKKREADLPDNKLTSEKPETEQTKGKGDVTGKKNERSVKAEKKDNVSKEKKPCSNASSQVTTRTRKSAMEGQEVDASPGNCSEKSCKSKKSKRKVEAEARPLQEPVNDEEPVTKKKRKAESKSKNSQEVPKGDSKVEENKKQNICVKNSTKKKTVRSKSCKKSIQPAQRRPTQMESAQVGCVQTEPLPPPSPPPPPPVGCGEVEVVQKGPVPMEPSPPMEPSPPMEPVEVTPVEMEPSPPLPPPPPEPAQVGSVQVEPPPPPPPLVGDAEIEVVQKGPVETEPPPPMEPIPRRSPRKDNRKEKSSMLSEMARKEQVLIEVGLVPVKDKQLLKESASAQDLFPPSPPLPKESLKGEESKDQNLFPAGEGNEEAPLQKVEAEEAGKSLAGVAAVIKESANTSSSEENLNMPEGETSEDKHQAEAMLCEMEMDTDEKKAENFPSRDSAVEEPVSPPLPALPLEKHEAVSTTAVASPPVTVAVNESQEMDEDEGIHSHDGSDLSDNTSEDSDDSGLNGARPVPQETSGKDGKDALAVKVAEGDFVCIFCDRSFRKEKDYSKHLNRHLVNVYFLEKAAQGQE*
 ```
-
-
+### Identify chromosomes that have these genes and extract the intervening intergenic region with genes. 
 ```
-##### NCBI Taxonomy Species Phylogeny
-![NCBI Taxonomy Species Phylogeny](./Assets/DuplicationPhylogeny.png)
+for f in *fa *fna *fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../DuplicatedProteins.fasta; ln -s ../"$f" ; ml miniconda3; source activate genomethreader;gth -genomic "$f"  -protein DuplicatedProteins.fasta -gff3out -o "${f%.*}".aln -force -skipalignmentout";done  >gth.sh
+```
 
-##### BUSCO Species Phylogeny 
-![BUSCO Species Phylogeny](./Assets/SharuPhylogeny.png)
-
-
+##### Manual inspection of Genomethreader alignments following the order of NCBI Taxonomy
 Looking back on this now it seems I was counting the number of genes on each chromosmoe that were in each genome based on genomethreader alignments of all four of my bison genes. Two of these genes were fragmented versions of the other two, so there was some cross alignment.  
 * CleanGCF_016077325.2_ASM1607732v2_genomic.aln   2 -- 5159 and 5157 are the same gene; 5159/5157,5156
 * GCA_022376925.1_ASM2237692v1_genomic.aln        3 -- 5157 and 5159 are the same gene, 5158 and 5159 are the same gene; 5158,5159/5157,5158/5156
@@ -208,9 +193,16 @@ Looking back on this now it seems I was counting the number of genes on each chr
 * CleanGCF_019923935.1_NDDB_SH_1_genomic.aln      3 -- 5159 and 5157 are the same gene; 5156,5159/5157,5158
 
 
+##### NCBI Taxonomy Species Phylogeny
+![NCBI Taxonomy Species Phylogeny](./Assets/DuplicationPhylogeny.png)
 
-### Minimap Sequential to get synteny plots -- This did help me refine coordinates of duplication, but would not work with the synteny app
+
+
+
+### Minimap Sequential to get synteny plots
 ```
+
+
 echo "sh runMinimap.sh EquusAsinusChromosome3NC_052179.fasta TragulusKanchilUnknownJAIOJX010000025.fasta" >>MinimapChromosomes.sh
 echo "sh runMinimap.sh TragulusKanchilUnknownJAIOJX010000025.fasta TursiopsTruncatusChromosonme4and11.fasta" >>MinimapChromosomes.sh
 echo "sh runMinimap.sh TursiopsTruncatusChromosonme4and11.fasta EschrichtiusRobustusChromosome4NC_090827.fasta" >>MinimapChromosomes.sh
@@ -230,43 +222,7 @@ echo "sh runMinimap.sh  OvisAriesChromosome6NC_056059.fasta BubalisBubalisChromo
 
 
 
-# This file is too huge to be able to upload to the interactive graphing app.  Create one here
-```
-/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation
-
-ls -lrth AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf
--rw-rwxr--. 1 remkv6 its-hpc-nova-gif 2.8G Oct 22 14:45 AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf
-
-#reduce it to only the region of chr 6 of interest with a 4kb buffer and removing self hits
-less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' |wc
-   2216   35456  298371
-]less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$1=="Chromosome_06_pilon" && $3>45396000 && $4<45604001 && $6!=$1' >JustBisonRegion.paf
-
-ls -lrth JustBisonRegion.paf
--rw-r--r--. 1 remkv6 its-hpc-nova-gif 292K Dec 10 12:36 JustBisonRegion.paf
-```
-
-I need the format to be like this to get into interactive graphing
-```
-chromosome"\t"chr_length"\t"chr_start"\t"chr_end"\t"subject_chromosome"\t"chr_length"\t"subject_chr_start"\t"subject_chr_end"\t"strand"\t"(repeat the same pattern from 5th column for new subject)
-```
-
-##### distribution of the hits to the region of interest from JustBisonRegion.paf
-```
-less JustBisonRegion.paf |awk '{print $6}' |sort |uniq -c |less
-    150 JAIOJX010000025.1
-    501 NC_037333.1
-     21 NC_052179.1
-    483 NC_056059.1
-    426 NC_059163.1
-     38 NC_062553.1
-    166 NC_080188.1
-     45 NC_087436.1
-    178 NC_089270.1
-    193 NC_090827.1
-     15 PVHT020000886.1
-```
-## Following the same order as the phylogeny to ensure the synteny is really there, bottom up. 
+## Following the same order as the phylogeny to ensure the synteny is really there. 
 
 ##### Anything to NC_052179 Equus asinus
 
@@ -394,11 +350,8 @@ less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk
 
 less CcanadensisRegionMreevesiRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
 
-
 NC_089270.1     42074001        42355230 281229
 ```
-
-
 
 ##### Bison to Chromosome_06 of Cervus canadensis
 
@@ -461,259 +414,36 @@ NC_059163.1     44989048        45239535 250487
 ```
 
 
-### Grab the coordinates that intersect with these in the paf file
-```
-# create the format that is needed for graphing app
-
-#this allows the bedtools intersect to see both the query and subject, as they were not always both present. 
- awk -F"\t" '{print $1"\t"$3"\t"$4"\t"$1"#"$2"#"$3"#"$4"#"$5"#"$6"#"$7"#"$8"#"$9"#"$10"#"$11"#"$12"#"$13"#"$14"#"$15"#"$16}' AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf >ReformattedAllSingleChromosomesCombinedPaf.bed
- 
-awk -F"\t" '{print $6"\t"$8"\t"$9"\t"$1"#"$2"#"$3"#"$4"#"$5"#"$6"#"$7"#"$8"#"$9"#"$10"#"$11"#"$12"#"$13"#"$14"#"$15"#"$16}' AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf >>ReformattedAllSingleChromosomesCombinedPaf.bed
-  
-  
-  awk -F"\t" '{print $6"\t"$8"\t"$9"\t"$2"#"$1"#"$2"#"$3"#"$4"#"$5}' AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf >>ReformattedAllSingleChromosomesCombinedPaf.bed
-
-# get the intersects which should be all of the homologous regions along this duplication
-bedtools intersect -wo -a CoordinatesToKeep.bed -b ReformattedAllSingleChromosomesCombinedPaf.bed >test
-
-#get it in the right order for synteny
-less test |cut -f 4,5,6,7 |sed 's/#/\t/g' |awk '$1!=$5' |awk '{print $1,$4,$2,$3,$5,$8,$6,$7,$9}' |tr " " "\t" >16SpeciesSynteny.tab
-
-These are coordinates that I could convert into another type of visualization, but will not work for interactive graphing
-```
-
-
-
-
-
-
-
-
-
-## This was the initial attempt where I used seqeuntial minimaps to make the synteny.  This will not create the synteny file needed for interactive graphing. 
-
-##### Bison to TragulusKanchilUnknown
-This was my first attempt at this, but it came out very clear
-```
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="JAIOJX010000025.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '{print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 50000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-Chromosome_06_pilon 45396000 - 5604001
-JAIOJX010000025.1       139070784       139441988 371204
-```
-
-
-
-##### Bison to NC_056059.1 (ovis aries )
-```
-Very clear cutoff here, nothing else reasonably close to 219kb
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_056059.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-
-NC_056059.1     72826130        72837377 11247
-NC_056059.1     72876614        73096567 219953
-
-```
-
-##### Bison to NC_059163.1 bubalis bubalis chromsome 7
-```
-Very clear cutoff again, nothing else reasonable close to 223kb
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_059163.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-NC_059163.1     45016382        45239535 223153
-NC_059163.1     45271660        45282712 11052
-```
-
-##### Bison to NC_062553.1 Phacochoerus africanus chromosome 10
-This must be more distant, as I can only find 54kb of homology. perhaps I need to loosen the parameters as in the first 
-```
- less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_062553.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 50000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-NC_062553.1     55768297        55858327 90030
-NC_062553.1     55922476        56039769 117293
-```
-
-##### Bison to NC_080188.1 Hippopotamus amphibius chromosome 3
-```
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_080188.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-
-NC_080188.1     31248328        31253825 5497
-NC_080188.1     31285954        31348865 62911
-NC_080188.1     31362595        31379041 16446
-NC_080188.1     31394514        31452821 58307
-NC_080188.1     31481868        31493918 12050
-NC_080188.1     31503932        31558648 54716
-```
-
-##### Bison to NC_087436.1 Camelus dromedarius chromosome 1
-
-This one is supposed to be a duplication of one of these genes at ~14mb apart. very clear two regions.  
-```
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_087436.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-NC_087436.1     60868067        60935274 67207
-NC_087436.1     60949346        60961691 12345
-NC_087436.1     84039156        84047619 8463
-NC_087436.1     84063637        84106345 42708
-NC_087436.1     84129185        84137264 8079
-```
-
-##### Bison to NC_089270.1 aka Muntiacus reevesi chromosome 22
-very clear cutoff here
-```
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_089270.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-NC_089270.1     42098443        42147434 48991
-NC_089270.1     42165969        42307625 141656
-NC_089270.1     42347280        42355491 8211
-```
-
-##### Bison to NC_090827.1 aka Eschrichtius robustus chromosome 4
-No other entries here besideds these, perfect sized. 
-```
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="NC_090827.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>500 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 10000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less
-
-NC_090827.1     75510901        75589456 78555
-NC_090827.1     75628005        75664720 36715
-NC_090827.1     75676029        75692386 16357
-NC_090827.1     75703639        75784724 81085
-NC_090827.1     75838938        75849616 10678
-```
-
-##### Bison to PVHT020000886.1 CatagonusWagneriUnknown
-I really had to loosen parameters to get the region of this duplication, this must be a very distant species.  See above shows that they only have one of the four genes. 
-```
-less JustBisonRegion.paf |sort -k6,6V -k8,9n |awk -F"\t" '$6=="PVHT020000886.1" ' |awk '{print $1,$2,$3,$4,$6,$7,$8,$9,$5}' |awk '($8-$7)>100 {print $5,$7,$8}' |tr " " "\t" |bedtools merge -d 50000 -i - |awk ' ($3-$2)>5000 {print $0,$3-$2}' |less                     
-
-PVHT020000886.1 30456362        30500610 44248
-```
-
-
-# Retry producing a synteny file that can be used with Alex's python script for synteny
-The last attempt did not have all of the single chromosomes from every species included and the query needs to be the same for each. 
-
-##### Get the query and subject correct.
-```
-#get all chromosomes together
-cat BisonChromChromosome_06_pilon.fasta BosTaurusChromosome6NC_037333.fasta BubalisBubalisChromosome7NC_059163.fasta CamelusDromedariusChromosome1NC_087436.fasta CapraHircusChromosome6CP168616.fasta CatagonusWagneriUnknownPVHT020000886.fasta CervusCanadensisChromosome_06.fasta EquusAsinusChromosome3NC_052179.fasta EschrichtiusRobustusChromosome4NC_090827.fasta HippopotamusAmphibiusChromosome3NC_080188.fasta MuntiacusReevesiChromosome22NC_089270.fasta OvisAriesChromosome6NC_056059.fasta PhacochoerusAfricanusChromosome10NC_062553.fasta SusScrofaChromosome8CP071559.fasta TragulusKanchilUnknownJAIOJX010000025.fasta TursiopsTruncatusChromosonme4and11.fasta >AllSingleChromosomesCombined.fasta
-
-# what is the expected number of scaffolds/contigs?
- grep -c ">" *fasta
-BisonChromChromosome_06_pilon.fasta:1
-BosTaurusChromosome6NC_037333.fasta:1
-BubalisBubalisChromosome7NC_059163.fasta:1
-CamelusDromedariusChromosome1NC_087436.fasta:1
-CapraHircusChromosome6CP168616.fasta:1
-CatagonusWagneriUnknownPVHT020000886.fasta:1
-CervusCanadensisChromosome_06.fasta:1
-EquusAsinusChromosome3NC_052179.fasta:1
-EschrichtiusRobustusChromosome4NC_090827.fasta:1
-HippopotamusAmphibiusChromosome3NC_080188.fasta:1
-MuntiacusReevesiChromosome22NC_089270.fasta:1
-OvisAriesChromosome6NC_056059.fasta:1
-PhacochoerusAfricanusChromosome10NC_062553.fasta:1
-SusScrofaChromosome8CP071559.fasta:1
-TragulusKanchilUnknownJAIOJX010000025.fasta:1
-TursiopsTruncatusChromosonme4and11.fasta:2
-
-#total is 17 expected
-
-# Did we get the expected number? Yes. 
- grep -c ">" AllSingleChromosomesCombined.fasta
-17
-```
-
-##### Run minimap with Bison query
-```
-echo "sh runMinimap.sh BisonChromChromosome_06_pilon.fasta AllSingleChromosomesCombined.fasta" >BisonChr6ToAllSingleChromosomes.sh
-```
-Results
-```
-ls -lrth BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.fasta
--rw-r--r--. 1 remkv6 its-hpc-nova-gif 175M Dec 17 12:55 BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.paf
-
-Count of hits on subject
-cut -f 6 BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.paf |sort |uniq -c |less
-```
-| Count | Contig_name | Species and Chromosome |
-|--------|---------------------|-------------------------------------|
-| 378224 | Chromosome_06_pilon |  BisonChr6 |
-|  56796 | JAIOJX010000025.1 | TragulusKanchilUnknownJAIOJX010000025 |
-| 275544 | NC_037333.1 | BosTaurusChromosome6NC_037333 |
-|  27071 | NC_047038.1 | TursiopsTruncatusChromosome_04 |
-|   5878 | NC_047044.1 | TursiopsTruncatusChromosome_11 |
-|  13911 | NC_052179.1 | EquusAsinusChromosome3NC_052179 |
-| 186119 | NC_056059.1 | OvisAriesChromosome6NC_056059 |
-| 246323 | NC_059163.1 | BubalisBubalisChromosome7NC_059163 |
-|  13553 | NC_062553.1 | PhaocochoerusAfricanusChromosome10 |
-|  22888 | NC_080188.1 | HippopotamusAmphibiusChromosome3NC_080188 |
-|  15832 | NC_087436.1 | CamelusDromedariusChromosome1NC_087436 |
-|  55774 | NC_089270.1 | MuntiacusReevesiChromosome22NC_089270 |
-|  29379 | NC_090827.1 | EschrichtiusRobustusChromosome4NC_090827 |
-|   4339 | PVHT020000886.1 | CatagonusWagneriUnknownPVHT020000886 |
-
-
-This only got 14 of the 17 possible hits. who is missing? 
-```
-
-|------------------|
-|Capra hircus | 6CP168616 |
-|Sus scrofa | CP071559 |
-|Cervus canadensis  |Chromosome_06 |
-```
-
-Run minimap with a reversed qeury and subject
-```
-echo "sh runMinimap.sh  AllSingleChromosomesCombined.fasta BisonChromChromosome_06_pilon.fasta" >BisonChr6ToAllSingleChromosomes.sh
-```
-
-Results
-```
-less AllSingleChromosomesCombined_BisonChromChromosome_06_pilon_minimap2.paf |awk '$1!=$6 && $6=="Chromosome_06_pilon" && $8>45380000 && $9<45620001 ' |cut -f 1 |sort|uniq -c |less
-```
-| Count|     Query|
-|------|--------------|
-| 1305 | Chromosome_06 |
-| 799 | CP071559.1 |
-| 3594 | CP168616.1 |
-
-```
-# grabs 14 species
- less AllSingleChromosomesCombined_BisonChromChromosome_06_pilon_minimap2.paf |awk '$1!=$6 && $6=="Chromosome_06_pilon" && $8>45380000 && $9<45620001 '  |awk -F"\t" 'BEGIN {OFS="\t"} {print $6,$7,$8,$9,$5,$1,$2,$3,$4,$10,$11,$12,$13,$14,$15,$16}' >ReverseMinimap.paf
-# grabs remaining 3 and reverses coordinates
-```
- less BisonChromChromosome_06_pilon_AllSingleChromosomesCombined_minimap2.paf  |awk '$1!=$6 && $1=="Chromosome_06_pilon" && $3>45380000 && $4<45620001 ' |awk -F"\t" 'BEGIN {OFS="\t"} {print $0}' |cat - ReverseMinimap.paf >16SpeciesSynteny.paf
-```
-
-Getting error because the names are being split by periods, and my names do not have periods. fix
-```
-sed -e 's/Chromosome_06_pilon/Chromosome_06_pilon.1/g' -e 's/Chromosome_06\t/Chromosome_06.1\t/g' 16SpeciesSynteny.paf >DotAdded16SpeciesSynteny.paf
-```
-```
 #  Restarting synteny using Jbrowse 2 to see gene variation as well. 
-```
-This is working. I need sequential synteny for each species along the tree.  I need to rename the genome threader alignments to represent the correct gene names. It also would not hurt to filter out the very small alignments in paf file for some comparisons.
-It also might be better to have the native genes present for better comparison.  Other tracks that might be useful could be repeats, as this is a duplication. 
-```
-Order of Species
-```
-Equus
-TragulusKanchilUnknownJAIOJX010000025 
-Cattle
-Bison
-Elk
-Reeves muntjac
-warthog
-sus scrofa
-Hippopotamus
-Catagonus wagneri
 
-Redo mapping of this
+I need sequential synteny for each species along the tree to demonstrate the changes in this duplication. It would not hurt to filter out the very small alignments in paf file for some comparisons.
+I have renamed the genes from the genomethreader alignments to represent the mRNAs they most likely represent using Note= on the gene entries in the gff. It might be interesting to have the native genes present for better comparisons via RNAseq alignments.  Other tracks that might be useful could be repeats, as this is a duplication.   I have prepared EDTA for for Bison, but only LTRs a few hundred kb away (no repeats obviously found in duplication). 
 
-camel
-whale
-Tursiops
-capra hircus
-ovis aries
-Bubalis
+##### BUSCO Species Phylogeny 
+![BUSCO Species Phylogeny](./Assets/SharuPhylogeny.png)
+
+
+##### Remap in the correct phylogenetic order
 ```
+#ran on laptop due to hpc outage
+~/Documents/3Steve_Olsen/Bison/15_Duplication/Genomes
+
+echo "sh runMinimap.sh TragulusKanchilUnknownJAIOJX010000025.fasta MuntiacusReevesiChromosome22NC_089270.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh MuntiacusReevesiChromosome22NC_089270.fasta CervusCanadensisChromosome_06.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh CervusCanadensisChromosome_06.fasta CapraHircusChromosome6CP168616.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh CapraHircusChromosome6CP168616.fasta OvisAriesChromosome6NC_056059.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh OvisAriesChromosome6NC_056059.fasta BubalisBubalisChromosome7NC_059163.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh BubalisBubalisChromosome7NC_059163.fasta BisonChromChromosome_06_pilon.fasta"  >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh BisonChromChromosome_06_pilon.fasta BosTaurusChromosome6NC_037333.fasta"  >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh BosTaurusChromosome6NC_037333.fasta HippopotamusAmphibiusChromosome3NC_080188.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh HippopotamusAmphibiusChromosome3NC_080188.fasta EschrichtiusRobustusChromosome4NC_090827.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh EschrichtiusRobustusChromosome4NC_090827.fasta TursiopsTruncatusChromosonme4and11.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh TursiopsTruncatusChromosonme4and11.fasta EquusAsinusChromosome3NC_052179.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh EquusAsinusChromosome3NC_052179.fasta CamelusDromedariusChromosome1NC_087436.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh CamelusDromedariusChromosome1NC_087436.fasta CatagonusWagneriUnknownPVHT020000886.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh CatagonusWagneriUnknownPVHT020000886.fasta PhacochoerusAfricanusChromosome10NC_062553.fasta" >>MinimapChromosomesRetree.sh
+echo "sh runMinimap.sh PhacochoerusAfricanusChromosome10NC_062553.fasta SusScrofaChromosome8CP071559.fasta" >>MinimapChromosomesRetree.sh
+```
+
+These were successful in producing synteny paf files in the order of the species in the busco tree.  Synteny was supplemented with genomethreader mapping of the four proteins listed in the top of this repo. 
+
