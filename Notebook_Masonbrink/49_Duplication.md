@@ -447,3 +447,69 @@ echo "sh runMinimap.sh PhacochoerusAfricanusChromosome10NC_062553.fasta SusScrof
 
 These were successful in producing synteny paf files in the order of the species in the busco tree.  Synteny was supplemented with genomethreader mapping of the four proteins listed in the top of this repo. 
 
+
+**MSA analysis of NOA1 fragment mRNA5158**
+I extracted the genomethreader alignment proteins from JBROWSE2, though Bison was kept as the original annotation.   I installed mafft on my laptop and produced protein alignments. The fragment and the whole protein are so much different in length that they cannot truly be aligned well and gain any insight into the evolution. 
+```
+The first 50 amino acids of NOA fragment 5158 seem to be variable across species that have it, with Bison, Elk, and Cattle clustering similarly with near exact N termini.  Sheep and goat copies just truncated the first 34 amino acids off of the protein that is in these other three. Bison's protein retains the G5 and G1 box of YqeH or YlqF_related GTPase Family All of these fragments, except for maybe M. reevesi have the YqeH domain, also known as YlqF_related_gtpas_superfamily. 
+"Circularly permuted YqeH GTPase; YqeH is an essential GTP-binding protein. Depletion of YqeH induces an excess initiation of DNA replication, suggesting that it negatively controls initiation of chromosome replication. The YqeH subfamily is common in eukaryotes and sporadically present in bacteria with probable acquisition by plants from chloroplasts. Proteins of the YqeH family contain all sequence motifs typical of the vast class of P-loop-containing GTPases, but show a circular permutation, with a G4-G1-G3 pattern of motifs as opposed to the regular G1-G3-G4 pattern seen in most GTPases."
+
+#Created maximum liklihood tree (ProML)using mafft alignments in bioedit using Jones-Taylor-Thornton model of aa change.
+((Mreevesi_Frag_mRNA5158:7.91850,Ccanadensis_Frag_mRNA5158:4.18675):11.77511,
+(Bbubalis_Frag_mRNA5158:43.10458,((Oaries_Frag_mRNA5158:6.76396,Chircus_Frag_mRNA5158:5.20306):30.62972,
+(Btaurus_Frag_mRNA5158:3.72875,Bbison_Frag_mRNA5158:2.19210):7.22295):3.11338):0.00010,
+Tkanchil_Frag_mRNA5158:34.92464);
+
+
+This phylogeny is a bit weird, as there are not any good snps to cluster half of the species that have this fragment. 
+```
+
+**MSA analysis of NOA1 Full length copy mRNA5156**
+```
+These proteins were very similar, but 8 of these species have a truncation of the N terminus and most do not start with Methionine. The C terminus is highly conserved. BLAST conserved domains search revealed this protein is the YqeH GTPase. This protein has a tp-Mg2+ binding site near a G4 box, then G5/G1 box, then G1 box, then G2 box and the switch region.   
+
+#Created maximum liklihood tree using mafft alignment in Bioedit
+(((((((Oaries_Full_mRNA5156:0.96481,Chircus_Full_mRNA5156:1.44974):2.63591,
+(Bbubalis_Full_mRNA5156:1.44629,(Btaurus_Full_mRNA5156:0.48117,Bbison_Full_mRNA5156:0.24037):1.93239):0.99409):2.88035,
+(Ccanadensis_Full_mRNA5156:0.97119,Mreevesi_Full_mRNA5156:2.88850):3.26282):6.42868,
+Tkanchil_Full_mRNA5156:14.59497):6.77266,(Hamphibicus_Full_mRNA5156:8.99026,
+(Erobustus_Full_mRNA5156:3.61120,Ttruncatus_Full_mRNA5156:3.28308):4.06920):1.33237):4.93592,
+Cdromendarius_Full_mRNA5156:13.39951):2.03179,(Pafricanus_Full_mRNA5156:1.79080,
+Sscrofa_Full_mRNA5156:0.31981):16.04458,Easinus_Full_mRNA5156:12.82854);
+
+This phylogeny is very close to the expected phylogeny generated with NCBI Taxonomy above.  
+```
+
+**MSA analysis of RE1 Full length copy mRNA5159**
+```
+These proteins were even more similar than the full length NOA1 proteins. From Bison 117-461aa the MSA sequences were almost exact between species. At bison 622aa the related species begin to diverge via insertions of 2-8aa sequences (6-24nt) allowin 11 large gaps in the alignment. Within this region of gaps, we found a protein domain in E. asinus's protein to Formin-homology repeats (pfam06346) of ~12 residues. At 734AA this protein becomes more highly conserved across species. In bison this region is lacking domains, but all species likely have COG5048 which contains two zinc finger double domains and one C2H2zinc finger domain, along with zinc and nucleic acid binding sites. 
+
+#Created maximum liklihood tree using mafft alignment in Bioedit
+(((((((Oaries_Full_mRNA5159_t1:1.40276,Chircus_Full_mRNA5159_t1:1.39459):4.11994,
+(Bbubalis_Full_mRNA5159_t1:2.13675,(Btaurus_Full_mRNA5159_t1:0.73921,Bbison_Full_mRNA5159_t1:2.20653):1.77804):2.02713):1.90600,
+(Ccanadensis_Full_mRNA5159_t1:2.18422,Mreevesi_Full_mRNA5159_t1:3.38434):8.01562):6.37318,
+Tkanchil_RE1_Full_mRNA5159_t1:22.39824):5.07940,(Erobustus_Full_mRNA5159_t1:3.31078,
+(Ttruncatus_Full_mRNA5159_Orig_t1:2.37231,Ttruncatus_Full_mRNA5159_Duplication_t1:9.94073):2.33938):5.25642):3.02364,
+Hamphibius_Full_mRNA5159_t1:11.08176):5.52206,(Cdromendarius_Full_mRNA5159_Duplication_t1:4.67344,
+Cdromendarius_Full_mRNA5159_Orig_t1:6.56606):9.93241,Easinus_RE1_Full_mRNA5159_t1:14.92148);
+```
+
+**MSA analysis of RE1 Frag length copy mRNA5157**
+```
+This protein seems to be very very highly conserved from the first amino acid to bisons 236aa.  Notable divergence in the C terminal sequence occurs in two clusters. Cdromendarius_Duplication_t2, Bbison_t1, Cwagneri_t1, Tkanchil_t2, Ccanadensis_t2, and Mreevesi_t2 all have much longer divergent sequences after 236aa that are highly similar within clades. Blasting representative sequences from each clade revealed that the proteins with longer tails retained a cog5048 superfamily domain with one zinc finger double barrel domain, one C2H2 type zinc finger domain, a nucleic acid binding site, and multiple Zn binding sites. While these sequences were highly conserved, the lack of a domain clouds their involvement in the biology of the cell, though genes stay conserved for a reason.
+
+
+#Created maximum liklihood tree using mafft alignment in Bioedit
+
+(Cdromendarius_Frag_mRNA5157_Orig_t2:6.53769,((((Cdromendarius_Frag_mRNA5157_Duplication_t2:6.93729,(Bbison_Frag_mRNA5157_t1:7.22123,
+((Cwagneri_Frag_mRNA5157_t1:21.97822,Tkanchil_RE1_Frag_mRNA5157_t2:9.63965):4.20660,
+(Ccanadensis_Frag_mRNA5157_t2:0.43764,Mreevesi_Frag_mRNA5157_t2:0.87125):2.14187):0.74259):0.00010):18.62980,
+(((Chircus_Frag_mRNA5157_t1:1.28698,(Oaries_Frag_mRNA5157_t1:0.00010,(Oaries_Frag_mRNA5157_t2:0.00010,
+Chircus_Frag_mRNA5157_t2:1.92239):2.57322):1.28422):1.93183,
+Bbubalis_Frag_mRNA5157_t2:0.64026):0.64086,Btaurus_Frag_mRNA5157_t2:0.00010):1.58062):1.23000,
+(Hamphibius_Frag_mRNA5157_t2:5.21262,((Ttruncatus_Frag_mRNA5157_Orig_t2:0.00010,Ttruncatus_Frag_mRNA5157_Duplication_t2:19.02955):1.28869,
+Erobustus_Frag_mRNA5157_t2:0.00000):0.00000):2.44179):3.10364,
+(Pafricanus_Frag_mRNA5157_t1:0.64567,Sscrofa_Frag_mRNA5157_t1:0.00010):27.31489):1.72191,
+Easinus_RE1_Frag_mRNA5157_t2:6.42313);
+
+```
