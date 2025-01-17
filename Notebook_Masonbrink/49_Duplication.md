@@ -513,3 +513,80 @@ Erobustus_Frag_mRNA5157_t2:0.00000):0.00000):2.44179):3.10364,
 Easinus_RE1_Frag_mRNA5157_t2:6.42313);
 
 ```
+
+
+### Create Jbrowse tracks of the tandem duplication 
+```
+/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation/01_GenomeThreaderAlignments/01_TruncatedAlignment
+
+
+#approximate locations with duplication homology.  self blast and cross blast if multiple locations
+JAIOJX010000025.1:138000000-140000000
+NC_089270.1:41000000-43000000
+Chromosome_06:5000000-7000000
+CP168616.1:79000000-81000000
+NC_056059.1:72000000-74000000
+NC_059163.1:44000000-46000000
+Chromosome_06_pilon:45000000-46000000
+NC_037333.1:71000000-73000000
+NC_080188.1:30000000-32000000
+NC_090827.1:75000000-77000000
+NC_047038.1:75000000-77000000
+NC_052179.1:141000000-143000000
+NC_087436.1:60000000-62000000
+NC_087436.1:83000000-85000000
+PVHT020000886.1:6000000-8000000
+PVHT020000886.1:29000000-31000000
+NC_062553.1:55000000-56000000
+CP071559.1:56000000-58000000
+
+
+
+cat ../*Chromosome*fasta ../*Unknown*fasta >AllSingleChromosomes.fasta
+samtools faidx AllSingleChromosomes.fasta
+
+less Regions.tab|while read line; do echo "samtools faidx AllSingleChromosomes.fasta "$line" >"${line%-*}".fasta";done |sed 's/://2' >extractRegions.sh
+```
+**Using BLAST**
+```
+for f in  *000.fasta;do echo "blastn -task megablast -word_size 28 -max_target_seqs 10 -query "$f" -db "$f" -outfmt 6 -num_threads 36 -out "${f%.*}"_"${f%.*}".blastout"; done >blasts.sh
+```
+
+**Using Satsuma2**
+```
+for f in *000.fasta; do echo "ml satsuma2; export SATSUMA2_PATH=/opt/rit/el9/20230413/app/linux-rhel9-x86_64_v3/gcc-11.2.1/satsuma2-2021-03-04-dxdbh5nu7hvdfptrcizjgldfb3mrthgv/bin ; SatsumaSynteny2 -t "$f" -q "$f" -o satsuma"${f%.*}".output" ;done  >satsuma2s.sh                                                                   
+```
+
+
+**Extract tandem duplicates from BLAST output**
+```
+#gets rid of the samtools faidx names and corrects positions. 
+less Chromosome_06_pilon45000000_Chromosome_06_pilon45000000.blastout |sed 's/:/\t/g' |awk -F"\t" 'BEGIN{OFS="\t"} {print $1,$3,$5,$6,$7,$8,$9+45000000,$10+45000000,$11+45000000,$12+45000000,$13,$14}' >CleanBisonBlast.out
+
+
+# Step 1: Prepare a BED file with query and homology regions
+awk 'NR>1 && $3 >= 70  && $12>100{
+  query_start = ($7 < $8) ? $7 : $8;
+  query_end = ($7 > $8) ? $7 : $8;
+  homology_start = ($9 < $10) ? $9 : $10;
+  homology_end = ($9 > $10) ? $9 : $10;
+  print $1, query_start, query_end, $2 ":" homology_start "-" homology_end;
+}' OFS="\t" CleanBisonBlast.out | sort -k1,1 -k2,2n > blast_hits_with_homology.bed
+less 
+# Step 2: Merge query regions within 3 kb and group their homology regions
+bedtools merge -i blast_hits_with_homology.bed -d 3000 -c 4 -o distinct > merged_tandem_duplicates_temp.bed
+
+# Step 3: Extract and merge homology coordinates for merged query regions
+awk '{split($4, homologies, ",");  for (i in homologies) {split(homologies[i], parts, "[:-]");  print $1, parts[2], parts[3]; }}' OFS="\t" merged_tandem_duplicates_temp.bed | sort -k1,1 -k2,2n | bedtools merge -d 3000 > merged_homologies.bed
+
+# Step 4: Combine merged query and merged homology regions
+
+
+paste <(cut -f 1-3 merged_tandem_duplicates_temp.bed) <(sed 's/\t/_/1' merged_homologies.bed |sed 's/\t/-/g' ) |sort -k2,3V > merged_tandem_duplicates_with_merged_homology.bed
+
+
+ less merged_tandem_duplicates_with_merged_homology.bed|awk '{print $1"_"$2"-"$3,$4}' |awk '$1!=$2' |sed 's/_/\t/3' |sed 's/-/\t/1' |sed 's/_/\t/5' |sed 's/-/\t/g' |awk '$2-$5>1000' |sed 's/\t/_/3' |sed 's/\t/-/3' |sed 's/ /\t/g' |sort -k2,3V >BisonTandemDuplication.bed
+```
+
+
+This did not give the resolution I was wanting.  I will start by going with visual estimates to get each copy. Satsuma is running so perhaps it will provide a different route on monday. 
