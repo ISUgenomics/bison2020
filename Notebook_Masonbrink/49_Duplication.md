@@ -550,43 +550,149 @@ less Regions.tab|while read line; do echo "samtools faidx AllSingleChromosomes.f
 **Using BLAST**
 ```
 for f in  *000.fasta;do echo "blastn -task megablast -word_size 28 -max_target_seqs 10 -query "$f" -db "$f" -outfmt 6 -num_threads 36 -out "${f%.*}"_"${f%.*}".blastout"; done >blasts.sh
+
+I tried extracting the positions from a -outfmt 6 self blast, but getting the syntenic regions was much harder than I had thought, with trying to merge regions. 
 ```
 
 **Using Satsuma2**
 ```
-for f in *000.fasta; do echo "ml satsuma2; export SATSUMA2_PATH=/opt/rit/el9/20230413/app/linux-rhel9-x86_64_v3/gcc-11.2.1/satsuma2-2021-03-04-dxdbh5nu7hvdfptrcizjgldfb3mrthgv/bin ; SatsumaSynteny2 -t "$f" -q "$f" -o satsuma"${f%.*}".output" ;done  >satsuma2s.sh                                                                   
+for f in *000.fasta; do echo "ml satsuma2; export SATSUMA2_PATH=/opt/rit/el9/20230413/app/linux-rhel9-x86_64_v3/gcc-11.2.1/satsuma2-2021-03-04-dxdbh5nu7hvdfptrcizjgldfb3mrthgv/bin ; SatsumaSynteny2 -t "$f" -q "$f" -o satsuma"${f%.*}".output" ;done  >satsuma2s.sh 
+
+This program run was a failure as it seemed to lose path after running for some time. 
 ```
 
+**Manual online NCBI BLAST dotplot duplication refinement**
+I ended up using sections of the genome that were at ~500kb away from the duplicated genes proposed ancestral site.   These sections were queried online with NCBI BLASTns to self to identify the secondary alignment in dotplots. Initially these ~1mb sections of the genome were queried, and then positions of duplications were identified manually and then mathematically added to the beginning of the section of the genome that was snipped. These positions were converted to bed format and displayed in JBrowse. 
 
-**Extract tandem duplicates from BLAST output**
+
+### Some of these duplications are not just RE-1 and NOA1, get and format native annotations for each species.
+Take coordinates from my notebook and place in respective bed files. 
 ```
-#gets rid of the samtools faidx names and corrects positions. 
-less Chromosome_06_pilon45000000_Chromosome_06_pilon45000000.blastout |sed 's/:/\t/g' |awk -F"\t" 'BEGIN{OFS="\t"} {print $1,$3,$5,$6,$7,$8,$9+45000000,$10+45000000,$11+45000000,$12+45000000,$13,$14}' >CleanBisonBlast.out
+vi Bison.bed
+vi Tkanchil.bed
+vi Mreevesi.bed
+vi Ccanadensis.bed
+vi Chircus.bed
+vi Oaries.bed
+vi Bbubalis.bed
+vi Btaurus.bed
+vi Hamphibius.bed
+vi Erobustus.bed
+vi Ttruncatus.bed
+vi Cdromendarius.bed
+vi Pafricanus.bed
+vi Sscrofa.bed
+```
+Format the files for display
+```
+Documents/3Steve_Olsen/Bison/15_Duplication/01_Duplications4JB/
+
+for f in *bed; do sort -k1,1 -k2,3 $f >SortedDuplicate$f;done
+for f in SortedDuplicate*bed;do bgzip $f;done
+for f in *gz; do tabix -f -p bed $f;done
+```
+These worked out nicely. 
 
 
-# Step 1: Prepare a BED file with query and homology regions
-awk 'NR>1 && $3 >= 70  && $12>100{
-  query_start = ($7 < $8) ? $7 : $8;
-  query_end = ($7 > $8) ? $7 : $8;
-  homology_start = ($9 < $10) ? $9 : $10;
-  homology_end = ($9 > $10) ? $9 : $10;
-  print $1, query_start, query_end, $2 ":" homology_start "-" homology_end;
-}' OFS="\t" CleanBisonBlast.out | sort -k1,1 -k2,2n > blast_hits_with_homology.bed
-less 
-# Step 2: Merge query regions within 3 kb and group their homology regions
-bedtools merge -i blast_hits_with_homology.bed -d 3000 -c 4 -o distinct > merged_tandem_duplicates_temp.bed
+### Need native annotations from each assembly, as it appears the duplication is larger in other species. 
 
-# Step 3: Extract and merge homology coordinates for merged query regions
-awk '{split($4, homologies, ",");  for (i in homologies) {split(homologies[i], parts, "[:-]");  print $1, parts[2], parts[3]; }}' OFS="\t" merged_tandem_duplicates_temp.bed | sort -k1,1 -k2,2n | bedtools merge -d 3000 > merged_homologies.bed
-
-# Step 4: Combine merged query and merged homology regions
-
-
-paste <(cut -f 1-3 merged_tandem_duplicates_temp.bed) <(sed 's/\t/_/1' merged_homologies.bed |sed 's/\t/-/g' ) |sort -k2,3V > merged_tandem_duplicates_with_merged_homology.bed
-
-
- less merged_tandem_duplicates_with_merged_homology.bed|awk '{print $1"_"$2"-"$3,$4}' |awk '$1!=$2' |sed 's/_/\t/3' |sed 's/-/\t/1' |sed 's/_/\t/5' |sed 's/-/\t/g' |awk '$2-$5>1000' |sed 's/\t/_/3' |sed 's/\t/-/3' |sed 's/ /\t/g' |sort -k2,3V >BisonTandemDuplication.bed
+M. reevesi
+```
+sort -k1,1V -k4,5V GCF_963930625.1_mMunRee1.1_genomic.gff |awk '$1=="NC_089270.1"' > NC_089270.1.gff
+bgzip NC_089270.1.gff
+tabix -p gff NC_089270.1.gff.gz
 ```
 
+C. hircus
+```
+I grabbed the wrong assembly and cannot find the annotation for the cashmere goat. Need to find annotation or swap. 
+```
 
-This did not give the resolution I was wanting.  I will start by going with visual estimates to get each copy. Satsuma is running so perhaps it will provide a different route on monday. 
+O. aries
+```
+sort -k1,1V -k4,5V GCF_016772045.2_ARS-UI_Ramb_v3.0_genomic.gff |awk '$1=="NC_056059.1"' > NC_056059.1.gff
+bgzip NC_056059.1.gff
+tabix -p gff NC_056059.1.gff.gz
+```
+
+B. bubalis
+```
+awk '$1=="NC_059163.1"' GCF_019923935.1_NDDB_SH_1_genomic.gff |sort -k1,1V -k4,5V > NC_059163.1.gff
+bgzip NC_059163.1.gff
+tabix -p gff NC_059163.1.gff.gz
+
+
+```
+
+B taurus
+```
+awk '$1=="NC_037333.1"' GCF_002263795.3_ARS-UCD2.0_genomic.gff |sort -k1,1V -k4,5V > NC_037333.1.gff
+gff3sort.pl NC_037333.1.gff >SortedNC_037333.1.gff
+bgzip SortedNC_037333.1.gff
+tabix -p gff SortedNC_037333.1.gff.gz
+```
+H. amphibius
+```
+awk '$1=="NC_080188.1"' GCF_030028045.1_mHipAmp2.hap2_genomic.gff >NC_080188.1.gff
+gff3sort.pl NC_080188.1.gff >SortedNC_080188.1.gff
+bgzip SortedNC_080188.1.gff
+tabix -p gff SortedNC_080188.1.gff.gz
+```
+T. truncatus
+```
+awk '$1=="NC_047038.1"' GCF_011762595.1_mTurTru1.mat.Y_genomic.gff >NC_047038.1.gff
+gff3sort.pl NC_047038.1.gff >Sorted47038.1.gff
+bgzip NC_0Sorted47038.1.gff
+tabix -p gff NC_0Sorted47038.1.gff.gz
+```
+E asinus -- this is a bubalis chromosome with another RE-1 copy. no duplication
+```
+awk '$1=="NC_052179.1"' GCF_041296235.1_EquAss-T2T_v2_genomic.gff >NC_052179.1.gff
+gff3sort.pl NC_052179.1.gff >SortedNC_052179.1.gff
+bgzip SortedNC_052179.1.gff
+tabix -p gff SortedNC_052179.1.gff.gz
+```
+
+C. dromedarius
+```
+awk '$1=="NC_087436.1"' GCF_036321535.1_mCamDro1.pat_genomic.gff >NC_087436.1.gff
+gff3sort.pl NC_087436.1.gff >SortedNC_087436.1.gff
+bgzip SortedNC_087436.1.gff
+tabix -p gff SortedNC_087436.1.gff.gz
+```
+C. wagneri
+```
+less Catagonus_wagneri.CatWag_v2_BIUU_UCD.113.gff3 |awk '$1=="PVHT020000886.1"' >PVHT020000886.1.gff3
+gff3sort.pl PVHT020000886.1.gff3 >SortedPVHT020000886.1.gff3
+bgzip SortedPVHT020000886.1.gff3
+tabix -p gff SortedPVHT020000886.1.gff3.gz
+```
+
+P. africanus
+```
+awk '$1=="NC_062553.1"' GCF_016906955.1_ROS_Pafr_v1_genomic.gff >NC_062553.1.gff
+gff3sort.pl NC_062553.1.gff >SortedNC_062553.1.gff
+bgzip SortedNC_062553.1.gff
+tabix -p gff SortedNC_062553.1.gff.gz
+```
+S. scrofa
+```
+This is not the reference yet and needs an annotation.  swap to the reference. 
+```
+
+To do when I return.  
+* Map bos taurus annotation to T. kanchil
+  * email authors for annotation as well
+* Investigate extra RE1 duplication in bubalis on separate chromosome
+* Swap out C. hircus and S. scrofa chromosomes to references with annotation
+  * Genomethreader alignment of genes
+  * Minimap Synteny
+    * T. kanchil to M. reevesi
+    * Elk to goat
+    * Goat to sheep
+    * P. africanus to S. scrofa
+  * Download, truncate, and index annotations
+    * C. hircus
+    * S. scrofa
+  * B. taurus chromosome regional genes aligned to T. kanchil??
+* Describe write up and submit. 
