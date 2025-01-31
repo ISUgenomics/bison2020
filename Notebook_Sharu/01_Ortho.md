@@ -129,3 +129,20 @@ GCF_036321535.1_mCamDro1.pat_protein.faa      Camelus dromedarius (dromedary cam
 
 ```
 
+###### Run orthofinder again
+With mousedeer annotation
+* /work/gif3/sharu/Olsen_Bison2020/01_Ortho/
+
+```bash
+proteins/
+ln -s  /work/gif3/masonbrink/Olsen/01_Bison/10_MouseDeerGenomeAndAnnotation/EVM.out.gff3.check.pep
+01_Ortho/
+orthofinder -t 36 -S diamond -n diamond_deer -f proteins
+
+Results in: /work/gif3/sharu/Olsen_Bison2020/01_Ortho/proteins/OrthoFinder/Results_diamond_deer
+
+EVM.out.gff3.check Tragulus kanchil (Lesser mouse-deer) 
+
+#Species_Tree/SpeciesTree_rooted_node_labels.txt modify names
+(Tragulus_kanchil:0.0430176,(((Hippopotamus_amphibius:0.03578,(Tursiops_truncatus:0.0271153,Eschrichtius_robustus:0.0197654)N8:0.0215875)N4:0.00865564,((Camelus_dromedarius:0.0468964,Equus_asinus:0.0688338)N9:0.00914957,(Catagonus_wagneri:0.0424146,(Sus_scrofa:0.00957953,Phacochoerus_africanus:0.00908337)N13:0.0255132)N10:0.0261284)N5:0.00970458)N2:0.0192311,((Cervus_canadensis:0.0505771,Muntiacus_reevesi:0.0120069)N6:0.0141793,((Bubalis_bubalis:0.00971942,(Bos_taurus:0.0054422,Bison_bison:0.0661782)N14:0.00902045)N11:0.00963011,(Ovis_aries:0.00592216,Capra_hircus:0.00778729)N12:0.0134023)N7:0.00819314)N3:0.024186)N1:0.0430176)N0;
+```
