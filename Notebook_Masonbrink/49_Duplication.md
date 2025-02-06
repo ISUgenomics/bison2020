@@ -640,10 +640,10 @@ tabix -p gff SortedNC_080188.1.gff.gz
 ```
 T. truncatus
 ```
-awk '$1=="NC_047038.1"' GCF_011762595.1_mTurTru1.mat.Y_genomic.gff >NC_047038.1.gff
-gff3sort.pl NC_047038.1.gff >Sorted47038.1.gff
-bgzip NC_0Sorted47038.1.gff
-tabix -p gff NC_0Sorted47038.1.gff.gz
+awk '$1=="NC_047038.1" || $1=="NC_047044.1"' GCF_011762595.1_mTurTru1.mat.Y_genomic.gff >NC_047038.1.gff
+gff3sort.pl NC_047038.1.gff >SortedNC_47038.1.gff
+bgzip SortedNC_47038.1.gff
+tabix -p gff SortedNC_47038.1.gff.gz
 ```
 E asinus -- this is a bubalis chromosome with another RE-1 copy. no duplication
 ```
@@ -680,6 +680,9 @@ S. scrofa
 This is not the reference yet and needs an annotation.  swap to the reference. 
 ```
 
+
+# Restart of Duplication analysis, fixing the flaws
+
 To do when I return.  
 * Map bos taurus annotation to T. kanchil
   * email authors for annotation as well
@@ -696,3 +699,273 @@ To do when I return.
     * S. scrofa
   * B. taurus chromosome regional genes aligned to T. kanchil??
 * Describe write up and submit. 
+
+
+##### Align B. taurus genes to T. kanchil with genomethreader
+```
+/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation/01_GenomeThreaderAlignments/01_TruncatedAlignment/01_TkanchilGenomethreader
+
+
+ln -s ../../TragulusKanchilUnknownJAIOJX010000025.fasta
+ln -s ../../BosTaurusChromosome6NC_037333.fasta
+#copied B. taurus annotation
+SortedNC_037333.1.gff
+
+gffread -g BosTaurusChromosome6NC_037333.fasta  SortedNC_037333.1.gff -y BtaurusGenomeProteins.fasta
+#remove the stop codons so genomethreader will run 
+sed -i '/^>/! s/\(.*\)\.\([^\.]*$\)/\1\2/' BtaurusGenomeProteins.fasta
+
+
+for f in TragulusKanchilUnknownJAIOJX010000025.fasta; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../BtaurusGenomeProteins.fasta; ln -s ../"$f" ; ml micromamba; micromamba activate genomethreader;gth -genomic "$f"  -protein BtaurusGenomeProteins.fasta -gff3out -o "${f%.*}".aln -force -skipalignmentout";done  >gth.sh
+```
+
+### Set up use for Micromamba instead of miniconda3
+```
+ml micromamba
+micromamba shell init -s bash -p ~/micromamba
+source ~/.bashrc
+export MAMBA_ROOT_PREFIX=~/.conda
+micromamba activate cufflinks
+```
+
+#### Get the correct genome for C. hircus. 
+```
+/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation/01_GenomeThreaderAlignments/01_TruncatedAlignment/02_SwapChircus
+
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/704/415/GCF_001704415.2_ARS1.2/GCF_001704415.2_ARS1.2_genomic.fna.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/704/415/GCF_001704415.2_ARS1.2/GCF_001704415.2_ARS1.2_genomic.gff.gz
+
+gunzip *
+
+#copied and pasted the four duplicated bison genes
+vi ProteinQueries.fasta
+
+for f in GCF_001704415.2_ARS1.2_genomic.fna; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../ProteinQueries.fasta; ln -s ../"$f" ; ml micromamba; micromamba activate genomethreader;gth -genomic "$f"  -protein ProteinQueries.fasta -gff3out -o "${f%.*}".aln -force -skipalignmentout";done  >gth.sh
+
+#use the gene alignments to extract the chromosome
+cd /work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation/01_GenomeThreaderAlignments/01_TruncatedAlignment/02_SwapChircus/GCF_001704415.2_ARS1.2_genomic.fnadir
+
+cdbfasta GCF_001704415.2_ARS1.2_genomic.fna
+
+less GCF_001704415.2_ARS1.2_genomic.aln |awk 'substr($1,1,1)!="#"' |cut -f 1 |cdbyank GCF_001704415.2_ARS1.2_genomic.fna.cidx >CapraHircusChromosome06_NC_030813.1.fasta
+
+#Format the gff for display in jbrowse
+
+gff3sort.pl --precise --chr_order natural  GCF_001704415.2_ARS1.2_genomic.aln >SortedGCF_001704415.2_ARS1.2_genomic.gff3
+sed -i '/^#/d' SortedGCF_001704415.2_ARS1.2_genomic.gff3
+
+#rename gene alignments via note
+vi SortedGCF_001704415.2_ARS1.2_genomic.gff3
+bgzip SortedGCF_001704415.2_ARS1.2_genomic.gff3
+tabix -p gff SortedGCF_001704415.2_ARS1.2_genomic.gff3.gz
+
+#get native annotation for just this chromosome
+awk '$1=="NC_030813.1"' GCF_001704415.2_ARS1.2_genomic.gff >CapraHircusNativeAnnotationNC_030813.gff3
+gff3sort.pl --precise --chr_order natural CapraHircusNativeAnnotationNC_030813.gff3 >SortedCapraHircusNativeAnnotationNC_030813.gff3
+bgzip SortedCapraHircusNativeAnnotationNC_030813.gff3
+tabix -p gff SortedCapraHircusNativeAnnotationNC_030813.gff3.gz
+```
+
+
+##### Get the correct genome for Sus scrofa
+```
+/work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation/01_GenomeThreaderAlignments/01_TruncatedAlignment/03_SwapSusScrofa
+
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/003/025/GCF_000003025.6_Sscrofa11.1/GCF_000003025.6_Sscrofa11.1_genomic.gff.gz
+wget https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/003/025/GCF_000003025.6_Sscrofa11.1/GCF_000003025.6_Sscrofa11.1_genomic.fna.gz
+
+ln -s ../02_SwapChircus/ProteinQueries.fasta
+
+for f in GCF_000003025.6_Sscrofa11.1_genomic.fna; do echo "mkdir "$f"dir; cd "$f"dir; ln -s ../ProteinQueries.fasta; ln -s ../"$f" ; ml micromamba; micromamba activate genomethreader;gth -genomic "$f"  -protein ProteinQueries.fasta -gff3out -o "${f%.*}".aln -force -skipalignmentout";done  >gth.sh
+
+#use the gene alignments to extract the chromosome
+cd /work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation/01_GenomeThreaderAlignments/01_TruncatedAlignment/03_SwapSusScrofa/GCF_000003025.6_Sscrofa11.1_genomic.fnadir
+
+less GCF_000003025.6_Sscrofa11.1_genomic.aln |awk 'substr($1,1,1)!="#"' |cut -f 1 |uniq|cdbyank GCF_000003025.6_Sscrofa11.1_genomic.fna.cidx >SusScrofaChromosome_08_NC_010450.4.fasta
+
+#rename genes via note=
+vi GCF_000003025.6_Sscrofa11.1_genomic.aln
+#sort
+gff3sort.pl --precise --chr_order natural   GCF_000003025.6_Sscrofa11.1_genomic.aln >SortedGCF_000003025.6_Sscrofa11.1_genomic.gff3
+bgzip SortedGCF_000003025.6_Sscrofa11.1_genomic.gff3
+tabix -p gff SortedGCF_000003025.6_Sscrofa11.1_genomic.gff3.gz
+
+#get the native annotation for just this chromosome
+less GCF_000003025.6_Sscrofa11.1_genomic.gff |awk '$1=="NC_010450.4"' >SusScrofa_NativeAnnotationNC_010450.4.gff3
+gff3sort.pl --precise --chr_order natural SusScrofa_NativeAnnotationNC_010450.4.gff3 >SortedSusScrofa_NativeAnnotationNC_010450.4.gff3
+bgzip SortedSusScrofa_NativeAnnotationNC_010450.4.gff3
+tabix -p gff SortedSusScrofa_NativeAnnotationNC_010450.4.gff3.gz
+```
+
+### Results of above analyses
+
+* This duplication has happened independently multiple times
+  * Or this is a common assembler error that is assembled more times incorrectly than correctly. 
+* We created a phylogenetic tree of the RE1 genes that are in each of the species, some duplicated and some not.  This phylogenetic tree places the RESTA and RESTB gene models as more closely related within each species, indicating that these duplications may have occurred multiple independent times. Some of these genes may actually be identical.
+* Dolphin has a third re1 duplicate that is highly identical (protein identity), but a pseudogene. Dolphin still has both of the copies in the original duplication, but this third copy did not have homology to either of the two, indicating a different evolutionary trajectory. 
+* There is a core set of domains that is from 275-425aa in Bos taurus RESTA. This is zf-H2C2_5(zinc finger double doumain, pfam13465) and COG5048 (domains, which correspond the highly conserved portion of the protein alingment and to the nucleic acid binding site. The C terminus seems to be the variable portion with clade specific conservation. 
+* This gene typically functions as a repressor of neuronal genes in many different cell types, and binds to NRSE (neuron restrictive silencer elements). 
+* Camels duplication has gone to another site in the genome, but maintains the genomic homology of the whole duplicate region in each locus.
+* One thing we cannot figure out is why the protein ML tree shows that these are recent independent duplications in each of these species rather than the more parsimonious answer of ancestral duplication.  Why would this be?
+
+**Todo**
+ * Create DNA CDS of RE1 tree to see if the multi species duplication pattern persists
+  *  The result is the same with a CDS tree
+ * Deposit the Bison genome to NCBI
+ * Finish writing results/discussion
+ * Refine duplications via dotplot and make mass dotplot figure
+
+### Refine the duplication borders with minimap2 -- this basically refines the homology down to RE1, which is incorrect via dotplots
+```
+Lost this history, but I used the duplication bed files I created with the dotplots and extracted the fasta sequence.   I then used my runMinimap2.sh script to align the duplicates to each other.  This resulted in a much finer resolution of the duplication's borders.  Extracting these below
+#E. robustus
+sed 's/:/\t/g' ErobustusDup1_ErobustusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx EschrichtiusRobustusChromosome4NC_090827.fasta -r - >ErobustusDup1Fix.fasta
+sed 's/:/\t/g' ErobustusDup1_ErobustusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx EschrichtiusRobustusChromosome4NC_090827.fasta -r - >ErobustusDup2Fix.fasta
+
+#Bison
+sed 's/:/\t/g' BisonDup1_BisonDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx BisonChromChromosome_06_pilon.fasta -r - >BisonDup1Fix.fasta
+sed 's/:/\t/g' BisonDup1_BisonDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx BisonChromChromosome_06_pilon.fasta -r - >BisonDup2Fix.fasta
+
+#BosTaurus
+sed 's/:/\t/g' BtaurusDup1_BtaurusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx BosTaurusChromosome6NC_037333.fasta -r - >BtaurusDup1Fix.fasta
+sed 's/:/\t/g' BtaurusDup1_BtaurusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx BosTaurusChromosome6NC_037333.fasta -r - >BtaurusDup2Fix.fasta
+
+#Bubualis
+sed 's/:/\t/g' BubalisDup1_BubalisDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx BubalisBubalisChromosome7NC_059163.fasta -r - >BbubalisDup1Fix.fasta
+sed 's/:/\t/g' BubalisDup1_BubalisDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx BubalisBubalisChromosome7NC_059163.fasta -r - >BbubalisDup2Fix.fasta
+
+#Camel
+sed 's/:/\t/g' CamelDup1_CamelDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx CamelusDromedariusChromosome1NC_087436.fasta -r - >CdromendariusDup1Fix.fasta
+#negative strand
+sed 's/:/\t/g' CamelDup1_CamelDup2_minimap2.paf|sed 's/-/\t/1' |sed 's/-/\t/2' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx CamelusDromedariusChromosome1NC_087436.fasta -r - >CdromendariusDup2Fix.fasta
+
+#Ccanadensis
+sed 's/:/\t/g' CcanadensisDup1_CcanadensisDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx CervusCanadensisChromosome_06.fasta -r - >CcanadensisDup1Fix.fasta
+sed 's/:/\t/g' CcanadensisDup1_CcanadensisDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx CervusCanadensisChromosome_06.fasta -r - >CcanadensisDup2Fix.fasta
+
+#Chircus
+sed 's/:/\t/g' ChircusDup1_ChircusDup2_minimap2.paf |sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx CapraHircusChromosome06_NC_030813.1.fasta -r - >ChircusDup1Fix.fasta
+sed 's/:/\t/g' ChircusDup1_ChircusDup2_minimap2.paf |sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx CapraHircusChromosome06_NC_030813.1.fasta -r - >ChircusDup2Fix.fasta
+
+#Hippo
+sed 's/:/\t/g' HippoDup1_HippoDup2_minimap2.paf |sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx HippopotamusAmphibiusChromosome3NC_080188.fasta -r - >HamphibiusDup1Fix.fasta
+sed 's/:/\t/g' HippoDup1_HippoDup2_minimap2.paf |sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx HippopotamusAmphibiusChromosome3NC_080188.fasta -r - >HamphibiusDup2Fix.fasta
+
+#Mreevesi
+sed 's/:/\t/g' MreevesiDup1_MreevesiDup2_minimap2.paf |sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx MuntiacusReevesiChromosome22NC_089270.fasta -r - >MreevesiDup1Fix.fasta
+sed 's/:/\t/g' MreevesiDup1_MreevesiDup2_minimap2.paf |sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx MuntiacusReevesiChromosome22NC_089270.fasta -r - >MreevesiDup2Fix.fasta
+
+#Oaries
+sed 's/:/\t/g' OariesDup1_OariesDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx OvisAriesChromosome6NC_056059.fasta -r - >OariesDup1Fix.fasta
+sed 's/:/\t/g' OariesDup1_OariesDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx OvisAriesChromosome6NC_056059.fasta -r - >OariesDup2Fix.fasta
+
+#Pafricanus
+sed 's/:/\t/g' PafricanusDup1_PafricanusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx PhacochoerusAfricanusChromosome10NC_062553.fasta -r - >PafricanusDup1Fix.fasta
+sed 's/:/\t/g' PafricanusDup1_PafricanusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx PhacochoerusAfricanusChromosome10NC_062553.fasta -r - >PafricanusDup2Fix.fasta
+
+#Sus scrofa
+sed 's/:/\t/g' SscrofaDup1_SscrofaDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx SusScrofaChromosome_08_NC_010450.4.fasta -r - >SscrofaDup1Fix.fasta
+sed 's/:/\t/g' SscrofaDup1_SscrofaDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx SusScrofaChromosome_08_NC_010450.4.fasta -r - >SscrofaDup2Fix.fasta
+
+#Tkanchil
+sed 's/:/\t/g' TkanchilDup1_TkanchilDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx TragulusKanchilUnknownJAIOJX010000025.fasta -r - >TkanchilDup1Fix.fasta
+sed 's/:/\t/g' TkanchilDup1_TkanchilDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx TragulusKanchilUnknownJAIOJX010000025.fasta -r - >TkanchilDup2Fix.fasta
+
+#Ttruncatus
+sed 's/:/\t/g' TtruncatusDup1_TtruncatusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==1' |samtools faidx TursiopsTruncatusChromosonme4and11.fasta -r - >TtruncatusDup1Fix.fasta
+sed 's/:/\t/g' TtruncatusDup1_TtruncatusDup2_minimap2.paf|sed 's/-/\t/g' |awk -F"\t" 'NR==1 {print $1":"$2+$5"-"$3-($4-$6); print $8":"$9+$12"-"$10-($11-$13)}' |awk 'NR==2' |samtools faidx TursiopsTruncatusChromosonme4and11.fasta -r - >TtruncatusDup2Fix.fasta
+```
+
+ 
+**How long are these duplications?**
+```
+paste <(for f in *Dup1.fasta ; do bioawk -c fastx '{print $name,length($seq)}' $f;done ) <(for f in  *Dup2.fasta; do bioawk -c fastx '{print $name,length($seq)}' $f;done ) |less
+```
+**Before Trimming with Minimap2**
+| Duplication 1                            | Length (bp) | Duplication 2                            | Length (bp) |
+|------------------------------------------|-------------|------------------------------------------|-------------|
+| Chromosome_06_pilon:45360005-45430189    | 70185       | Chromosome_06_pilon:45509927-45559998    | 50072       |
+| NC_037333.1:72170967-72231623            | 60657       | NC_037333.1:72291730-72361730            | 70001       |
+| NC_059163.1:45008537-45079343            | 70807       | NC_059163.1:45159111-45229734            | 70624       |
+| NC_087436.1:84039263-84160199            | 120937      | NC_087436.1:60852525-60944024            | 91500       |
+| Chromosome_06:5370155-5460016            | 89862       | Chromosome_06:5510494-5580108            | 69615       |
+| NC_030813.1:72760000-72810000            | 50001       | NC_030813.1:72900000-72950000            | 50001       |
+| NC_090827.1:75471912-75672292            | 200381      | NC_090827.1:75681590-75862669            | 181080      |
+| NC_080188.1:31237944-31388138            | 150195      | NC_080188.1:31397472-31568314            | 170843      |
+| NC_089270.1:42049609-42200028            | 150420      | NC_089270.1:42200185-42350604            | 150420      |
+| NC_056059.1:72898373-72960407            | 62035       | NC_056059.1:73028980-73100292            | 71313       |
+| NC_062553.1:55820891-55901055            | 80165       | NC_062553.1:55960893-56041056            | 80164       |
+| NC_010450.4:56030000-56110000            | 80001       | NC_010450.4:56190000-56265000            | 75001       |
+| JAIOJX010000025.1:139059834-139240566    | 180733      | JAIOJX010000025.1:139248668-139441890    | 193223      |
+| NC_047038.1:75749265-75940113            | 190849      | NC_047038.1:75939088-76150403            | 211316      |
+
+**After Trimming with Minimap2 -- Inaccurate**
+```
+paste <(for f in *Dup1Fix.fasta ; do bioawk -c fastx '{print $name,length($seq)}' $f;done ) <(for f in  *Dup2Fix.fasta; do bioawk -c fastx '{print $name,length($seq)}' $f;done ) |less
+```
+| Duplication 1                            | Length (bp) | Duplication 2                            | Length (bp) |
+|------------------------------------------|-------------|------------------------------------------|-------------|
+| NC_059163.1:45023261-45068893            | 45633       | NC_059163.1:45162656-45206417            | 43762       |
+| Chromosome_06_pilon:45373234-45416385    | 43152       | Chromosome_06_pilon:45511526-45553632    | 42107       |
+| NC_037333.1:72172941-72215060            | 42120       | NC_037333.1:72310886-72354066            | 43181       |
+| Chromosome_06:5381740-5421027            | 39288       | Chromosome_06:5510501-5548534            | 38034       |
+| NC_087436.1:84061737-84119364            | 57628       | NC_087436.1:60877472-60935805            | 58334       |
+| NC_030813.1:72762527-72802591            | 40065       | NC_030813.1:72902896-72940763            | 37868       |
+| NC_090827.1:75510867-75669223            | 158357      | NC_090827.1:75718246-75855285            | 137040      |
+| NC_080188.1:31268248-31380077            | 111830      | NC_080188.1:31466230-31559420            | 93191       |
+| NC_089270.1:42106173-42147264            | 41092       | NC_089270.1:42233338-42275261            | 41924       |
+| NC_056059.1:72907248-72950451            | 43204       | NC_056059.1:73049340-73089358            | 40019       |
+| NC_062553.1:55826684-55894275            | 67592       | NC_062553.1:55979451-56039625            | 60175       |
+| NC_010450.4:56033912-56109244            | 75333       | NC_010450.4:56192578-56259147            | 66570       |
+| JAIOJX010000025.1:139148589-139182348    | 33760       | JAIOJX010000025.1:139348582-139375243    | 26662       |
+| NC_047038.1:75845547-75902895            | 57349       | NC_047038.1:76054814-76116298            | 61485       |
+
+
+**Online BLASTn to get overall similarity Dup1 vs Dup2**
+
+```
+
+Description Max Score Total Score Query Cover E value Per. Ident  Acc. Len  Accession
+B. bison  Chromosome_06_pilon:45509927-45559998 	8370 	72672 	60% 	0.0 	82.68% 	50072 	Query_6692841 Bisbis_gene14090,Bisbis_gene14091,Bisbis_gene14089,Bisbis_gene14092,Bisbis_gene14093
+B. taurus  NC_037333.1:72291730-72361730 	7668 	1.062e+05 	66% 	0.0 	83.99% 	70001 	Query_307395  gene-RESTB,gene-RESTA,gene-POLR2B,gene-RESTA,gene-NOA1A
+B. bubalis  NC_059163.1:45159111-45229734 	7816 	1.221e+05 	68% 	0.0 	84.41% 	70624 	Query_7601067 gene-POLR2B,gene-LOC102398905,gene-LOC123334414,gene-LOC102398050,gene-LOC123334415,gene-REST
+C. dromendarius  NC_087436.1:60852525-60944024 	10051 	93528 	68% 	0.0 	86.53% 	91500 	Query_8019157 gene-TRNAP-AGG-5,gene-LOC105091603,gene-LOC105091557,gene-SPINK2,gene-LOC105102812,gene-LOC105091800,gene-POLR2B
+C. canadensis Chromosome_06:5510494-5580108 	7768 	72027 	55% 	0.0 	83.72% 	69615 	Query_195577 NOA1_Fragment_mRNA5158,RE1_Full_mRNA5159,NOA1_Full_mRNA5156
+C. hircus  NC_030813.1:72900000-72950000 	7570 	56105 	74% 	0.0 	83.66% 	50001 	Query_490477  gene-LOC102180114,gene-LOC102180384,gene-LOC102181107,gene-NOA1,gene-POLR2B
+E. robustus  NC_090827.1:75681590-75862669 	12783 	1.034e+06 	75% 	0.0 	89.61% 	181080 	Query_2247989 gene-LOC137763736,gene-TRNAR-UCU-14,gene-LOC137764147,gene-LOC137764148,gene-POLR2B,gene-TRNAA-UGC-7,gene-LOC137763739,gene-LOC137764148,gene-LOC137764150
+H. amphibius   	NC_080188.1:31397472-31568314 	7034 	5.075e+05 	79% 	0.0 	88.50% 	170843 	Query_840253  gene-LOC130850506,gene-LOC130850065,gene-POLR2B,gene-LOC130849151,gene-POLR2B,gene-LOC130847926,gene-LOC130848279,gene-LOC130848280,gene-LOC130848278
+M. reevesi  NC_089270.1:42200185-42350604 	7389 	3.638e+05 	53% 	0.0 	83.89% 	150420 	Query_2026511 gene-IGFBP7,gene-LOC136153033,gene-LOC136153037,gene-LOC136152661,gene-POLR2B,gene-NOA1,gene-SPINK2,gene-LOC136153036,gene-REST
+O. aries   	NC_056059.1:73028980-73100292 	7726 	1.096e+05 	66% 	0.0 	84.24% 	71313 	Query_3839119 gene-REST,gene-LOC101111099,gene-LOC114115373,gene-LOC101111633,gene-LOC101111099,gene-POLR2B
+P. africanus   	NC_062553.1:55960893-56041056 	7243 	7.297e+05 	69% 	0.0 	99.27% 	80164 	Query_2463355 gene-LOC125137537,gene-LOC125137533,gene-LOC125137532,gene-LOC125137534,gene-LOC125137531,gene-LOC125137532
+S. scrofa  	NC_010450.4:56190000-56265000 	7342 	7.091e+05 	74% 	0.0 	99.90% 	75001 	Query_4417747 gene-LOC110261959,gene-REST,gene-LOC100626988,gene-LOC100621006,gene-LOC110262108,gene-POLR2B,gene-LOC100621006,gene-LOC100621115
+T. kanchil  JAIOJX010000025.1:139248668-139441890 	3544 	7.333e+05 	55% 	0.0 	97.34% 	193223 	Query_3005027 evm.model.HiC_scaffold_16.522,evm.model.HiC_scaffold_16.521,evm.model.HiC_scaffold_16.520,evm.model.HiC_scaffold_16.523,evm.model.HiC_scaffold_16.524,evm.model.HiC_scaffold_16.525
+T. truncatus  NC_047038.1:75939088-76150403 	9317 	1.059e+06 	77% 	0.0 	88.32% 	211316 	Query_4755651 gene-SPINK2,gene-LOC109548828,gene-LOC109548827,gene-LOC101325642,gene-LOC109552418,gene-LOC117312412,gene-LOC101338655,gene-LOC101318802
+```
+
+**Get overlapping gene lists for each species duplications**
+```
+bedtools intersect -wo -a Btaurus.bed -b ../02_Annotations4Duplication/SortedNC_037333.1.gff.gz |awk '$6=="gene"' |cut -f 12 |sed 's/;/\t/g' |cut -f 1 |sed 's/ID=//g' |tr "\n" "," |less
+gene-RESTB,gene-RESTA,gene-POLR2B,gene-RESTA,gene-NOA1A
+```
+
+| Species | Subject | Subject_Length | Query | Query_Length | Query_Cover | Identity | Genes_Affected |
+|---|---|---|---|---|---|---|---|
+| B. bison | Chromosome_06_pilon:45360005-45430189 | 70185 | Chromosome_06_pilon:45509927-45559998 | 50072 | 60% | 82.68% | Bisbis_gene14090,Bisbis_gene14091,Bisbis_gene14089,Bisbis_gene14092,Bisbis_gene14093 |
+| B. taurus | NC_037333.1:72170967-72231623 | 60657 | NC_037333.1:72291730-72361730 | 70001 | 66% | 83.99% | gene-RESTB,gene-RESTA,gene-POLR2B,gene-RESTA,gene-NOA1A |
+| B. bubalis | NC_059163.1:45008537-45079343 | 70807 | NC_059163.1:45159111-45229734 | 70624 | 68% | 84.41% | gene-POLR2B,gene-LOC102398905,gene-LOC123334414,gene-LOC102398050,gene-LOC123334415,gene-REST |
+| C. dromendarius | NC_087436.1:84039263-84160199 | 120937 | NC_087436.1:60852525-60944024 | 91500 | 68% | 86.53% | gene-TRNAP-AGG-5,gene-LOC105091603,gene-LOC105091557,gene-SPINK2,gene-LOC105102812,gene-LOC105091800,gene-POLR2B |
+| C. canadensis | Chromosome_06:5370155-5460016 | 89862 | Chromosome_06:5510494-5580108 | 69615 | 55% | 83.72% | NOA1_Fragment_mRNA5158,RE1_Full_mRNA5159,NOA1_Full_mRNA5156 |
+| C. hircus | NC_030813.1:72760000-72810000 | 50001 | NC_030813.1:72900000-72950000 | 50001 | 74% | 83.66% | gene-LOC102180114,gene-LOC102180384,gene-LOC102181107,gene-NOA1,gene-POLR2B |
+| E. robustus | NC_090827.1:75471912-75672292 | 200381 | NC_090827.1:75681590-75862669 | 181080 | 75% | 89.61% | gene-LOC137763736,gene-TRNAR-UCU-14,gene-LOC137764147,gene-LOC137764148,gene-POLR2B,gene-TRNAA-UGC-7,gene-LOC137763739,gene-LOC137764148,gene-LOC137764150 |
+| H. amphibius | NC_080188.1:31237944-31388138 | 150195 | NC_080188.1:31397472-31568314 | 170843 | 79% | 88.50% | gene-LOC130850506,gene-LOC130850065,gene-POLR2B,gene-LOC130849151,gene-POLR2B,gene-LOC130847926,gene-LOC130848279,gene-LOC130848280,gene-LOC130848278 |
+| M. reevesi | NC_089270.1:42049609-42200028 | 150420 | NC_089270.1:42200185-42350604 | 150420 | 53% | 83.89% | gene-IGFBP7,gene-LOC136153033,gene-LOC136153037,gene-LOC136152661,gene-POLR2B,gene-NOA1,gene-SPINK2,gene-LOC136153036,gene-REST |
+| O. aries | NC_056059.1:72898373-72960407 | 62035 | NC_056059.1:73028980-73100292 | 71313 | 66% | 84.24% | gene-REST,gene-LOC101111099,gene-LOC114115373,gene-LOC101111633,gene-LOC101111099,gene-POLR2B |
+| P. africanus | NC_062553.1:55820891-55901055 | 80165 | NC_062553.1:55960893-56041056 | 80164 | 69% | 99.27% | gene-LOC125137537,gene-LOC125137533,gene-LOC125137532,gene-LOC125137534,gene-LOC125137531,gene-LOC125137532 |
+| S. scrofa | NC_010450.4:56030000-56110000 | 80001 | NC_010450.4:56190000-56265000 | 75001 | 74% | 99.90% | gene-LOC110261959,gene-REST,gene-LOC100626988,gene-LOC100621006,gene-LOC110262108,gene-POLR2B,gene-LOC100621006,gene-LOC100621115 |
+| T. kanchil | JAIOJX010000025.1:139059834-139240566 | 180733 | JAIOJX010000025.1:139248668-139441890 | 193223 | 55% | 97.34% | evm.model.HiC_scaffold_16.522,evm.model.HiC_scaffold_16.521,evm.model.HiC_scaffold_16.520,evm.model.HiC_scaffold_16.523,evm.model.HiC_scaffold_16.524,evm.model.HiC_scaffold_16.525 |
+| T. truncatus | NC_047038.1:75749265-75940113 | 190849 | NC_047038.1:75939088-76150403 | 211316 | 77% | 88.32% | gene-SPINK2,gene-LOC109548828,gene-LOC109548827,gene-LOC101325642,gene-LOC109552418,gene-LOC117312412,gene-LOC101338655,gene-LOC101318802 |
+
+
+
+
+
