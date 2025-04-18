@@ -967,5 +967,283 @@ gene-RESTB,gene-RESTA,gene-POLR2B,gene-RESTA,gene-NOA1A
 
 
 
+# Repeats: what kind of repeats are enriched in these genome duplications
+
+Siva created repeatmodeler tracks for each species, so need to identify the most abundant repeat and if there are TE's surrounding this duplication. 
+
+### get the stats of repeats in the duplication
+
+**Bubalis**
+```
+bedtools intersect -wo -a ../01_Duplications4JB/Bbubalis.bed -b BubalisBubalisChromosome7NC_059163.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     15 Motif:rnd-1_family-0#LINE/RTE-BovB
+      7 Motif:rnd-1_family-28#SINE/tRNA
+      6 Motif:rnd-1_family-26#LINE/RTE-BovB
+      5 Motif:rnd-1_family-41#SINE/tRNA
+      5 Motif:rnd-2_family-22#SINE/MIR
+      5 Motif:rnd-4_family-491#DNA/TcMar-Tigger
+      5 Motif:rnd-4_family-492#DNA/TcMar-Tigger
+      4 Motif:rnd-1_family-24#SINE/tRNA
+      4 Motif:rnd-1_family-5#LINE/RTE-BovB
+      4 Motif:rnd-1_family-81#SINE/tRNA
+```
+
+**Bison**
+```
+ bedtools intersect -wo -a ../01_Duplications4JB/Bison.bed -b BisonChromChromosome_06_pilon.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     11 Motif:rnd-1_family-0#LINE/RTE-BovB
+     10 Motif:rnd-1_family-20#SINE/tRNA
+      7 Motif:rnd-1_family-13#Unknown
+      6 Motif:rnd-4_family-1992#DNA/TcMar-Tigger
+      5 Motif:rnd-1_family-14#SINE/tRNA
+      4 Motif:rnd-1_family-15#SINE/tRNA
+      4 Motif:rnd-1_family-63#DNA/TcMar-Mariner
+      4 Motif:rnd-2_family-45#SINE/MIR
+      3 Motif:rnd-1_family-1#LINE/L1
+      3 Motif:rnd-1_family-12#LINE/RTE-BovB
+```
+
+**Cattle**
+```
+ bedtools intersect -wo -a ../01_Duplications4JB/Btaurus.bed -b BosTaurusChromosome6NC_037333.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     13 Motif:rnd-1_family-0#LINE/RTE-BovB
+      9 Motif:rnd-1_family-31#SINE/tRNA
+      7 Motif:rnd-1_family-1#LINE/L1
+      7 Motif:rnd-1_family-10#SINE/tRNA
+      7 Motif:rnd-4_family-445#DNA/TcMar-Tigger
+      6 Motif:rnd-1_family-33#SINE/tRNA
+      6 Motif:rnd-1_family-4#LINE/RTE-BovB
+      5 Motif:rnd-1_family-46#LINE/RTE-BovB
+      4 Motif:rnd-1_family-11#LINE/RTE-BovB
+      4 Motif:rnd-1_family-5#LINE/RTE-BovB
+```
+**C canadensis**
+```
+bedtools intersect -wo -a ../01_Duplications4JB/Ccanadensis.bed -b CervusCanadensisChromosome_06.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     15 Motif:rnd-1_family-0#LINE/L1
+     12 Motif:rnd-1_family-2#LINE
+     10 Motif:rnd-1_family-1#LINE/RTE-BovB
+      8 Motif:rnd-1_family-4#LINE/L1
+      7 Motif:rnd-1_family-9#LINE/L1
+      6 Motif:rnd-1_family-5#LINE/RTE-BovB
+      6 Motif:rnd-3_family-125#LINE/L1
+      5 Motif:rnd-1_family-21#SINE/tRNA
+      5 Motif:rnd-1_family-22#SINE/tRNA
+      5 Motif:rnd-1_family-60#Simple_repeat
+```
+**C. dromedarius**
+```
+bedtools intersect -wo -a ../01_Duplications4JB/Cdromendarius.bed -b CamelusDromedariusChromosome1NC_087436.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+14 Motif:rnd-1_family-0#LINE/L1
+     13 Motif:rnd-2_family-9#SINE/MIR
+      7 Motif:rnd-1_family-2#LINE/L1
+      7 Motif:rnd-2_family-1#LINE/L2
+      6 Motif:rnd-1_family-7#SINE/ID
+      6 Motif:rnd-2_family-127#DNA/TcMar-Mariner
+      6 Motif:rnd-3_family-1357#LTR/ERV1
+      5 Motif:rnd-1_family-27#DNA/hAT-Charlie
+      5 Motif:rnd-1_family-76#SINE/ID
+      5 Motif:rnd-4_family-2150#DNA/TcMar-Tigger
+```
+**C. hircus**
+```
+ bedtools intersect -wo -a ../01_Duplications4JB/Chircus.bed -b CapraHircusChromosome06_NC_030813.1.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+      8 Motif:rnd-1_family-0#LINE/RTE-BovB
+      7 Motif:rnd-1_family-12#SINE/tRNA
+      6 Motif:rnd-1_family-22#SINE/tRNA
+      5 Motif:rnd-1_family-32#SINE/tRNA
+      5 Motif:rnd-4_family-1826#DNA/TcMar-Tigger
+      5 Motif:rnd-4_family-676#DNA/TcMar-Tigger
+      4 Motif:rnd-3_family-246#DNA/hAT-Charlie
+      3 Motif:rnd-1_family-2#LINE/L1
+      3 Motif:rnd-1_family-3#SINE/tRNA
+      3 Motif:rnd-1_family-81#LINE/RTE-BovB
+```
+**E. robustus**
+```
+ bedtools intersect -wo -a ../01_Duplications4JB/Erobustus.bed -b EschrichtiusRobustusChromosome4NC_090827.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     38 Motif:rnd-1_family-11#SINE/tRNA
+     29 Motif:rnd-1_family-1#LINE/L1
+     27 Motif:rnd-1_family-7#SINE/tRNA
+     26 Motif:rnd-1_family-2#SINE/tRNA
+     21 Motif:rnd-1_family-0#LINE/L1
+     14 Motif:rnd-1_family-5#SINE/tRNA
+     13 Motif:rnd-1_family-34#SINE/tRNA
+     12 Motif:rnd-2_family-204#SINE/MIR
+      9 Motif:rnd-1_family-38#DNA/TcMar-Mariner
+      9 Motif:rnd-2_family-260#DNA/hAT-Charlie
+```
+
+**H. amphibius**
+```
+ bedtools intersect -wo -a ../01_Duplications4JB/Hamphibius.bed -b HippopotamusAmphibiusChromosome3NC_080188.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     62 Motif:rnd-1_family-0#SINE/tRNA
+     31 Motif:rnd-1_family-6#LINE/L1
+     11 Motif:rnd-1_family-43#SINE/tRNA
+     10 Motif:rnd-1_family-23#SINE/tRNA
+     10 Motif:rnd-1_family-3#LINE/L1
+      9 Motif:rnd-1_family-18#LINE/L1
+      9 Motif:rnd-2_family-156#DNA/TcMar-Mariner
+      8 Motif:rnd-1_family-1#LINE/L1
+      8 Motif:rnd-1_family-120#SINE/tRNA
+      8 Motif:rnd-1_family-2#LINE/L1
+```
+**M. reevesi**
+```
+bedtools intersect -wo -a ../01_Duplications4JB/Mreevesi.bed -b MuntiacusReevesiChromosome22NC_089270.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     26 Motif:rnd-1_family-24#LINE
+     23 Motif:rnd-1_family-0#LINE/RTE-BovB
+     17 Motif:rnd-1_family-1#LINE
+     16 Motif:rnd-1_family-11#DNA/TcMar-Tigger
+     16 Motif:rnd-1_family-37#SINE/tRNA
+     13 Motif:rnd-1_family-4#SINE/tRNA
+     13 Motif:rnd-1_family-5#LINE/L1
+     13 Motif:rnd-1_family-51#SINE/tRNA
+     12 Motif:rnd-1_family-9#LINE/L1
+     10 Motif:rnd-1_family-14#LINE/RTE-BovB
+```
+
+**O. aries**
+```
+ bedtools intersect -wo -a ../01_Duplications4JB/Oaries.bed -b OvisAriesChromosome6NC_056059.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     10 Motif:rnd-1_family-3#LINE/L1
+      9 Motif:rnd-1_family-1#Unknown
+      8 Motif:rnd-1_family-13#SINE/tRNA
+      7 Motif:rnd-1_family-0#LINE/RTE-BovB
+      7 Motif:rnd-4_family-1524#DNA/TcMar-Tigger
+      5 Motif:rnd-1_family-4#LINE/RTE-BovB
+      5 Motif:rnd-1_family-5#LINE/RTE-BovB
+      5 Motif:rnd-1_family-60#SINE/tRNA
+      5 Motif:rnd-2_family-38#SINE/MIR
+      4 Motif:rnd-1_family-18#SINE/tRNA
+```
+
+**P. africanus**
+```
+bedtools intersect -wo -a ../01_Duplications4JB/Pafricanus.bed -b PhacochoerusAfricanusChromosome10NC_062553.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     32 Motif:rnd-1_family-26#SINE/tRNA
+     20 Motif:rnd-1_family-5#SINE/tRNA
+     15 Motif:rnd-1_family-6#SINE/tRNA
+     12 Motif:rnd-1_family-10#SINE/tRNA
+     11 Motif:rnd-1_family-48#LINE/L1
+     10 Motif:rnd-1_family-0#SINE/tRNA
+      8 Motif:rnd-1_family-11#SINE/tRNA
+      6 Motif:rnd-1_family-12#SINE/tRNA
+      6 Motif:rnd-1_family-16#SINE/tRNA
+      6 Motif:rnd-1_family-3#LINE/L1
+```
+
+**Sus scrofa**
+```
+bedtools intersect -wo -a SusScrofaNoCompressDuplication.bed -b SusScrofaChromosome_08_NC_010450.4.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     35 Motif:rnd-1_family-0#SINE/tRNA
+     26 Motif:rnd-1_family-1#SINE/tRNA
+     26 Motif:rnd-1_family-6#SINE/tRNA
+     16 Motif:rnd-1_family-2#SINE/tRNA
+     11 Motif:rnd-1_family-4#SINE/tRNA
+     10 Motif:rnd-1_family-26#SINE/tRNA
+      8 Motif:rnd-1_family-12#SINE/tRNA
+      8 Motif:rnd-4_family-59#DNA/TcMar-Tigger
+      7 Motif:rnd-1_family-40#SINE/tRNA
+      6 Motif:rnd-1_family-15#LINE/L1
+```
+**T. kanchil**
+```
+ bedtools intersect -wo -a ../01_Duplications4JB/Tkanchil.bed -b TragulusKanchilUnknownJAIOJX010000025.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |he
+ad
+     30 Motif:rnd-1_family-0#SINE/tRNA
+     30 Motif:rnd-1_family-4#LINE/L1
+     28 Motif:rnd-1_family-5#SINE/tRNA
+     24 Motif:rnd-1_family-47#SINE/tRNA
+     21 Motif:rnd-5_family-392#DNA/TcMar-Tigger
+     20 Motif:rnd-1_family-7#SINE/tRNA
+     18 Motif:rnd-1_family-2#LINE/RTE-BovB
+     15 Motif:rnd-1_family-35#LINE/RTE-BovB
+     13 Motif:rnd-1_family-180#Unknown
+     11 Motif:rnd-1_family-18#SINE/tRNA
+```
+
+**T truncatus**
+```
+bedtools intersect -wo -a ../01_Duplications4JB/Ttruncatus.bed -b TursiopsTruncatusChromosome4and11.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     64 Motif:rnd-1_family-2#SINE/tRNA
+     48 Motif:rnd-1_family-0#SINE/tRNA
+     25 Motif:rnd-1_family-3#LINE/L1
+     22 Motif:rnd-1_family-1#SINE/MIR
+     21 Motif:rnd-1_family-10#SINE/tRNA
+     14 Motif:rnd-1_family-25#SINE/tRNA
+     12 Motif:rnd-1_family-5#LINE/L1
+     11 Motif:rnd-1_family-13#SINE/tRNA
+     10 Motif:rnd-4_family-171#LINE/L1
+     10 Motif:rnd-4_family-81#DNA/TcMar-Tigger
+```
+
+**E asinus non duplicated region**
+```
+ bedtools intersect -wo -a Easinus_RE1NOA1_Region.bed -b EquusAsinusChromosome3NC_052179.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+      6 Motif:rnd-1_family-4#SINE/tRNA
+      5 Motif:rnd-1_family-11#SINE/tRNA
+      5 Motif:rnd-1_family-2#SINE/tRNA
+      5 Motif:rnd-1_family-34#LINE/L1
+      4 Motif:rnd-1_family-10#SINE/tRNA
+      4 Motif:rnd-1_family-12#SINE/tRNA
+      4 Motif:rnd-1_family-17#SINE/tRNA
+      4 Motif:rnd-1_family-24#SINE/tRNA
+      4 Motif:rnd-1_family-7#LINE/L1
+      3 Motif:rnd-1_family-107#SINE/MIR
+```
+
+**C wagneri non duplicated region**
+```
+bedtools intersect -wo -a Cwagneri_RE1NOA1_Region.bed -b CatagonusWagneriUnknownPVHT020000886.fasta.out.mod.gff |cut -f 12 |awk '{print $2}' |sed 's/"//g' |sort|uniq -c |sort -k1,1nr |head
+     46 Motif:rnd-1_family-1#SINE/tRNA
+     40 Motif:rnd-1_family-0#SINE/tRNA
+     26 Motif:rnd-1_family-24#SINE/tRNA
+     16 Motif:rnd-1_family-4#SINE/tRNA
+      8 Motif:rnd-1_family-7#SINE/tRNA
+      7 Motif:rnd-1_family-11#SINE/tRNA
+      7 Motif:rnd-1_family-23#SINE/tRNA
+      7 Motif:rnd-1_family-3#LINE/L1
+      7 Motif:rnd-1_family-59#SINE/tRNA
+      6 Motif:rnd-1_family-5#SINE/tRNA
+
+```
 
 
+
+### Convert all repeats to jbrowse
+
+```
+for f in *out.gff; do awk  'BEGIN {-OFS"\t"} {print $1,$2,"mRNA",$4,$5,$6,$7,$8,$9"="$10}' $f |tr " " "\t" >Sorted${f};done
+for f in Sorted*out.gff; do gff3sort.pl $f >${f%.*}.gff3 ;done
+conda activate tabix
+for f in Sorted*out.gff3; do bgzip $f;done
+for f in Sorted*out.gff3.gz; do tabix -p gff $f;done
+```
+
+
+
+# Do we have the same types of repeats on the outside border of this duplication and is it common across multiple species and is it the same repeat every time. 
+
+**bison**
+```
+echo "Chromosome_06_pilon:45350005-45360005" |samtools faidx BisonChromChromosome_06_pilon.fasta -r -  >BisonOutsideCopy1.fasta
+echo "Chromosome_06_pilon:45559998-45569998" |samtools faidx BisonChromChromosome_06_pilon.fasta -r -  >BisonOutsideCopy2.fasta
+makeblastdb -in BisonOutsideCopy1.fasta -dbtype nucl
+blastn -db BisonOutsideCopy1.fasta -query BisonOutsideCopy2.fasta -outfmt 6 -num_threads 8 -out BisonOutsideCopy12BisonOutsideCopy2.blastout
+```
+Results
+```
+Chromosome_06_pilon:45559998-45569998   Chromosome_06_pilon:45350005-45360005   86.156  1163    129     15      7863    9017    72      1210    0.0     1227
+Chromosome_06_pilon:45559998-45569998   Chromosome_06_pilon:45350005-45360005   87.299  622     73      4       8377    8995    3941    3323    0.0     706
+```
+
+#grab the duplicated 1200bp and bedtools intersect with repeatmodeler repeats
+```
+echo "Chromosome_06_pilon 45567861 45569015" |tr " " "\t" |bedtools intersect -wo -a - -b BisonChromChromosome_06_pilon.fasta.out.mod.gff3 |less
+```
+
+Results
+```
+Chromosome_06_pilon     45567861        45569015        Chromosome_06_pilon     RepeatMasker    mRNA    45566519        45569010         9.0    +       .           ID=66418_nd-1_family-0#LINE/RTE-BovB    1149
+```
