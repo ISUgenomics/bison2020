@@ -1625,9 +1625,11 @@ cat *coords |tr "\t" "\n" |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |be
 
 
 
+So this got the 10kb windows as they were not named different and gave the counts of each repeat type overlap with a match between borders
+ ls -1 *coords |grep -v "25" |while read line; do cat $line |cut -f 2 |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b  <(grep "SINE/tRNA" AllRepeatsAllSpecies.gff3)  |awk '{len[$1] += ($5 - $4)} END {for (chr in len) print chr, len[chr]}' ;done |less
 
-
-
+Here is the same script for the 25kb windows modify the cut to get border 2 and change the repeat type to all three types.
+cat *25kbDup2.blastout.coords |cut -f 1 |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b  <(grep "LINE/L2" AllRepeatsAllSpecies.gff3)  |awk '{len[$1] += ($5 - $4)} END {for (chr in len) print chr, len[chr]}' |less
 
 
 
