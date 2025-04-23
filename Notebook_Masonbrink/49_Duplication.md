@@ -197,12 +197,8 @@ Looking back on this now it seems I was counting the number of genes on each chr
 ![NCBI Taxonomy Species Phylogeny](./Assets/DuplicationPhylogeny.png)
 
 
-
-
 ### Minimap Sequential to get synteny plots
 ```
-
-
 echo "sh runMinimap.sh EquusAsinusChromosome3NC_052179.fasta TragulusKanchilUnknownJAIOJX010000025.fasta" >>MinimapChromosomes.sh
 echo "sh runMinimap.sh TragulusKanchilUnknownJAIOJX010000025.fasta TursiopsTruncatusChromosonme4and11.fasta" >>MinimapChromosomes.sh
 echo "sh runMinimap.sh TursiopsTruncatusChromosonme4and11.fasta EschrichtiusRobustusChromosome4NC_090827.fasta" >>MinimapChromosomes.sh
@@ -220,19 +216,16 @@ echo "sh runMinimap.sh  CapraHircusChromosome6CP168616.fasta OvisAriesChromosome
 echo "sh runMinimap.sh  OvisAriesChromosome6NC_056059.fasta BubalisBubalisChromosome7NC_059163.fasta" >>MinimapChromosomes.sh
 ```
 
-
-
 ## Following the same order as the phylogeny to ensure the synteny is really there. 
 
 ##### Anything to NC_052179 Equus asinus
 
 The gene in E. asinus has about 30% of the size of the cluster in others, so a 75kb region makes sense here.  
-
 ```
- less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_052179.1" && $1=="JAIOJX010000025.1" && $3>139103051 && $4<139451988 && $6!=$1' >TkanchilRegiontoEasinusRegion.paf
+less AllSingleChromosomesCombined_AllSingleChromosomesCombined_minimap2.paf |awk '$6=="NC_052179.1" && $1=="JAIOJX010000025.1" && $3>139103051 && $4<139451988 && $6!=$1' >TkanchilRegiontoEasinusRegion.paf
  less TkanchilRegiontoEasinusRegion.paf |awk -F"\t" 'BEGIN {OFS="\t"} {print $6,$7,$8,$9,$5,$1,$2,$3,$4,$10,$11,$12,$13,$14,$15,$16}' >FixedTkanchilRegiontoEasinusRegion.paf
  
- less TkanchilRegiontoEasinusRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
+less TkanchilRegiontoEasinusRegion.paf |awk '($4-$3)>100 {print $6,$8,$9}' |tr " " "\t" |sort -k1,1V -k2,3n |bedtools merge -d 20000 -i - |awk ' ($3-$2)>3000 {print $0,$3-$2}' |less
 
 
 NC_052179.1     141647278       141660990 13712
@@ -1225,7 +1218,7 @@ for f in Sorted*out.gff3.gz; do tabix -p gff $f;done
 
 # Do we have the same types of repeats on the outside border of this duplication and is it common across multiple species and is it the same repeat every time. 
 
-**bison**
+**10kb**
 ```
 /work/gif3/masonbrink/Olsen/01_Bison/09_DuplicationInvestigation/01_GenomeThreaderAlignments/02_RepeatsOnBorders
 
@@ -1246,8 +1239,13 @@ samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72160967-7217096
 samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72361730-72371730 >B.taurusDup2.fasta
 samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:44998537-45008537 >B.bubalisDup1.fasta
 samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:45229734-45239734 >B.bubalisDup2.fasta
-samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84029263-84039263 >C.dromendariusDup1.fasta
-samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60944024-60954024 >C.dromendariusDup2.fasta
+
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84029263-84039263 >C.dromendariusADup1.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84160199-84170199 >C.dromendariusADup2.fasta
+
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60842525-60852525 >C.dromendariusBDup1.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60949024-60959024 >C.dromendariusBDup2.fasta
+
 samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5360155-5370155 >C.canadensisDup1.fasta
 samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5580108-5590108 >C.canadensisDup2.fasta
 samtools faidx  ChircusUpdatedGenomeGCF_001704415.2_ARS1.2_genomic.fasta NC_030813.1:72750000-72760000 >C.hircusDup1.fasta
@@ -1268,17 +1266,132 @@ samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:13
 samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:139441890-139451890 >T.kanchilDup2.fasta
 samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:75739265-75749265 >T.truncatusDup1.fasta
 samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:76150403-76160403 >T.truncatusDup2.fasta
+
+
 samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30350000-30360000 >C.wagneriNonDup1.fasta
 samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30540000-30550000 >C.wagneriNonDup2.fasta
 samtools faidx  EquusAsinusChromosome3NC_052179.fasta NC_052179.1:141660000-141670000 >E.asinusNonDup1.fasta
 samtools faidx  EquusAsinusChromosome3NC_052179.fasta NC_052179.1:141740000-141750000 >E.asinusNonDup2.fasta
 
 
-#make blast databases
-```
+#make blast databases of 10kb Dup1.fasta
 for f in *Dup1.fasta; do makeblastdb -in $f -dbtype nucl ; done
- for f in *Dup1.fasta; do echo "blastn -db "${f}" -query "$f" -num_threads 8 -outfmt 6 -out "${f%.*}"_"${f%.*}".blastout" ; done |sed 's/Dup1.fasta/Dup2.fasta/2' |sed 's/Dup1/Dup2/3' >blasts.sh
+
+#run a standard blast to Dup2.fasta
+for f in *Dup1.fasta; do echo "blastn -db "${f}" -query "$f" -num_threads 8 -outfmt 6 -out "${f%.*}"_"${f%.*}".blastout" ; done |sed 's/Dup1.fasta/Dup2.fasta/2' |sed 's/Dup1/Dup2/3' >blasts.sh
+
+#extract the coordinates that are matching relative to the extracted coordinates in the subject and query names. 
+
+for f in *blastout; do sh reformat_blast_coords.sh -i $f -o ${f}.coords;done
+
+reformat_blast_coords.sh
+############################################################################################
+#!/bin/bash
+
+# Help message
+usage() {
+  echo "Usage: $0 -i input_file [-o output_file]"
+  echo "  -i    Input BLAST outfmt 6 file with extended query/subject ID format (e.g. NC_...:start-end)"
+  echo "  -o    Optional output file (default: stdout)"
+  exit 1
+}
+
+# Parse arguments
+while getopts ":i:o:" opt; do
+  case ${opt} in
+    i ) input_file=$OPTARG ;;
+    o ) output_file=$OPTARG ;;
+    * ) usage ;;
+  esac
+done
+
+# Check required arguments
+if [[ -z "$input_file" ]]; then
+  usage
+fi
+
+# AWK command
+awk_script='
+BEGIN { FS = "\t" }
+{
+  split($1, qpos, "[:-]");
+  split($2, spos, "[:-]");
+
+  q_start = qpos[2] + $7 - 1;
+  q_end   = qpos[2] + $8 - 1;
+  if (q_start > q_end) { tmp = q_start; q_start = q_end; q_end = tmp }
+
+  s_start = spos[2] + $9 - 1;
+  s_end   = spos[2] + $10 - 1;
+  if (s_start > s_end) { tmp = s_start; s_start = s_end; s_end = tmp }
+
+  printf "%s:%d-%d\t%s:%d-%d\n", qpos[1], q_start, q_end, spos[1], s_start, s_end
+}'
+
+# Run AWK and handle output
+if [[ -n "$output_file" ]]; then
+  awk "$awk_script" "$input_file" > "$output_file"
+else
+  awk "$awk_script" "$input_file"
+fi
+############################################################################################
+
+#Calculate sum of 10kb borders that match
+for f in *coords; do less $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($1,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done
+
+ for f in *coords; do less $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($2,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done
 ```
+
+**25kb**
+
+```bash
+samtools faidx  BisonChromChromosome_06_pilon.fasta Chromosome_06_pilon:45335005-45360005 >B.bison25kbDup1.fasta
+samtools faidx  BisonChromChromosome_06_pilon.fasta Chromosome_06_pilon:45559998-45584998 >B.bison25kbDup2.fasta
+samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72145967-72170967 >B.taurus25kbDup1.fasta
+samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72361730-72386730 >B.taurus25kbDup2.fasta
+samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:44983537-45008537 >B.bubalis25kbDup1.fasta
+samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:45229734-45254734 >B.bubalis25kbDup2.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84014263-84039263 >C.dromendarius25kbDup1.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60944024-60969024 >C.dromendarius25kbDup2.fasta
+samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5345155-5370155 >C.canadensis25kbDup1.fasta
+samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5580108-5605108 >C.canadensis25kbDup2.fasta
+samtools faidx  ChircusUpdatedGenomeGCF_001704415.2_ARS1.2_genomic.fasta NC_030813.1:72735000-72760000 >C.hircus25kbDup1.fasta
+samtools faidx  ChircusUpdatedGenomeGCF_001704415.2_ARS1.2_genomic.fasta NC_030813.1:72950000-72975000 >C.hircus25kbDup2.fasta
+samtools faidx  EschrichtiusRobustusChromosome4NC_090827.fasta NC_090827.1:75446912-75471912 >E.robustus25kbDup1.fasta
+samtools faidx  EschrichtiusRobustusChromosome4NC_090827.fasta NC_090827.1:75862669-75887669 >E.robustus25kbDup2.fasta
+samtools faidx  HippopotamusAmphibiusChromosome3NC_080188.fasta NC_080188.1:31212944-31237944 >H.amphibius25kbDup1.fasta
+samtools faidx  HippopotamusAmphibiusChromosome3NC_080188.fasta NC_080188.1:31568314-31593314 >H.amphibius25kbDup2.fasta
+samtools faidx  MuntiacusReevesiChromosome22NC_089270.fasta NC_089270.1:42024609-42049609 >M.reevesi25kbDup1.fasta
+samtools faidx  MuntiacusReevesiChromosome22NC_089270.fasta NC_089270.1:42350604-42375604 >M.reevesi25kbDup2.fasta
+samtools faidx  OvisAriesChromosome6NC_056059.fasta NC_056059.1:72873373-72898373 >O.aries25kbDup1.fasta
+samtools faidx  OvisAriesChromosome6NC_056059.fasta NC_056059.1:73100292-73125292 >O.aries25kbDup2.fasta
+samtools faidx  PhacochoerusAfricanusChromosome10NC_062553.fasta NC_062553.1:55795891-55820891 >P.africanus25kbDup1.fasta
+samtools faidx  PhacochoerusAfricanusChromosome10NC_062553.fasta NC_062553.1:56041056-56066056 >P.africanus25kbDup2.fasta
+samtools faidx  SscrofaUpdateGenomeGCF_000003025.6_Sscrofa11.1_genomic.fasta NC_010450.4:56005000-56030000 >S.scrofa25kbDup1.fasta
+samtools faidx  SscrofaUpdateGenomeGCF_000003025.6_Sscrofa11.1_genomic.fasta NC_010450.4:56265000-56290000 >S.scrofa25kbDup2.fasta
+samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:139034834-139059834 >T.kanchil25kbDup1.fasta
+samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:139441890-139466890 >T.kanchil25kbDup2.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:75724265-75749265 >T.truncatus25kbDup1.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:76150403-76175403 >T.truncatus25kbDup2.fasta
+samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30335000-30360000 >C.wagneriNon25kbDup1.fasta
+samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30540000-30565000 >C.wagneriNon25kbDup2.fasta
+samtools faidx  EquusAsinusChromosome3NC_052179.fasta NC_052179.1:141645000-141670000 >E.asinusNon25kbDup1.fasta
+samtools faidx  EquusAsinusChromosome3NC_052179.fasta NC_052179.1:141740000-141765000 >E.asinusNon25kbDup2.fasta
+
+#Run the blast
+for f in *25kbDup1.fasta; do makeblastdb -in $f -dbtype nucl;done
+for f in *25kbDup1.fasta; do echo "blastn -db "${f}" -query "$f" -num_threads 8 -outfmt 6 -out "${f%.*}"_"${f%.*}".blastout" ; done |sed 's/Dup1.fasta/Dup2.fasta/2' |sed 's/Dup1/Dup2/3' >blasts25.sh
+
+for f in *25kbDup2.blastout; do sh reformat_blast_coords.sh -i $f -o ${f}.coords;done
+
+#Calculate sum of 25kb borders that match
+for f in *25kbDup2.blastout.coords; do less $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($1,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done
+
+ for f in *25kbDup2.blastout.coords; do les
+s $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($2,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done
+```
+
+# Repeat Coverage of Borders
 
 #coverage of 10kb regions by repeats in each genome top is dup1 bottom is dup2
 bedtools coverage -a AllCoords10kBorder.bed -b AllRepeatsAllSpecies.gff3 |less
@@ -1349,7 +1462,9 @@ PVHT020000886.1 30540000        30565000        32      7923    25000   0.316920
 NC_052179.1     141645000       141670000       68      14002   25000   0.5600800
 NC_052179.1     141740000       141765000       30      5081    25000   0.2032400
 
-#This is the count of repeat types in every species overlap of 25kb
+### Repeat Types in each border
+```bash
+#This is the count of repeat types in every species overlap of 10kb
 bedtools intersect -wo -a AllCoords10kBorder.bed -b AllRepeatsAllSpecies.gff3 |sed 's/#/\t/g' |cut -f 13|sort|uniq -c |sort -k1,1nr |less
     165 SINE/tRNA
     142 LINE/L1
@@ -1369,11 +1484,38 @@ bedtools intersect -wo -a AllCoords10kBorder.bed -b AllRepeatsAllSpecies.gff3 |s
       1 LTR/ERVK
       1 PLE/Chlamys
 
+#This is the count of repeat types in every species overlap of 25kb borders
+bedtools intersect -wo -a AllCoords25kBorder.bed -b AllRepeatsAllSpecies.gff3 |sed 's/#/\t/g' |cut -f 13|sort|uniq -c |sort -k1,1nr |less                                                 
+    390 SINE/tRNA
+    286 LINE/L1
+    180 LINE/RTE-BovB
+     55 DNA/hAT-Charlie
+     53 LTR/ERVL-MaLR
+     47 LTR/ERV1
+     32 LINE/L2
+     31 LTR/ERVL
+     25 Unknown
+     23 SINE/tRNA-Core-RTE
+     22 SINE/MIR
+     13 LINE
+      9 DNA/TcMar-Mariner
+      8 DNA/TcMar-Tigger
+      6 Simple_repeat
+      5 DNA/hAT-Tip100
+      3 DNA/hAT-Blackjack
+      3 SINE/ID
+      1 LINE/CR1
+      1 LTR/ERVK
+      1 PLE/Chlamys
+      1 SINE/5S
+```
 
 
+### Individual repeat type presence in both borders
+```bash
 LINE/RTE-BovB was present in both 25kb borders of all of these species-- to varying degrees
 Bison,cattle, bubalis, M. reevesi, O. aries, c. canadensis, T. kanchil, goat
-bedtools coverage -a AllCoords25kBorder.bed -b <(grep "LINE/RTE-BovB" AllRepeatsAllSpecies.gff3) |less                                                                                    
+bedtools coverage -a AllCoords25kBorder.bed -b <(grep "LINE/RTE-BovB" AllRepeatsAllSpecies.gff3) |less
 Chromosome_06_pilon     45335005        45360005        4       2314    25000   0.0925600
 Chromosome_06_pilon     45559998        45584998        19      7542    25000   0.3016800
 NC_037333.1     72145967        72170967        16      6528    25000   0.2611200
@@ -1476,10 +1618,20 @@ PVHT020000886.1 30335000        30360000        19      4153    25000   0.166120
 PVHT020000886.1 30540000        30565000        19      4135    25000   0.1654000
 NC_052179.1     141645000       141670000       23      5828    25000   0.2331200
 NC_052179.1     141740000       141765000       7       1654    25000   0.0661600
-
 ```
 
-### Attempt to overlap the matching regions from each duplicate to repeats
+### Attempt to overlap the matching regions from each duplicate to repeats: How many have the same type of repeat in the matching sequences between borders?  Proportion?
+cat *coords |tr "\t" "\n" |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b  AllRepeatsAllSpecies.gff3  |less
+
+
+
+
+
+
+
+
+
+
 #repeat coverage of regions that were matching between the 25kb borders of the duplicate matching LINE/RTE-BovB
 cat *coords |tr "\t" "\n" |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b <(grep "LINE/RTE-BovB" AllRepeatsAllSpecies.gff3 ) |less
 
@@ -1595,4 +1747,5 @@ echo "Chromosome_06_pilon 45567861 45569015" |tr " " "\t" |bedtools intersect -w
 Results
 ```
 Chromosome_06_pilon     45567861        45569015        Chromosome_06_pilon     RepeatMasker    mRNA    45566519        45569010         9.0    +       .           ID=66418_nd-1_family-0#LINE/RTE-BovB    1149
-```q
+```
+
