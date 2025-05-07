@@ -146,3 +146,38 @@ EVM.out.gff3.check Tragulus kanchil (Lesser mouse-deer)
 #Species_Tree/SpeciesTree_rooted_node_labels.txt modify names
 (Tragulus_kanchil:0.0430176,(((Hippopotamus_amphibius:0.03578,(Tursiops_truncatus:0.0271153,Eschrichtius_robustus:0.0197654)N8:0.0215875)N4:0.00865564,((Camelus_dromedarius:0.0468964,Equus_asinus:0.0688338)N9:0.00914957,(Catagonus_wagneri:0.0424146,(Sus_scrofa:0.00957953,Phacochoerus_africanus:0.00908337)N13:0.0255132)N10:0.0261284)N5:0.00970458)N2:0.0192311,((Cervus_canadensis:0.0505771,Muntiacus_reevesi:0.0120069)N6:0.0141793,((Bubalis_bubalis:0.00971942,(Bos_taurus:0.0054422,Bison_bison:0.0661782)N14:0.00902045)N11:0.00963011,(Ovis_aries:0.00592216,Capra_hircus:0.00778729)N12:0.0134023)N7:0.00819314)N3:0.024186)N1:0.0430176)N0;
 ```
+
+
+iTOL annotation file -- added by Rick
+```
+DATASET_COLORSTRIP
+SEPARATOR	TAB
+DATASET_LABEL	Clade Labels
+COLOR	#ff0000
+STRIP_WIDTH	30
+MARGIN	5
+BORDER_WIDTH	1
+BORDER_COLOR	#000000
+SHOW_INTERNAL	1
+LEGEND_TITLE	Taxonomic Group
+LEGEND_SHAPES	1	1	1	1	1
+LEGEND_COLORS	#8B4513	#FF6347	#FFD700	#228B22	#DAA520
+LEGEND_LABELS	Ruminantia	Tylopoda	Suina	Perissodactyla	Whippomorpha
+DATA
+Tragulus_kanchil	#8B4513
+Muntiacus_reevesi	#8B4513
+Cervus_canadensis	#8B4513
+Capra_hircus	#8B4513
+Ovis_aries	#8B4513
+Bos_taurus	#8B4513
+Bison_bison	#8B4513
+Bubalis_bubalis	#8B4513
+Camelus_dromedarius	#FF6347
+Sus_scrofa	#FFD700
+Phacochoerus_africanus	#FFD700
+Catagonus_wagneri	#FFD700
+Equus_asinus	#228B22
+Hippopotamus_amphibius	#DAA520
+Eschrichtius_robustus	#DAA520
+Tursiops_truncatus	#DAA520
+```

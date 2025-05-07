@@ -1239,13 +1239,10 @@ samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72160967-7217096
 samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72361730-72371730 >B.taurusDup2.fasta
 samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:44998537-45008537 >B.bubalisDup1.fasta
 samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:45229734-45239734 >B.bubalisDup2.fasta
-
 samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84029263-84039263 >C.dromendariusADup1.fasta
 samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84160199-84170199 >C.dromendariusADup2.fasta
-
 samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60842525-60852525 >C.dromendariusBDup1.fasta
 samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60949024-60959024 >C.dromendariusBDup2.fasta
-
 samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5360155-5370155 >C.canadensisDup1.fasta
 samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5580108-5590108 >C.canadensisDup2.fasta
 samtools faidx  ChircusUpdatedGenomeGCF_001704415.2_ARS1.2_genomic.fasta NC_030813.1:72750000-72760000 >C.hircusDup1.fasta
@@ -1264,10 +1261,10 @@ samtools faidx  SscrofaUpdateGenomeGCF_000003025.6_Sscrofa11.1_genomic.fasta NC_
 samtools faidx  SscrofaUpdateGenomeGCF_000003025.6_Sscrofa11.1_genomic.fasta NC_010450.4:56265000-56275000 >S.scrofaDup2.fasta
 samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:139049834-139059834 >T.kanchilDup1.fasta
 samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:139441890-139451890 >T.kanchilDup2.fasta
-samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:75739265-75749265 >T.truncatusDup1.fasta
-samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:76150403-76160403 >T.truncatusDup2.fasta
-
-
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:75739265-75749265 >T.truncatusADup1.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:76150403-76160403 >T.truncatusADup2.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047044.1:51934744-51944744 >T.truncatusBDup1.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047044.1:51947847-51957847 >T.truncatusBDup2.fasta
 samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30350000-30360000 >C.wagneriNonDup1.fasta
 samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30540000-30550000 >C.wagneriNonDup2.fasta
 samtools faidx  EquusAsinusChromosome3NC_052179.fasta NC_052179.1:141660000-141670000 >E.asinusNonDup1.fasta
@@ -1337,9 +1334,7 @@ fi
 ############################################################################################
 
 #Calculate sum of 10kb borders that match
-for f in *coords; do less $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($1,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done
-
- for f in *coords; do less $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($2,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done
+paste <(for f in *coords; do ls $f;done ) <(for f in *coords; do less $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($1,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done )  <(for f in *coords; do less $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($2,qpos, "[:-]"); if(qpos[2]<qpos[3]) {sum += qpos[3]-qpos[2]} else {sum += qpos[2]-qpos[3]} }END{print sum}' ;done ) |less 
 ```
 
 **25kb**
@@ -1351,8 +1346,10 @@ samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72145967-7217096
 samtools faidx  BosTaurusChromosome6NC_037333.fasta NC_037333.1:72361730-72386730 >B.taurus25kbDup2.fasta
 samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:44983537-45008537 >B.bubalis25kbDup1.fasta
 samtools faidx  BubalisBubalisChromosome7NC_059163.fasta NC_059163.1:45229734-45254734 >B.bubalis25kbDup2.fasta
-samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84014263-84039263 >C.dromendarius25kbDup1.fasta
-samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60944024-60969024 >C.dromendarius25kbDup2.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84014263-84039263 >C.dromendariusA25kDup1.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:84160199-84185199 >C.dromendariusA25kDup2.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60827525-60852525 >C.dromendariusB25kDup1.fasta
+samtools faidx  CamelusDromedariusChromosome1NC_087436.fasta NC_087436.1:60949024-60974024 >C.dromendariusB25kDup2.fasta
 samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5345155-5370155 >C.canadensis25kbDup1.fasta
 samtools faidx  CervusCanadensisChromosome_06.fasta Chromosome_06:5580108-5605108 >C.canadensis25kbDup2.fasta
 samtools faidx  ChircusUpdatedGenomeGCF_001704415.2_ARS1.2_genomic.fasta NC_030813.1:72735000-72760000 >C.hircus25kbDup1.fasta
@@ -1371,8 +1368,10 @@ samtools faidx  SscrofaUpdateGenomeGCF_000003025.6_Sscrofa11.1_genomic.fasta NC_
 samtools faidx  SscrofaUpdateGenomeGCF_000003025.6_Sscrofa11.1_genomic.fasta NC_010450.4:56265000-56290000 >S.scrofa25kbDup2.fasta
 samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:139034834-139059834 >T.kanchil25kbDup1.fasta
 samtools faidx  TragulusKanchilUnknownJAIOJX010000025.fasta JAIOJX010000025.1:139441890-139466890 >T.kanchil25kbDup2.fasta
-samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:75724265-75749265 >T.truncatus25kbDup1.fasta
-samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:76150403-76175403 >T.truncatus25kbDup2.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:75724265-75749265 >T.truncatusA25kbDup1.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047038.1:76150403-76175403 >T.truncatusA25kbDup2.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047044.1:51919744-51944744 >T.truncatusB25kbDup1.fasta
+samtools faidx  TursiopsTruncatusChromosome4and11.fasta NC_047044.1:51947847-51972847 >T.truncatusB25kbDup2.fasta
 samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30335000-30360000 >C.wagneriNon25kbDup1.fasta
 samtools faidx  CatagonusWagneriUnknownPVHT020000886.fasta PVHT020000886.1:30540000-30565000 >C.wagneriNon25kbDup2.fasta
 samtools faidx  EquusAsinusChromosome3NC_052179.fasta NC_052179.1:141645000-141670000 >E.asinusNon25kbDup1.fasta
@@ -1393,129 +1392,151 @@ s $f |awk 'BEGIN{FS = "\t"; sum=0}{ split($2,qpos, "[:-]"); if(qpos[2]<qpos[3]) 
 
 # Repeat Coverage of Borders
 
-#coverage of 10kb regions by repeats in each genome top is dup1 bottom is dup2
-bedtools coverage -a AllCoords10kBorder.bed -b AllRepeatsAllSpecies.gff3 |less
-Chromosome_06_pilon     45350005        45360005        7       2756    10000   0.2756000
-Chromosome_06_pilon     45559998        45569998        15      7398    10000   0.7398000
-NC_037333.1     72160967        72170967        11      5964    10000   0.5964000
-NC_037333.1     72361730        72371730        7       1600    10000   0.1600000
-NC_059163.1     44998537        45008537        9       3585    10000   0.3585000
-NC_059163.1     45229734        45239734        26      4557    10000   0.4557000
-NC_087436.1     84029263        84039263        10      2283    10000   0.2283000
-NC_087436.1     60944024        60954024        10      3815    10000   0.3815000
+#coverage of 10kb and 25kb regions by repeats in each genome top is dup1 bottom is dup2
+awk '{print $4}' DuplicationExtractionSamtools.sh |sed 's/:/\t/g' |sed 's/-/\t/g' >AllCoordinatesBothBorders.bed
+bedtools coverage -a AllCoordinatesBothBorders.bed -b AllRepeatsAllSpecies.gff3 |less
+Chromosome_06   5345155 5370155 58      13468   25000   0.5387200
 Chromosome_06   5360155 5370155 15      6722    10000   0.6722000
 Chromosome_06   5580108 5590108 13      2895    10000   0.2895000
-NC_030813.1     72750000        72760000        15      7544    10000   0.7544000
-NC_030813.1     72950000        72960000        10      1729    10000   0.1729000
-NC_090827.1     75461912        75471912        10      4358    10000   0.4358000
-NC_090827.1     75862669        75872669        15      3231    10000   0.3231000
-NC_080188.1     31227944        31237944        10      2063    10000   0.2063000
-NC_080188.1     31568314        31578314        6       2520    10000   0.2520000
-NC_089270.1     42039609        42049609        21      4592    10000   0.4592000
-NC_089270.1     42350604        42360604        16      1616    10000   0.1616000
-NC_056059.1     72888373        72898373        18      5729    10000   0.5729000
-NC_056059.1     73100292        73110292        12      2215    10000   0.2215000
-NC_062553.1     55810891        55820891        21      4103    10000   0.4103000
-NC_062553.1     56041056        56051056        21      5105    10000   0.5105000
-NC_010450.4     56020000        56030000        29      4635    10000   0.4635000
-NC_010450.4     56265000        56275000        15      3898    10000   0.3898000
+Chromosome_06   5580108 5605108 24      5939    25000   0.2375600
+Chromosome_06_pilon     45335005        45360005        20      4779    25000   0.1911600
+Chromosome_06_pilon     45350005        45360005        7       2756    10000   0.2756000
+Chromosome_06_pilon     45559998        45569998        15      7398    10000   0.7398000
+Chromosome_06_pilon     45559998        45584998        46      15483   25000   0.6193200
+JAIOJX010000025.1       139034834       139059834       50      7811    25000   0.3124400
 JAIOJX010000025.1       139049834       139059834       19      3266    10000   0.3266000
 JAIOJX010000025.1       139441890       139451890       23      2888    10000   0.2888000
+JAIOJX010000025.1       139441890       139466890       46      6786    25000   0.2714400
+NC_010450.4     56005000        56030000        64      13103   25000   0.5241200
+NC_010450.4     56020000        56030000        29      4635    10000   0.4635000
+NC_010450.4     56265000        56275000        15      3898    10000   0.3898000
+NC_010450.4     56265000        56290000        30      8470    25000   0.3388000
+NC_030813.1     72735000        72760000        36      15445   25000   0.6178000
+NC_030813.1     72750000        72760000        15      7544    10000   0.7544000
+NC_030813.1     72950000        72960000        10      1729    10000   0.1729000
+NC_030813.1     72950000        72975000        18      7766    25000   0.3106400
+NC_037333.1     72145967        72170967        42      14651   25000   0.5860400
+NC_037333.1     72160967        72170967        11      5964    10000   0.5964000
+NC_037333.1     72361730        72371730        7       1600    10000   0.1600000
+NC_037333.1     72361730        72386730        15      4934    25000   0.1973600
+NC_047038.1     75724265        75749265        47      11271   25000   0.4508400
 NC_047038.1     75739265        75749265        15      4195    10000   0.4195000
 NC_047038.1     76150403        76160403        14      5250    10000   0.5250000
-PVHT020000886.1 30350000        30360000        19      3562    10000   0.3562000
-PVHT020000886.1 30540000        30550000        11      2860    10000   0.2860000
+NC_047038.1     76150403        76175403        26      8903    25000   0.3561200
+NC_047044.1     51919744        51944744        37      9946    25000   0.3978400
+NC_047044.1     51934744        51944744        16      6296    10000   0.6296000
+NC_047044.1     51947847        51957847        18      7790    10000   0.7790000
+NC_047044.1     51947847        51972847        36      21955   25000   0.8782000
+NC_052179.1     141645000       141670000       68      14002   25000   0.5600800
 NC_052179.1     141660000       141670000       27      4807    10000   0.4807000
 NC_052179.1     141740000       141750000       13      2694    10000   0.2694000
-
-#coverage of 25kb regions by repeats in each genome top is dup1 bottom is dup2
-Chromosome_06_pilon     45335005        45360005        20      4779    25000   0.1911600
-Chromosome_06_pilon     45559998        45584998        46      15483   25000   0.6193200
-NC_037333.1     72145967        72170967        42      14651   25000   0.5860400
-NC_037333.1     72361730        72386730        15      4934    25000   0.1973600
-NC_059163.1     44983537        45008537        22      5710    25000   0.2284000
-NC_059163.1     45229734        45254734        70      11671   25000   0.4668400
-NC_087436.1     84014263        84039263        22      4951    25000   0.1980400
-NC_087436.1     60944024        60969024        26      6256    25000   0.2502400
-Chromosome_06   5345155 5370155 58      13468   25000   0.5387200
-Chromosome_06   5580108 5605108 24      5939    25000   0.2375600
-NC_030813.1     72735000        72760000        36      15445   25000   0.6178000
-NC_030813.1     72950000        72975000        18      7766    25000   0.3106400
-NC_090827.1     75446912        75471912        28      9742    25000   0.3896800
-NC_090827.1     75862669        75887669        41      10034   25000   0.4013600
-NC_080188.1     31212944        31237944        37      8133    25000   0.3253200
-NC_080188.1     31568314        31593314        24      5667    25000   0.2266800
-NC_089270.1     42024609        42049609        35      8697    25000   0.3478800
-NC_089270.1     42350604        42375604        48      6236    25000   0.2494400
-NC_056059.1     72873373        72898373        48      15073   25000   0.6029200
-NC_056059.1     73100292        73125292        22      7915    25000   0.3166000
-NC_062553.1     55795891        55820891        57      11013   25000   0.4405200
-NC_062553.1     56041056        56066056        34      9012    25000   0.3604800
-NC_010450.4     56005000        56030000        64      13103   25000   0.5241200
-NC_010450.4     56265000        56290000        30      8470    25000   0.3388000
-JAIOJX010000025.1       139034834       139059834       50      7811    25000   0.3124400
-JAIOJX010000025.1       139441890       139466890       46      6786    25000   0.2714400
-NC_047038.1     75724265        75749265        47      11271   25000   0.4508400
-NC_047038.1    q 76150403        76175403        26      8903    25000   0.3561200
-PVHT020000886.1 30335000        30360000        29      6449    25000   0.2579600
-PVHT020000886.1 30540000        30565000        32      7923    25000   0.3169200
-NC_052179.1     141645000       141670000       68      14002   25000   0.5600800
 NC_052179.1     141740000       141765000       30      5081    25000   0.2032400
-
+NC_056059.1     72873373        72898373        48      15073   25000   0.6029200
+NC_056059.1     72888373        72898373        18      5729    10000   0.5729000
+NC_056059.1     73100292        73110292        12      2215    10000   0.2215000
+NC_056059.1     73100292        73125292        22      7915    25000   0.3166000
+NC_059163.1     44983537        45008537        22      5710    25000   0.2284000
+NC_059163.1     44998537        45008537        9       3585    10000   0.3585000
+NC_059163.1     45229734        45239734        26      4557    10000   0.4557000
+NC_059163.1     45229734        45254734        70      11671   25000   0.4668400
+NC_062553.1     55795891        55820891        57      11013   25000   0.4405200
+NC_062553.1     55810891        55820891        21      4103    10000   0.4103000
+NC_062553.1     56041056        56051056        21      5105    10000   0.5105000
+NC_062553.1     56041056        56066056        34      9012    25000   0.3604800
+NC_080188.1     31212944        31237944        37      8133    25000   0.3253200
+NC_080188.1     31227944        31237944        10      2063    10000   0.2063000
+NC_080188.1     31568314        31578314        6       2520    10000   0.2520000
+NC_080188.1     31568314        31593314        24      5667    25000   0.2266800
+NC_087436.1     60827525        60852525        22      6912    25000   0.2764800
+NC_087436.1     60842525        60852525        13      3345    10000   0.3345000
+NC_087436.1     60949024        60959024        9       1253    10000   0.1253000
+NC_087436.1     60949024        60974024        22      3480    25000   0.1392000
+NC_087436.1     84014263        84039263        22      4951    25000   0.1980400
+NC_087436.1     84029263        84039263        10      2283    10000   0.2283000
+NC_087436.1     84160199        84170199        11      2857    10000   0.2857000
+NC_087436.1     84160199        84185199        29      6250    25000   0.2500000
+NC_089270.1     42024609        42049609        35      8697    25000   0.3478800
+NC_089270.1     42039609        42049609        21      4592    10000   0.4592000
+NC_089270.1     42350604        42360604        16      1616    10000   0.1616000
+NC_089270.1     42350604        42375604        48      6236    25000   0.2494400
+NC_090827.1     75446912        75471912        28      9742    25000   0.3896800
+NC_090827.1     75461912        75471912        10      4358    10000   0.4358000
+NC_090827.1     75862669        75872669        15      3231    10000   0.3231000
+NC_090827.1     75862669        75887669        41      10034   25000   0.4013600
+PVHT020000886.1 30335000        30360000        29      6449    25000   0.2579600
+PVHT020000886.1 30350000        30360000        19      3562    10000   0.3562000
+PVHT020000886.1 30540000        30550000        11      2860    10000   0.2860000
+PVHT020000886.1 30540000        30565000        32      7923    25000   0.3169200
 ### Repeat Types in each border
 ```bash
 #This is the count of repeat types in every species overlap of 10kb
-bedtools intersect -wo -a AllCoords10kBorder.bed -b AllRepeatsAllSpecies.gff3 |sed 's/#/\t/g' |cut -f 13|sort|uniq -c |sort -k1,1nr |less
-    165 SINE/tRNA
-    142 LINE/L1
-     59 LINE/RTE-BovB
-     20 LTR/ERVL-MaLR
-     18 LTR/ERV1
-     14 DNA/hAT-Charlie
-     11 LINE/L2
-     11 LTR/ERVL
-     11 Unknown
-      8 SINE/MIR
-      7 DNA/TcMar-Mariner
-      6 SINE/tRNA-Core-RTE
-      5 LINE
-      3 Simple_repeat
-      1 LINE/CR1
-      1 LTR/ERVK
-      1 PLE/Chlamys
-
-#This is the count of repeat types in every species overlap of 25kb borders
-bedtools intersect -wo -a AllCoords25kBorder.bed -b AllRepeatsAllSpecies.gff3 |sed 's/#/\t/g' |cut -f 13|sort|uniq -c |sort -k1,1nr |less                                                 
-    390 SINE/tRNA
-    286 LINE/L1
-    180 LINE/RTE-BovB
-     55 DNA/hAT-Charlie
-     53 LTR/ERVL-MaLR
-     47 LTR/ERV1
-     32 LINE/L2
-     31 LTR/ERVL
-     25 Unknown
-     23 SINE/tRNA-Core-RTE
-     22 SINE/MIR
-     13 LINE
-      9 DNA/TcMar-Mariner
-      8 DNA/TcMar-Tigger
-      6 Simple_repeat
+bedtools intersect -wo -a AllCoordinatesBothBorders.bed -b AllRepeatsAllSpecies.gff3 |sed 's/#/\t/g' |cut -f 13|sort|uniq -c |sort -k1,1nr |less
+    580 SINE/tRNA
+    494 LINE/L1
+    239 LINE/RTE-BovB
+     85 LTR/ERVL-MaLR
+     79 LTR/ERV1
+     77 DNA/hAT-Charlie
+     58 LINE/L2
+     50 LTR/ERVL
+     36 SINE/MIR
+     36 Unknown
+     29 SINE/tRNA-Core-RTE
+     21 DNA/TcMar-Mariner
+     18 LINE
+     17 DNA/TcMar-Tigger
+     10 Simple_repeat
+     10 SINE/ID
       5 DNA/hAT-Tip100
-      3 DNA/hAT-Blackjack
-      3 SINE/ID
-      1 LINE/CR1
-      1 LTR/ERVK
-      1 PLE/Chlamys
+      4 DNA/hAT-Blackjack
+      2 LINE/CR1
+      2 LTR/ERVK
+      2 PLE/Chlamys
       1 SINE/5S
 ```
 
 
 ### Individual repeat type presence in both borders
 ```bash
-LINE/RTE-BovB was present in both 25kb borders of all of these species-- to varying degrees
+LINE/RTE-BovB was present in both borders of all of these species-- to varying degrees
 Bison,cattle, bubalis, M. reevesi, O. aries, c. canadensis, T. kanchil, goat
-bedtools coverage -a AllCoords25kBorder.bed -b <(grep "LINE/RTE-BovB" AllRepeatsAllSpecies.gff3) |less
+bedtools coverage -a AllCoordinatesBothBorders.bed -b <(grep "LINE/RTE-BovB" AllRepeatsAllSpecies.gff3) |less
+Chromosome_06_pilon     45350005        45360005        2       1810    10000   0.1810000
+Chromosome_06_pilon     45559998        45569998        6       3339    10000   0.3339000
+NC_037333.1     72160967        72170967        2       416     10000   0.0416000
+NC_037333.1     72361730        72371730        1       212     10000   0.0212000
+NC_059163.1     44998537        45008537        3       1884    10000   0.1884000
+NC_059163.1     45229734        45239734        10      2629    10000   0.2629000
+NC_087436.1     84029263        84039263        0       0       10000   0.0000000
+NC_087436.1     84160199        84170199        0       0       10000   0.0000000
+NC_087436.1     60842525        60852525        0       0       10000   0.0000000
+NC_087436.1     60949024        60959024        0       0       10000   0.0000000
+Chromosome_06   5360155 5370155 4       5251    10000   0.5251000
+Chromosome_06   5580108 5590108 1       820     10000   0.0820000
+NC_030813.1     72750000        72760000        5       800     10000   0.0800000
+NC_030813.1     72950000        72960000        1       338     10000   0.0338000
+NC_090827.1     75461912        75471912        0       0       10000   0.0000000
+NC_090827.1     75862669        75872669        0       0       10000   0.0000000
+NC_080188.1     31227944        31237944        0       0       10000   0.0000000
+NC_080188.1     31568314        31578314        0       0       10000   0.0000000
+NC_089270.1     42039609        42049609        6       391     10000   0.0391000
+NC_089270.1     42350604        42360604        5       575     10000   0.0575000
+NC_056059.1     72888373        72898373        6       3481    10000   0.3481000
+NC_056059.1     73100292        73110292        2       848     10000   0.0848000
+NC_062553.1     55810891        55820891        0       0       10000   0.0000000
+NC_062553.1     56041056        56051056        0       0       10000   0.0000000
+NC_010450.4     56020000        56030000        0       0       10000   0.0000000
+NC_010450.4     56265000        56275000        0       0       10000   0.0000000
+JAIOJX010000025.1       139049834       139059834       3       893     10000   0.0893000
+JAIOJX010000025.1       139441890       139451890       2       471     10000   0.0471000
+NC_047038.1     75739265        75749265        0       0       10000   0.0000000
+NC_047038.1     76150403        76160403        0       0       10000   0.0000000
+NC_047044.1     51934744        51944744        0       0       10000   0.0000000
+NC_047044.1     51947847        51957847        0       0       10000   0.0000000
+PVHT020000886.1 30350000        30360000        0       0       10000   0.0000000
+PVHT020000886.1 30540000        30550000        0       0       10000   0.0000000
+NC_052179.1     141660000       141670000       0       0       10000   0.0000000
+NC_052179.1     141740000       141750000       0       0       10000   0.0000000
 Chromosome_06_pilon     45335005        45360005        4       2314    25000   0.0925600
 Chromosome_06_pilon     45559998        45584998        19      7542    25000   0.3016800
 NC_037333.1     72145967        72170967        16      6528    25000   0.2611200
@@ -1523,7 +1544,9 @@ NC_037333.1     72361730        72386730        5       2378    25000   0.095120
 NC_059163.1     44983537        45008537        4       1918    25000   0.0767200
 NC_059163.1     45229734        45254734        23      5579    25000   0.2231600
 NC_087436.1     84014263        84039263        0       0       25000   0.0000000
-NC_087436.1     60944024        60969024        0       0       25000   0.0000000
+NC_087436.1     84160199        84185199        0       0       25000   0.0000000
+NC_087436.1     60827525        60852525        0       0       25000   0.0000000
+NC_087436.1     60949024        60974024        0       0       25000   0.0000000
 Chromosome_06   5345155 5370155 18      8548    25000   0.3419200
 Chromosome_06   5580108 5605108 2       1036    25000   0.0414400
 NC_030813.1     72735000        72760000        15      7383    25000   0.2953200
@@ -1544,13 +1567,51 @@ JAIOJX010000025.1       139034834       139059834       8       1671    25000   
 JAIOJX010000025.1       139441890       139466890       5       671     25000   0.0268400
 NC_047038.1     75724265        75749265        0       0       25000   0.0000000
 NC_047038.1     76150403        76175403        0       0       25000   0.0000000
+NC_047044.1     51919744        51944744        0       0       25000   0.0000000
+NC_047044.1     51947847        51972847        0       0       25000   0.0000000
 PVHT020000886.1 30335000        30360000        0       0       25000   0.0000000
 PVHT020000886.1 30540000        30565000        0       0       25000   0.0000000
 NC_052179.1     141645000       141670000       0       0       25000   0.0000000
 NC_052179.1     141740000       141765000       0       0       25000   0.0000000
 
-LINE/L1 was present in all species 25kb borders
-bedtools coverage -a AllCoords25kBorder.bed -b <(grep "LINE/L1" AllRepeatsAllSpecies.gff3) |less                                                                                          
+LINE/L1 coverage in all borders from all species
+bedtools coverage -a AllCoordinatesBothBorders.bed -b <(grep "LINE/L1" AllRepeatsAllSpecies.gff3) |less                                                                                          
+Chromosome_06_pilon     45350005        45360005        2       462     10000   0.0462000
+Chromosome_06_pilon     45559998        45569998        6       3670    10000   0.3670000
+NC_037333.1     72160967        72170967        7       5073    10000   0.5073000
+NC_037333.1     72361730        72371730        3       659     10000   0.0659000
+NC_059163.1     44998537        45008537        2       1045    10000   0.1045000
+NC_059163.1     45229734        45239734        1       284     10000   0.0284000
+NC_087436.1     84029263        84039263        0       0       10000   0.0000000
+NC_087436.1     84160199        84170199        2       1461    10000   0.1461000
+NC_087436.1     60842525        60852525        3       1275    10000   0.1275000
+NC_087436.1     60949024        60959024        4       466     10000   0.0466000
+Chromosome_06   5360155 5370155 6       648     10000   0.0648000
+Chromosome_06   5580108 5590108 6       1434    10000   0.1434000
+NC_030813.1     72750000        72760000        8       6311    10000   0.6311000
+NC_030813.1     72950000        72960000        4       891     10000   0.0891000
+NC_090827.1     75461912        75471912        4       3378    10000   0.3378000
+NC_090827.1     75862669        75872669        3       1195    10000   0.1195000
+NC_080188.1     31227944        31237944        2       692     10000   0.0692000
+NC_080188.1     31568314        31578314        4       2125    10000   0.2125000
+NC_089270.1     42039609        42049609        8       3684    10000   0.3684000
+NC_089270.1     42350604        42360604        2       214     10000   0.0214000
+NC_056059.1     72888373        72898373        4       884     10000   0.0884000
+NC_056059.1     73100292        73110292        4       750     10000   0.0750000
+NC_062553.1     55810891        55820891        5       815     10000   0.0815000
+NC_062553.1     56041056        56051056        7       1543    10000   0.1543000
+NC_010450.4     56020000        56030000        4       677     10000   0.0677000
+NC_010450.4     56265000        56275000        4       1337    10000   0.1337000
+JAIOJX010000025.1       139049834       139059834       4       561     10000   0.0561000
+JAIOJX010000025.1       139441890       139451890       2       250     10000   0.0250000
+NC_047038.1     75739265        75749265        7       2847    10000   0.2847000
+NC_047038.1     76150403        76160403        5       3564    10000   0.3564000
+NC_047044.1     51934744        51944744        10      4674    10000   0.4674000
+NC_047044.1     51947847        51957847        13      6710    10000   0.6710000
+PVHT020000886.1 30350000        30360000        6       1022    10000   0.1022000
+PVHT020000886.1 30540000        30550000        2       817     10000   0.0817000
+NC_052179.1     141660000       141670000       6       1256    10000   0.1256000
+NC_052179.1     141740000       141750000       5       1447    10000   0.1447000
 Chromosome_06_pilon     45335005        45360005        5       1057    25000   0.0422800
 Chromosome_06_pilon     45559998        45584998        8       5051    25000   0.2020400
 NC_037333.1     72145967        72170967        9       5346    25000   0.2138400
@@ -1558,7 +1619,9 @@ NC_037333.1     72361730        72386730        4       1347    25000   0.053880
 NC_059163.1     44983537        45008537        6       1902    25000   0.0760800
 NC_059163.1     45229734        45254734        6       1046    25000   0.0418400
 NC_087436.1     84014263        84039263        5       1465    25000   0.0586000
-NC_087436.1     60944024        60969024        15      4583    25000   0.1833200
+NC_087436.1     84160199        84185199        5       2797    25000   0.1118800
+NC_087436.1     60827525        60852525        8       4303    25000   0.1721200
+NC_087436.1     60949024        60974024        11      1807    25000   0.0722800
 Chromosome_06   5345155 5370155 12      1531    25000   0.0612400
 Chromosome_06   5580108 5605108 10      2470    25000   0.0988000
 NC_030813.1     72735000        72760000        11      6561    25000   0.2624400
@@ -1579,13 +1642,51 @@ JAIOJX010000025.1       139034834       139059834       8       1734    25000   
 JAIOJX010000025.1       139441890       139466890       5       1137    25000   0.0454800
 NC_047038.1     75724265        75749265        16      5383    25000   0.2153200
 NC_047038.1     76150403        76175403        10      6386    25000   0.2554400
+NC_047044.1     51919744        51944744        12      5130    25000   0.2052000
+NC_047044.1     51947847        51972847        22      17929   25000   0.7171600
 PVHT020000886.1 30335000        30360000        6       1022    25000   0.0408800
 PVHT020000886.1 30540000        30565000        8       2470    25000   0.0988000
 NC_052179.1     141645000       141670000       20      5829    25000   0.2331600
 NC_052179.1     141740000       141765000       11      2278    25000   0.0911200
 
 SINE/tRNA
-bedtools coverage -a AllCoords25kBorder.bed -b <(grep "SINE/tRNA" AllRepeatsAllSpecies.gff3) |less                                                                                           
+bedtools coverage -a AllCoordinatesBothBorders.bed -b <(grep "SINE/tRNA" AllRepeatsAllSpecies.gff3) |less                                                                                           
+Chromosome_06_pilon     45350005        45360005        3       484     10000   0.0484000
+Chromosome_06_pilon     45559998        45569998        3       394     10000   0.0394000
+NC_037333.1     72160967        72170967        2       478     10000   0.0478000
+NC_037333.1     72361730        72371730        2       308     10000   0.0308000
+NC_059163.1     44998537        45008537        2       263     10000   0.0263000
+NC_059163.1     45229734        45239734        8       911     10000   0.0911000
+NC_087436.1     84029263        84039263        0       0       10000   0.0000000
+NC_087436.1     84160199        84170199        0       0       10000   0.0000000
+NC_087436.1     60842525        60852525        0       0       10000   0.0000000
+NC_087436.1     60949024        60959024        0       0       10000   0.0000000
+Chromosome_06   5360155 5370155 2       362     10000   0.0362000
+Chromosome_06   5580108 5590108 3       298     10000   0.0298000
+NC_030813.1     72750000        72760000        2       486     10000   0.0486000
+NC_030813.1     72950000        72960000        4       495     10000   0.0495000
+NC_090827.1     75461912        75471912        2       692     10000   0.0692000
+NC_090827.1     75862669        75872669        2       288     10000   0.0288000
+NC_080188.1     31227944        31237944        4       860     10000   0.0860000
+NC_080188.1     31568314        31578314        1       120     10000   0.0120000
+NC_089270.1     42039609        42049609        4       641     10000   0.0641000
+NC_089270.1     42350604        42360604        2       318     10000   0.0318000
+NC_056059.1     72888373        72898373        4       394     10000   0.0394000
+NC_056059.1     73100292        73110292        5       489     10000   0.0489000
+NC_062553.1     55810891        55820891        13      2563    10000   0.2563000
+NC_062553.1     56041056        56051056        14      3565    10000   0.3565000
+NC_010450.4     56020000        56030000        18      3268    10000   0.3268000
+NC_010450.4     56265000        56275000        11      2566    10000   0.2566000
+JAIOJX010000025.1       139049834       139059834       4       1000    10000   0.1000000
+JAIOJX010000025.1       139441890       139451890       11      1593    10000   0.1593000
+NC_047038.1     75739265        75749265        4       618     10000   0.0618000
+NC_047038.1     76150403        76160403        5       1088    10000   0.1088000
+NC_047044.1     51934744        51944744        4       1221    10000   0.1221000
+NC_047044.1     51947847        51957847        3       785     10000   0.0785000
+PVHT020000886.1 30350000        30360000        11      2361    10000   0.2361000
+PVHT020000886.1 30540000        30550000        7       1676    10000   0.1676000
+NC_052179.1     141660000       141670000       13      3114    10000   0.3114000
+NC_052179.1     141740000       141750000       5       1116    10000   0.1116000
 Chromosome_06_pilon     45335005        45360005        7       915     25000   0.0366000
 Chromosome_06_pilon     45559998        45584998        8       1263    25000   0.0505200
 NC_037333.1     72145967        72170967        9       1232    25000   0.0492800
@@ -1593,7 +1694,9 @@ NC_037333.1     72361730        72386730        2       308     25000   0.012320
 NC_059163.1     44983537        45008537        7       1105    25000   0.0442000
 NC_059163.1     45229734        45254734        18      2322    25000   0.0928800
 NC_087436.1     84014263        84039263        0       0       25000   0.0000000
-NC_087436.1     60944024        60969024        0       0       25000   0.0000000
+NC_087436.1     84160199        84185199        0       0       25000   0.0000000
+NC_087436.1     60827525        60852525        0       0       25000   0.0000000
+NC_087436.1     60949024        60974024        0       0       25000   0.0000000
 Chromosome_06   5345155 5370155 14      2262    25000   0.0904800
 Chromosome_06   5580108 5605108 6       640     25000   0.0256000
 NC_030813.1     72735000        72760000        7       1502    25000   0.0600800
@@ -1614,6 +1717,8 @@ JAIOJX010000025.1       139034834       139059834       17      3407    25000   
 JAIOJX010000025.1       139441890       139466890       25      3963    25000   0.1585200
 NC_047038.1     75724265        75749265        19      3436    25000   0.1374400
 NC_047038.1     76150403        76175403        7       1440    25000   0.0576000
+NC_047044.1     51919744        51944744        12      3113    25000   0.1245200
+NC_047044.1     51947847        51972847        6       1648    25000   0.0659200
 PVHT020000886.1 30335000        30360000        19      4153    25000   0.1661200
 PVHT020000886.1 30540000        30565000        19      4135    25000   0.1654000
 NC_052179.1     141645000       141670000       23      5828    25000   0.2331200
@@ -1621,133 +1726,16 @@ NC_052179.1     141740000       141765000       7       1654    25000   0.066160
 ```
 
 ### Attempt to overlap the matching regions from each duplicate to repeats: How many have the same type of repeat in the matching sequences between borders?  Proportion?
-cat *coords |tr "\t" "\n" |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b  AllRepeatsAllSpecies.gff3  |less
 
-
-
-So this got the 10kb windows as they were not named different and gave the counts of each repeat type overlap with a match between borders
- ls -1 *coords |grep -v "25" |while read line; do cat $line |cut -f 2 |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b  <(grep "SINE/tRNA" AllRepeatsAllSpecies.gff3)  |awk '{len[$1] += ($5 - $4)} END {for (chr in len) print chr, len[chr]}' ;done |less
-
-Here is the same script for the 25kb windows modify the cut to get border 2 and change the repeat type to all three types.
-cat *25kbDup2.blastout.coords |cut -f 1 |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b  <(grep "LINE/L2" AllRepeatsAllSpecies.gff3)  |awk '{len[$1] += ($5 - $4)} END {for (chr in len) print chr, len[chr]}' |less
-
-
-
-
-#repeat coverage of regions that were matching between the 25kb borders of the duplicate matching LINE/RTE-BovB
-cat *coords |tr "\t" "\n" |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b <(grep "LINE/RTE-BovB" AllRepeatsAllSpecies.gff3 ) |less
-
-Bison, O. aries, Bubalis
-Chromosome_06_pilon     45350076        45351214        1       1135    1138    0.9973638
-Chromosome_06_pilon     45353327        45353945        1       618     618     1.0000000
-Chromosome_06_pilon     45567860        45569014        1       1150    1154    0.9965338
-NC_056059.1     72890662        72891259        1       597     597     1.0000000
-NC_056059.1     72892307        72892412        1       105     105     1.0000000
-NC_056059.1     72892789        72893473        1       684     684     1.0000000
-NC_056059.1     72894374        72894487        2       113     113     1.0000000
-NC_056059.1     73102694        73102799        1       95      105     0.9047619
-NC_056059.1     73108143        73108828        1       684     685     0.9985402
-NC_059163.1     45000917        45001580        1       657     663     0.9909502
-NC_059163.1     45003685        45004328        1       642     643     0.9984448
-NC_059163.1     45231644        45232303        2       648     659     0.9833080
-NC_059163.1     45234958        45235276        1       268     318     0.8427673
-NC_059163.1     45237516        45238017        1       501     501     1.0000000
-
-#coverage of matching regions from 25kb external region of duplications that are significantly covered by repeats matching LINE/L1
-cat *coords |tr "\t" "\n" |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b <(grep "LINE/L1" AllRepeatsAllSpecies.gff3 ) |less
-
-Dolphin, Donkey, Warthog, grey whale
-NC_047038.1     75739265        75739861        1       596     596     1.0000000
-NC_047038.1     75747183        75747335        1       152     152     1.0000000
-NC_047038.1     75747373        75747578        1       205     205     1.0000000
-NC_047038.1     76150482        76150637        2       155     155     1.0000000
-NC_047038.1     76150639        76151249        2       610     610     1.0000000
-NC_052179.1     141662658       141662907       0       0       249     0.0000000
-NC_052179.1     141665034       141665171       0       0       137     0.0000000
-NC_052179.1     141666607       141666852       0       0       245     0.0000000
-NC_052179.1     141668272       141668515       1       155     243     0.6378601
-NC_052179.1     141668601       141668735       1       134     134     1.0000000
-NC_052179.1     141668907       141669152       0       0       245     0.0000000
-NC_052179.1     141744902       141745147       1       197     245     0.8040816
-NC_052179.1     141745329       141745571       0       0       242     0.0000000
-NC_062553.1     55817782        55817911        1       129     129     1.0000000
-NC_062553.1     56046323        56046453        1       130     130     1.0000000
-NC_090827.1     75467300        75467810        1       510     510     1.0000000
-NC_090827.1     75868104        75868619        1       515     515     1.0000000
-
-
-#coverage of matching regions from 25kb external region of duplications that are significantly covered by repeats matching SINE/tRNA
-cat *coords |tr "\t" "\n" |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b <(grep "SINE/tRNA" AllRepeatsAllSpecies.gff3 ) |less         
-
-Pig,donkey, warthog, Hippo, Catwag
-NC_010450.4     56020000        56020237        1       237     237     1.0000000
-NC_010450.4     56021795        56022032        1       237     237     1.0000000
-NC_010450.4     56022272        56022363        1       91      91      1.0000000
-NC_010450.4     56022619        56022877        1       258     258     1.0000000
-NC_010450.4     56023888        56024157        1       269     269     1.0000000
-NC_010450.4     56024371        56024671        1       287     300     0.9566666
-NC_010450.4     56025079        56025354        1       273     275     0.9927273
-NC_010450.4     56027136        56027242        1       106     106     1.0000000
-NC_010450.4     56267122        56267418        1       282     296     0.9527027
-NC_010450.4     56268428        56268705        1       276     277     0.9963899
-NC_010450.4     56269987        56270214        1       227     227     1.0000000
-NC_010450.4     56270331        56270595        1       264     264     1.0000000
-NC_010450.4     56270700        56270975        1       275     275     1.0000000
-NC_010450.4     56272326        56272595        1       269     269     1.0000000
-NC_052179.1     141662658       141662907       1       249     249     1.0000000
-NC_052179.1     141665034       141665171       1       137     137     1.0000000
-NC_052179.1     141666607       141666852       1       245     245     1.0000000
-NC_052179.1     141668272       141668515       1       243     243     1.0000000
-NC_052179.1     141668601       141668735       1       134     134     1.0000000
-NC_052179.1     141668907       141669152       1       245     245     1.0000000
-NC_052179.1     141744902       141745147       1       241     245     0.9836735
-NC_052179.1     141745329       141745571       1       242     242     1.0000000
-NC_062553.1     55811846        55811952        1       105     106     0.9905660
-NC_062553.1     55815769        55816043        1       266     274     0.9708029
-NC_062553.1     55816730        55816956        1       226     226     1.0000000
-NC_062553.1     55817782        55817911        0       0       129     0.0000000
-NC_062553.1     56041637        56041911        1       274     274     1.0000000
-NC_062553.1     56042407        56042645        1       237     238     0.9957983
-NC_062553.1     56042934        56043207        1       265     273     0.9706960
-NC_062553.1     56043499        56043763        1       264     264     1.0000000
-NC_062553.1     56043919        56044052        1       133     133     1.0000000
-NC_062553.1     56046323        56046453        0       0       130     0.0000000
-NC_062553.1     56047119        56047384        1       263     265     0.9924529
-NC_062553.1     56048215        56048427        1       212     212     1.0000000
-NC_062553.1     56048574        56048841        1       266     267     0.9962547
-NC_062553.1     56049102        56049330        1       228     228     1.0000000
-NC_062553.1     56050281        56050392        1       111     111     1.0000000
-NC_080188.1     31236994        31237084        1       90      90      1.0000000
-NC_080188.1     31575744        31575834        1       90      90      1.0000000
-PVHT020000886.1 30356911        30356984        1       73      73      1.0000000
-PVHT020000886.1 30359390        30359610        1       220     220     1.0000000
-PVHT020000886.1 30540509        30540742        1       233     233     1.0000000
-
+So this got the gave the counts of each repeat type overlap with a match between borders. Modify the cut to get border 2 and change the repeat type to all three types.
+```bash
+ls -1 *coords |while read line; do cat $line |cut -f 1 |sed 's/:/\t/g' |sed 's/-/\t/g' |sort -k1,1V -k2,3 |bedtools merge -i - |bedtools coverage -a - -b  <( grep "LINE/RTE-BovB" AllRepeatsAllSpecies.gff3)  |awk '{len[$1] += ($5 - $4)} END {for (chr in len) print chr, len[chr]}' ;done |less
+```
 But the finer picture of matching fragments against repeats is Bison, sheep and water buffalo have matching fragments at both ends of the duplication that are also a LINE/RTE-BovB, Dolphin, Donkey, Warthog, and grey whale have matching fragments at both ends of the duplication that are also a LINE/L1, and pig, donkey, warthog, hippo, catwag (peccary) have matching fragments at both ends of the duplication that are also a SINE/tRNA.
 
 The phylogeny places hippo close to grey whale and dolphin, but the repeats keep it more similar to the pig clade
 
 
 
-### initial test on just bison to survey surrounding 10kb of duplication
-echo "Chromosome_06_pilon:45350005-45360005" |samtools faidx BisonChromChromosome_06_pilon.fasta -r -  >BisonOutsideCopy1.fasta
-echo "Chromosome_06_pilon:45559998-45569998" |samtools faidx BisonChromChromosome_06_pilon.fasta -r -  >BisonOutsideCopy2.fasta
-makeblastdb -in BisonOutsideCopy1.fasta -dbtype nucl
-blastn -db BisonOutsideCopy1.fasta -query BisonOutsideCopy2.fasta -outfmt 6 -num_threads 8 -out BisonOutsideCopy12BisonOutsideCopy2.blastout
-```
-Results
-```
-Chromosome_06_pilon:45559998-45569998   Chromosome_06_pilon:45350005-45360005   86.156  1163    129     15      7863    9017    72      1210    0.0     1227
-Chromosome_06_pilon:45559998-45569998   Chromosome_06_pilon:45350005-45360005   87.299  622     73      4       8377    8995    3941    3323    0.0     706
-```
 
-#grab the duplicated 1200bp and bedtools intersect with repeatmodeler repeats
-```
-echo "Chromosome_06_pilon 45567861 45569015" |tr " " "\t" |bedtools intersect -wo -a - -b BisonChromChromosome_06_pilon.fasta.out.mod.gff3 |less
-```
-
-Results
-```
-Chromosome_06_pilon     45567861        45569015        Chromosome_06_pilon     RepeatMasker    mRNA    45566519        45569010         9.0    +       .           ID=66418_nd-1_family-0#LINE/RTE-BovB    1149
-```
 
