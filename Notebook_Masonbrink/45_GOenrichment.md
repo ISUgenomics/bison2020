@@ -306,3 +306,46 @@ enricherGO <- enricher(gene,pvalueCutoff = 0.05, pAdjustMethod = "BH", TERM2GENE
 write.csv(enricherGO, file="module_yellow_list.tab",quote = FALSE,row.names = F)
 dotplot(enricherGO, showCategory=30, font.size=8)  + ggtitle("module_yellow_list" ) + theme(axis.text.y = element_text(size = 6))
 ggsave("module_yellow_listDotplot.pdf")
+```
+
+# Fix Overlapping text for publication
+```
+
+ml micromamba; ml r-covr/3.6.1-py310-r42-c64wqq2
+micromamba activate clusterprofiler
+
+library(clusterProfiler)
+library(enrichplot)
+library(ggplot2)
+library(DOSE)
+
+d <- read.csv("module_turquoise_list.txt")
+gene <-d[,1]
+Term2Gene <- read.table("BisGos.tab")
+Term2Name <- read.table("GOTerm2Definition.tab")
+enricherGO <- enricher(gene,pvalueCutoff = 0.05, pAdjustMethod = "BH", TERM2GENE=Term2Gene, TERM2NAME=Term2Name)
+write.csv(enricherGO, file="module_turquoise_list.tab",quote = FALSE,row.names = F)
+dotplot(enricherGO, showCategory=20, font.size=7)  + theme(axis.text.y = element_text(size = 7))
+scale_y_discrete(expand = expansion(add = c(0.5, 0.5)))
+ggsave("module_turquoise_listDotplot.pdf", width = 7, height = 8)
+
+d <- read.csv("module_midnightblue_list.txt")
+gene <-d[,1]
+Term2Gene <- read.table("BisGos.tab")
+Term2Name <- read.table("GOTerm2Definition.tab")
+enricherGO <- enricher(gene,pvalueCutoff = 0.05, pAdjustMethod = "BH", TERM2GENE=Term2Gene, TERM2NAME=Term2Name)
+write.csv(enricherGO, file="module_turquoise_list.tab",quote = FALSE,row.names = F)
+dotplot(enricherGO, showCategory=20, font.size=7)  + theme(axis.text.y = element_text(size = 7))
+scale_y_discrete(expand = expansion(add = c(0.5, 0.5)))
+ggsave("module_midnightblue_listDotplot.pdf", width = 7, height = 8)
+
+d <- read.csv("module_lightyellow_list.txt")
+gene <-d[,1]
+Term2Gene <- read.table("BisGos.tab")
+Term2Name <- read.table("GOTerm2Definition.tab")
+enricherGO <- enricher(gene,pvalueCutoff = 0.05, pAdjustMethod = "BH", TERM2GENE=Term2Gene, TERM2NAME=Term2Name)
+write.csv(enricherGO, file="module_turquoise_list.tab",quote = FALSE,row.names = F)
+dotplot(enricherGO, showCategory=20, font.size=7)  + theme(axis.text.y = element_text(size = 7))
+scale_y_discrete(expand = expansion(add = c(0.5, 0.5)))
+ggsave("module_lightyellow_listDotplot.pdf", width = 7, height = 8)
+```
