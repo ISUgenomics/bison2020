@@ -72,3 +72,27 @@ diamond blastp \
 95,385,388,928
 #total length of the genome
 2,668,100,252
+
+
+
+Fixing errors for bison annotation submission
+```
+/work/gif3/masonbrink/Olsen/01_Bison/11_NCBIAnnotationSubmission
+
+
+#extracting product names
+less BisonProteins.vs.nr.diamond.out |grep -v "hypothetical" |grep -v "unnamed" |grep -v "uncharacterized" |cut -f 1,13 | sort -k1,1 -u |awk '{print $1"\t"$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14}' |sed 's/ \[.*//g' |sed 's/PREDICTED: //g' |sed 's/LOW QUALITY PROTEIN: //g'  |sed 's/, partial.*//g' |sed 's/, mitochondrial.*//g' |sed 's/isoform.*//g' |sed 's/Homo sapiens //g' |awk -F "\t" '{print $1"\tproduct="$2$3}'  >NCBInrProduct.tab
+
+awk -F'\t' 'BEGIN{OFS="\t"} NR==FNR{gsub(/\r/,""); p[$1]=$2; next} $3=="CDS" && match($9,/Parent=([^;]+)/,a) && (a[1] in p) && $9!~/;product=/{ $9=$9";"p[a[1]] } {print}' NCBInrProduct.tab AltSpliceFixedFilteredBisonAnnotation.gff3 > updated.gff3
+
+#extracting those genes that multiple alternatively spliced transcripts
+less FilteredBisonAnnotation.gff3 |awk '$3=="mRNA" {print $9{print $2}' >AltSplicedGenes.list
+
+
+#Adds a note for alt spliced genes
+awk -F"\t" 'BEGIN{OFS="\t"} NR==FNR{g[$1]; next} $3=="mRNA"{for(id in g) if($9 ~ id) {$9=$9";Note=alternatively spliced"}}1' AltSplicedGenes.list updated.gff3 > output.gff3
+
+./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f output.gff3   -o annotation.sqn   -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA]"   -gaps-min 100 -l paired-ends   -V vbt -c efw -U -W -split-dr
+
+grep "Error" annotation.val |less
+```
