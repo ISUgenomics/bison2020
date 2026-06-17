@@ -92,7 +92,19 @@ less FilteredBisonAnnotation.gff3 |awk '$3=="mRNA" {print $9{print $2}' >AltSpli
 #Adds a note for alt spliced genes
 awk -F"\t" 'BEGIN{OFS="\t"} NR==FNR{g[$1]; next} $3=="mRNA"{for(id in g) if($9 ~ id) {$9=$9";Note=alternatively spliced"}}1' AltSplicedGenes.list updated.gff3 > output.gff3
 
-./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f output.gff3   -o annotation.sqn   -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA]"   -gaps-min 100 -l paired-ends   -V vbt -c efw -U -W -split-dr
+./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f FixedOpenReadingFrames.gff3   -o annotation.sqn   -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA]"   -gaps-min 100 -l proximity-ligation -usemt 12 -Z   -V vbt -c efw -U -W -split-dr
 
 grep "Error" annotation.val |less
+```
+
+**Fixes FATAL: CONTAINED_CDS: 2836 coding regions are completely contained in another coding region.**
+```
+#appears to have genes from many different chromosomes
+Chromosome_01_pilon:2486641-2486967
+Chromosome_Y_pilon:30530945-30531140
+
+runtables_0.sub:./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f AltSpliceFixedFilteredBisonAnnotation.gff3  -o AltSpliceFixedFilteredBisonAnnotation_annotation.sqn   -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA]"    -gaps-unknown 500 -l proximity-ligation -usemt 36 -Z -split-dr
+runtables_1.sub:./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f FixedOpenReadingFrames.gff3  -o FixedOpenReadingFrames_annotation.sqn   -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA]"  -gaps-unknown 500 -l proximity-ligation -usemt 36 -Z -split-dr
+runtables_2.sub:./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f NoFunctionAnnotationBison.gff3  -o NoFunctionAnnotationBison_annotation.sqn   -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA]" -gaps-unknown 500 -l proximity-ligation -usemt 36 -Z -split-dr
+
 ```
