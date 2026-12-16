@@ -46,3 +46,8 @@ ntsynt_viz.py --blocks ntSynt.k24.w1000.synteny_blocks.tsv --fais B.bison.fai B.
 ```
 ntSynt CP168616.179000000.fasta          NC_052179.1141000000.fasta  NC_080188.130000000.fasta  NC_090827.175000000.fasta Chromosome_065000000.fasta         JAIOJX010000025.1138000000.fasta  NC_056059.172000000.fasta   NC_087436.160000000.fasta  PVHT020000886.129000000.fasta Chromosome_06_pilon45000000.fasta  NC_037333.171000000.fasta         NC_059163.144000000.fasta   NC_087436.183000000.fasta  PVHT020000886.16000000.fasta CP071559.156000000.fasta           NC_047038.175000000.fasta         NC_062553.155000000.fasta   NC_089270.141000000.fasta -d 5
 ```
+
+
+
+
+# Run ntsynt on chromosomes with duplication for all species ls

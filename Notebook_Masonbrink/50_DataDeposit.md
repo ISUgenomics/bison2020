@@ -108,3 +108,31 @@ runtables_1.sub:./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f F
 runtables_2.sub:./table2asn   -t template.sbt   -i FinalBisonGenome.fasta   -f NoFunctionAnnotationBison.gff3  -o NoFunctionAnnotationBison_annotation.sqn   -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA]" -gaps-unknown 500 -l proximity-ligation -usemt 36 -Z -split-dr
 
 ```
+
+FATAL: CONTAINED_CDS: 2773 coding regions are completely contained in another coding region.
+```
+#It seems that some CDS's in the annotation had their own ID=, but they were all the same across the same mRNA. I think this was causing the errors 
+sed -i 's/ID=CDS.*Parent=/Parent=/g' NoFunctionAnnotationBison.gff3
+Did not fix. 
+
+Looking at scn, it seems I had agat give individual ID= to each CDS and exon.
+agat_convert_sp_gxf2gxf.pl --gff  NoFunctionAnnotationBison.gff3 -o AGATNoFunctionAnnotationBison.gff3
+did not fix
+
+sorted, did not fix
+
+# added a -T (taxonomy lookup) to the command and it removed those errors I thought, but could not repeat it. 
+./table2asn   -t template.sbt   -i FinalBisonGenomeRenamedupperN.fasta   -f SortedAGATNoFunctionAnnotationBison.gff3  -o AGATNoFunctionAnnotationBison_annotation.sqn -T  -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA] [gcode=1]" -gaps-unknown 500 -l proximity-ligation -usemt 36 -Z
+
+```
+
+
+**incorrect boundary issue**
+```
+#PROTEIN_NAMES: All proteins have same name "hypothetical protein"
+#BAD_GENE_STRAND: 3 feature locations conflict with gene location strands
+
+
+agat_sp_fix_features_locations_duplicated.pl --gff NoFunctionAnnotationBison.gff3 -o fixFeaturesNoFunctionAnnotationBison.gff3
+
+./table2asn   -t template.sbt   -i FinalBisonGenomeRenamedupperN.fasta   -f fixFeaturesNoFunctionAnnotationBison.gff3  -o fixFeaturesNoFunctionAnnotationBison_annotation.sqn -T  -locus-tag-prefix ACX1CE   -M n -euk   -j "[organism=Bison bison] [moltype=genomic DNA] [gcode=1]" -gaps-unknown 100 -l proximity-ligation -usemt 36 -Z

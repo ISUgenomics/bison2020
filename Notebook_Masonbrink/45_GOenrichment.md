@@ -325,7 +325,7 @@ Term2Gene <- read.table("BisGos.tab")
 Term2Name <- read.table("GOTerm2Definition.tab")
 enricherGO <- enricher(gene,pvalueCutoff = 0.05, pAdjustMethod = "BH", TERM2GENE=Term2Gene, TERM2NAME=Term2Name)
 write.csv(enricherGO, file="module_turquoise_list.tab",quote = FALSE,row.names = F)
-dotplot(enricherGO, showCategory=20, font.size=7)  + theme(axis.text.y = element_text(size = 7))
+dotplot(enricherGO, showCategory=10, font.size=10)  + theme(axis.text.y = element_text(size = 10))
 scale_y_discrete(expand = expansion(add = c(0.5, 0.5)))
 ggsave("module_turquoise_listDotplot.pdf", width = 7, height = 8)
 
@@ -335,7 +335,7 @@ Term2Gene <- read.table("BisGos.tab")
 Term2Name <- read.table("GOTerm2Definition.tab")
 enricherGO <- enricher(gene,pvalueCutoff = 0.05, pAdjustMethod = "BH", TERM2GENE=Term2Gene, TERM2NAME=Term2Name)
 write.csv(enricherGO, file="module_turquoise_list.tab",quote = FALSE,row.names = F)
-dotplot(enricherGO, showCategory=20, font.size=7)  + theme(axis.text.y = element_text(size = 7))
+dotplot(enricherGO, showCategory=10, font.size=10)  + theme(axis.text.y = element_text(size = 10))
 scale_y_discrete(expand = expansion(add = c(0.5, 0.5)))
 ggsave("module_midnightblue_listDotplot.pdf", width = 7, height = 8)
 
@@ -345,7 +345,357 @@ Term2Gene <- read.table("BisGos.tab")
 Term2Name <- read.table("GOTerm2Definition.tab")
 enricherGO <- enricher(gene,pvalueCutoff = 0.05, pAdjustMethod = "BH", TERM2GENE=Term2Gene, TERM2NAME=Term2Name)
 write.csv(enricherGO, file="module_turquoise_list.tab",quote = FALSE,row.names = F)
-dotplot(enricherGO, showCategory=20, font.size=7)  + theme(axis.text.y = element_text(size = 7))
+dotplot(enricherGO, showCategory=10, font.size=10)  + theme(axis.text.y = element_text(size = 10))
 scale_y_discrete(expand = expansion(add = c(0.5, 0.5)))
 ggsave("module_lightyellow_listDotplot.pdf", width = 7, height = 8)
 ```
+
+
+
+
+### Revision from editor
+```Rscript#!/usr/bin/env Rscript
+
+suppressPackageStartupMessages({
+    library(clusterProfiler)
+    library(enrichplot)
+    library(ggplot2)
+    library(DOSE)
+    library(patchwork)
+    library(stringr)
+})
+
+
+# ============================================================
+# Annotation files
+# ============================================================
+
+Term2Gene <- read.table(
+    "BisGos.tab",
+    header = FALSE,
+    stringsAsFactors = FALSE
+)
+
+Term2Name <- read.table(
+    "GOTerm2Definition.tab",
+    header = FALSE,
+    stringsAsFactors = FALSE
+)
+
+
+# ============================================================
+# Function to perform GO enrichment
+# ============================================================
+
+run_GO <- function(input_file, output_file) {
+
+    d <- read.csv(
+        input_file,
+        stringsAsFactors = FALSE
+    )
+
+    gene <- d[, 1]
+
+    ego <- enricher(
+        gene,
+        pvalueCutoff = 0.05,
+        pAdjustMethod = "BH",
+        TERM2GENE = Term2Gene,
+        TERM2NAME = Term2Name
+    )
+
+    write.csv(
+        as.data.frame(ego),
+        file = output_file,
+        quote = FALSE,
+        row.names = FALSE
+    )
+
+    return(ego)
+}
+
+
+# ============================================================
+# Run enrichment analyses
+# ============================================================
+
+turquoise <- run_GO(
+    "module_turquoise_list.txt",
+    "module_turquoise_list.tab"
+)
+
+midnightblue <- run_GO(
+    "module_midnightblue_list.txt",
+    "module_midnightblue_list.tab"
+)
+
+lightyellow <- run_GO(
+    "module_lightyellow_list.txt",
+    "module_lightyellow_list.tab"
+)
+
+
+# ============================================================
+# Function to generate GO dot plots
+# ============================================================
+
+make_GO_plot <- function(ego, title) {
+
+    p <- dotplot(
+        ego,
+        showCategory = 10,
+        font.size = 11
+    ) +
+
+        # ----------------------------------------------------
+        # GO term formatting
+        #
+        # Replace underscores with spaces and wrap long
+        # GO definitions.
+        # ----------------------------------------------------
+
+        scale_y_discrete(
+            labels = function(x) {
+
+                x <- gsub("_", " ", x)
+
+                stringr::str_wrap(
+                    x,
+                    width = 35
+                )
+            },
+
+            expand = expansion(
+                add = c(0.5, 0.5)
+            )
+        ) +
+
+        # ----------------------------------------------------
+        # Plot title
+        # ----------------------------------------------------
+
+        labs(
+            title = title
+        ) +
+
+        # ----------------------------------------------------
+        # Theme
+        # ----------------------------------------------------
+
+        theme_bw(
+            base_size = 11
+        ) +
+
+        theme(
+
+            # ------------------------------------------------
+            # GO definition text
+            #
+            # Reduced from 10 pt to 8 pt so that the
+            # three panels fit comfortably within 6 x 8 in.
+            # ------------------------------------------------
+
+            axis.text.y = element_text(
+                size = 8,
+                lineheight = 0.85
+            ),
+
+            # ------------------------------------------------
+            # GeneRatio axis numbers
+            # ------------------------------------------------
+
+            axis.text.x = element_text(
+                size = 10
+            ),
+
+            # ------------------------------------------------
+            # GeneRatio axis title
+            # ------------------------------------------------
+
+            axis.title.x = element_text(
+                size = 11
+            ),
+
+            axis.title.y = element_blank(),
+
+            # ------------------------------------------------
+            # Module title
+            # ------------------------------------------------
+
+            plot.title = element_text(
+                size = 14,
+                face = "bold",
+                hjust = 0
+            ),
+
+            # ------------------------------------------------
+            # A/B/C panel labels
+            # ------------------------------------------------
+
+            plot.tag = element_text(
+                size = 14,
+                face = "bold"
+            ),
+
+            # ------------------------------------------------
+            # clusterProfiler default-style legends
+            # ------------------------------------------------
+
+            legend.position = "right",
+
+            legend.title = element_text(
+                size = 10
+            ),
+
+            legend.text = element_text(
+                size = 9
+            ),
+
+            # ------------------------------------------------
+            # Plot margins
+            #
+            # Keep margins relatively tight to maximize the
+            # usable plotting area.
+            # ------------------------------------------------
+
+            plot.margin = margin(
+                t = 4,
+                r = 4,
+                b = 4,
+                l = 4
+            )
+        )
+
+    return(p)
+}
+
+
+# ============================================================
+# Generate plots
+# ============================================================
+
+p1 <- make_GO_plot(
+    turquoise,
+    "Turquoise"
+)
+
+p2 <- make_GO_plot(
+    midnightblue,
+    "Midnight blue"
+)
+
+p3 <- make_GO_plot(
+    lightyellow,
+    "Light yellow"
+)
+
+
+# ============================================================
+# Display individual plots
+# ============================================================
+
+print(p1)
+print(p2)
+print(p3)
+
+
+# ============================================================
+# Save individual plots
+#
+# 8 inches / 3 panels = approximately 2.67 inches per panel.
+#
+# These individual files are therefore saved at the same
+# approximate dimensions they occupy in the combined figure.
+# ============================================================
+
+ggsave(
+    "module_turquoise_listDotplot.pdf",
+    plot = p1,
+    width = 6,
+    height = 2.67,
+    units = "in"
+)
+
+ggsave(
+    "module_midnightblue_listDotplot.pdf",
+    plot = p2,
+    width = 6,
+    height = 2.67,
+    units = "in"
+)
+
+ggsave(
+    "module_lightyellow_listDotplot.pdf",
+    plot = p3,
+    width = 6,
+    height = 2.67,
+    units = "in"
+)
+
+
+# ============================================================
+# Combine all three plots vertically
+#
+# A = Turquoise
+# B = Midnight blue
+# C = Light yellow
+#
+# The final figure is constrained to:
+#
+# 6 inches wide
+# 8 inches tall
+# ============================================================
+
+combined <- (
+    p1 /
+    p2 /
+    p3
+) +
+    plot_annotation(
+        tag_levels = "A"
+    )
+
+
+# ============================================================
+# Display combined figure
+# ============================================================
+
+print(combined)
+
+
+# ============================================================
+# Save final combined vector PDF
+#
+# FINAL SIZE = 6 x 8 inches
+# ============================================================
+
+ggsave(
+    "GO_enrichment_combined_6x8.pdf",
+    plot = combined,
+    width = 6,
+    height = 9,
+    units = "in",
+    limitsize = FALSE
+)
+
+
+# ============================================================
+# Save final high-resolution TIFF
+#
+# FINAL SIZE = 6 x 8 inches
+# RESOLUTION = 600 dpi
+#
+# Pixel dimensions:
+# 3600 x 4800 pixels
+# ============================================================
+
+ggsave(
+    "GO_enrichment_combined_6x8.tiff",
+    plot = combined,
+    width = 6,
+    height = 9,
+    units = "in",
+    dpi = 600,
+    compression = "lzw",
+    limitsize = FALSE
+)
